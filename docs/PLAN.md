@@ -59,3 +59,9 @@ Daardoor is die code op de Mac te testen met de Mac-versies van dezelfde program
 - Commit in je eigen branch met duidelijke berichten. Niet pushen en niet naar `main` mergen; dat
   doet de coördinator.
 - Kotlin-stijl: 2 spaties inspringen, zoals de bestaande code. Commentaar alleen waar het iets uitlegt.
+
+## Huisstijl
+
+Donker navy `#0F1B2D` als achtergrond, amber `#FFB300` als accent (knipoog naar het geel van
+SABnzbd), wit `#FFFFFF` voor tekst en lijnen. Icoon en UI-thema gebruiken dezelfde kleuren.
+De UI is Nederlandstalig (Wachtrij, Geschiedenis, Instellingen).

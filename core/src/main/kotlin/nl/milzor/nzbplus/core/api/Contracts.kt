@@ -253,3 +253,14 @@ data class ServerTestResult(val ok: Boolean, val message: String)
 interface ServerTester {
   suspend fun test(server: ServerConfig): ServerTestResult
 }
+
+// ---------------------------------------------------------------- moving finished jobs
+
+/**
+ * Moves the finished files of a job from the engine's working folder to their final place.
+ * On Android this is Download/NZB+ (MediaStore) or a SAF folder chosen by the user.
+ */
+interface CompletedJobMover {
+  /** Moves everything under [source] and returns the final location for the history. */
+  suspend fun move(source: File, jobName: String, category: Category?, progress: ProgressListener): String
+}
