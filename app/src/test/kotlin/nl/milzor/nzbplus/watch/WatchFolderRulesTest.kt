@@ -1,5 +1,8 @@
 package nl.milzor.nzbplus.watch
 
+import nl.milzor.nzbplus.core.api.MessageKey
+import nl.milzor.nzbplus.core.api.UserMessage
+import nl.milzor.nzbplus.ui.text.XmlStrings
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 import nl.milzor.nzbplus.app.NzbFiles
@@ -135,20 +138,34 @@ class WatchFolderRulesTest {
 
   @Test
   fun statusLineInDutch() {
+    val nl = XmlStrings.of("nl")
     val zone = ZoneOffset.UTC
     val at = LocalDateTime.of(2026, 12, 23, 20, 31).toInstant(zone).toEpochMilli()
-    assertNull(WatchFolderRules.statusLine(WatchStatus(), zone))
-    assertEquals("Laatste scan 20:31 – 2 toegevoegd", WatchFolderRules.statusLine(WatchStatus(at, added = 2), zone))
-    assertEquals("Laatste scan 20:31 – geen nieuwe bestanden", WatchFolderRules.statusLine(WatchStatus(at), zone))
+    assertNull(WatchFolderRules.statusLine(WatchStatus(), nl, zone))
+    assertEquals("Laatste scan 20:31 – 2 toegevoegd", WatchFolderRules.statusLine(WatchStatus(at, added = 2), nl, zone))
+    assertEquals("Laatste scan 20:31 – geen nieuwe bestanden", WatchFolderRules.statusLine(WatchStatus(at), nl, zone))
+    val invalid = UserMessage.of(MessageKey.IMPORT_NOT_NZB, "x")
     assertEquals(
       "Laatste scan 20:31 – 1 toegevoegd, 1 mislukt, x is geen geldig NZB-bestand",
-      WatchFolderRules.statusLine(WatchStatus(at, added = 1, failed = 1, error = "x is geen geldig NZB-bestand"), zone),
+      WatchFolderRules.statusLine(WatchStatus(at, added = 1, failed = 1, errorMessage = invalid), nl, zone),
     )
-    assertEquals("Bezig met scannen…", WatchFolderRules.statusLine(WatchStatus(at, running = true), zone))
+    assertEquals("Bezig met scannen…", WatchFolderRules.statusLine(WatchStatus(at, running = true), nl, zone))
+  }
+
+  @Test
+  fun statusLineInEnglishAndOldStoredError() {
+    val en = XmlStrings.of("en")
+    val zone = ZoneOffset.UTC
+    val at = LocalDateTime.of(2026, 12, 23, 20, 31).toInstant(zone).toEpochMilli()
+    val line = WatchFolderRules.statusLine(WatchStatus(at, added = 1, failed = 1, errorMessage = UserMessage.of(MessageKey.IMPORT_NOT_NZB, "x")), en, zone)
+    assertTrue(line!!, line.startsWith("Last scan ") && line.endsWith(" – 1 added, 1 failed, x is not a valid NZB file"))
+    // Status persisted by an older version keeps its stored text.
+    assertEquals("map niet gevonden", WatchFolderRules.statusLine(WatchStatus(error = "map niet gevonden"), en, zone))
   }
 
   @Test
   fun intervalLabels() {
-    assertEquals(listOf("1 min", "5 min", "15 min"), WatchFolderRules.INTERVAL_CHOICES.map(WatchFolderRules::intervalLabel))
+    val strings = XmlStrings.of("de")
+    assertEquals(listOf("1 min", "5 min", "15 min"), WatchFolderRules.INTERVAL_CHOICES.map { WatchFolderRules.intervalLabel(it, strings) })
   }
 }

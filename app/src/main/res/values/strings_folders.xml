@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="folder_root_blocked_hint">Android staat de map Download zelf niet toe. Kies een submap, zoals Download/NZB+, of maak er een via ⋮ › Nieuwe map.</string>
+    <string name="folder_root_blocked_hint">Android doesn\'t allow the Download folder itself. Choose a subfolder, such as Download/NZB+, or create one via ⋮ › New folder.</string>
 </resources>

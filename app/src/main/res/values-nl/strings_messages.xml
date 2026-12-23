@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msg_unknown_error">onbekende fout</string>
+    <string name="msg_detail">%1$s: %2$s</string>
+    <string name="msg_done">Klaar</string>
+
+    <!-- NZB files -->
+    <string name="msg_nzb_no_files">Het NZB-bestand bevat geen bestanden</string>
+    <string name="msg_nzb_invalid">Ongeldig NZB-bestand: %1$s</string>
+    <string name="msg_nzb_invalid_no_root">Ongeldig NZB-bestand: geen &lt;nzb&gt;-element</string>
+    <string name="msg_nzb_invalid_root">Ongeldig NZB-bestand: het root-element is &lt;%1$s&gt;</string>
+    <string name="msg_nzb_read_failed">Het NZB-bestand kon niet worden gelezen: %1$s</string>
+    <string name="msg_job_data_missing">De downloadgegevens van deze taak zijn niet meer aanwezig</string>
+
+    <!-- Downloading -->
+    <string name="msg_no_servers">Geen nieuwsserver ingesteld of ingeschakeld</string>
+    <string name="msg_no_server_reachable">Geen bereikbare nieuwsserver; de download wacht</string>
+    <string name="msg_login_failed_at">Aanmelden bij %1$s mislukt: %2$s</string>
+    <string name="msg_connection_failed_at">Verbinding met %1$s mislukt: %2$s</string>
+    <string name="msg_disk_write_failed">Schrijven naar de opslag mislukt (%1$s); downloads zijn gepauzeerd</string>
+
+    <!-- NNTP -->
+    <string name="msg_connection_closed">Verbinding gesloten</string>
+    <string name="msg_not_connected">Niet verbonden</string>
+    <string name="msg_server_refused">Server weigert verbinding: %1$s</string>
+    <string name="msg_server_reauth">Server vraagt opnieuw om inloggen: %1$s</string>
+    <string name="msg_unexpected_reply">Onverwacht antwoord op %1$s: %2$s</string>
+    <string name="msg_invalid_reply">Ongeldig antwoord van server: %1$s</string>
+    <string name="msg_login_required_no_user">Server vereist inloggen, maar er is geen gebruikersnaam ingesteld</string>
+    <string name="msg_login_failed">Inloggen mislukt: %1$s</string>
+    <string name="msg_timeout_at">Time-out bij %1$s</string>
+    <string name="msg_connection_error_at">Verbindingsfout met %1$s: %2$s</string>
+
+    <!-- Server test -->
+    <string name="msg_no_server_set">Geen server ingesteld</string>
+    <string name="msg_connected">Verbonden (zonder inloggen)</string>
+    <string name="msg_connected_logged_in">Verbonden en ingelogd</string>
+    <string name="msg_server_not_found">Server niet gevonden: %1$s</string>
+    <string name="msg_cannot_connect">Kan niet verbinden met %1$s (%2$s)</string>
+    <string name="msg_connection_refused">verbinding geweigerd</string>
+    <string name="msg_connect_timeout">Time-out bij verbinden met %1$s</string>
+    <string name="msg_tls_error">TLS-fout: %1$s</string>
+    <string name="msg_tls_error_hint">TLS-fout: %1$s. Controleer poort en SSL, of zet ‘Alle certificaten vertrouwen’ aan.</string>
+    <string name="msg_server_closed">Server sloot de verbinding</string>
+    <string name="msg_server_closed_ssl_hint">Server sloot de verbinding. Staat SSL goed ingesteld?</string>
+    <string name="msg_error">Fout: %1$s</string>
+
+    <!-- Download stage -->
+    <string name="msg_download_complete">Download voltooid</string>
+    <plurals name="msg_download_complete_missing">
+        <item quantity="one">Download voltooid; %1$s artikel ontbreekt</item>
+        <item quantity="other">Download voltooid; %1$s artikelen ontbreken</item>
+    </plurals>
+    <string name="msg_extra_par2_downloaded">Extra par2-blokken gedownload</string>
+    <plurals name="msg_extra_par2_downloaded_missing">
+        <item quantity="one">Extra par2-blokken gedownload; %1$s artikel ontbreekt</item>
+        <item quantity="other">Extra par2-blokken gedownload; %1$s artikelen ontbreken</item>
+    </plurals>
+    <string name="msg_waiting_for_postprocess">Wacht op nabewerking</string>
+    <string name="msg_postprocess_failed">Nabewerking mislukt: %1$s</string>
+
+    <!-- par2 -->
+    <plurals name="msg_incomplete_no_par2">
+        <item quantity="one">Download onvolledig: %1$s artikel ontbreekt en er zijn geen par2-bestanden om te repareren</item>
+        <item quantity="other">Download onvolledig: %1$s artikelen ontbreken en er zijn geen par2-bestanden om te repareren</item>
+    </plurals>
+    <plurals name="msg_incomplete_no_par2_tool">
+        <item quantity="one">Download onvolledig: %1$s artikel ontbreekt en par2-reparatie is niet beschikbaar</item>
+        <item quantity="other">Download onvolledig: %1$s artikelen ontbreken en par2-reparatie is niet beschikbaar</item>
+    </plurals>
+    <string name="msg_repair_no_par2_file">Reparatie niet mogelijk: het par2-bestand van %1$s ontbreekt</string>
+    <string name="msg_verifying_with">Controleren met %1$s</string>
+    <string name="msg_all_files_ok">Alle bestanden zijn in orde</string>
+    <string name="msg_repaired">Gerepareerd</string>
+    <string name="msg_repaired_details">Gerepareerd (beschadigd: %1$s, ontbrekend: %2$s, hernoemd: %3$s)</string>
+    <string name="msg_repair_needs_more_blocks">Reparatie heeft meer par2-blokken nodig; die worden opgehaald</string>
+    <string name="msg_repair_failed">Reparatie mislukt: %1$s</string>
+    <string name="msg_too_few_par2_blocks">te weinig par2-blokken</string>
+    <string name="msg_repair_not_possible">Reparatie niet mogelijk</string>
+    <plurals name="msg_repair_not_possible_blocks">
+        <item quantity="one">Reparatie niet mogelijk: nog %1$s herstelblok nodig</item>
+        <item quantity="other">Reparatie niet mogelijk: nog %1$s herstelblokken nodig</item>
+    </plurals>
+    <string name="msg_par2_start_failed">par2 kon niet starten: %1$s</string>
+    <string name="msg_par2_failed">par2 mislukt (%1$s): %2$s</string>
+    <string name="msg_par2_loading">Par2 laden</string>
+    <string name="msg_par2_verifying">Controleren</string>
+    <string name="msg_par2_repairing">Repareren</string>
+    <string name="msg_par2_verifying_repair">Reparatie controleren</string>
+    <string name="msg_no_output">geen uitvoer</string>
+    <string name="msg_exit_code">code %1$s</string>
+    <string name="msg_exit_code_detail">code %1$s, %2$s</string>
+    <string name="msg_par2_exit_repair_possible">reparatie mogelijk</string>
+    <string name="msg_par2_exit_repair_not_possible">reparatie niet mogelijk</string>
+    <string name="msg_par2_exit_insufficient_data">onvoldoende par2-gegevens</string>
+    <string name="msg_par2_exit_repair_failed">reparatie mislukt</string>
+    <string name="msg_par2_exit_io_error">lees-/schrijffout</string>
+    <string name="msg_par2_exit_internal_error">interne fout</string>
+    <string name="msg_exit_invalid_command">ongeldige opdracht</string>
+    <string name="msg_exit_out_of_memory">onvoldoende geheugen</string>
+
+    <!-- Unpacking -->
+    <string name="msg_extracting_file">Uitpakken: %1$s</string>
+    <string name="msg_password_required">wachtwoord nodig</string>
+    <string name="msg_wrong_password">verkeerd wachtwoord</string>
+    <string name="msg_password_missing_or_wrong">Wachtwoord ontbreekt of is onjuist</string>
+    <string name="msg_extract_failed_file">Uitpakken van %1$s mislukt: %2$s</string>
+    <string name="msg_extract_failed">Uitpakken mislukt: %1$s</string>
+    <plurals name="msg_files_extracted">
+        <item quantity="one">%1$s bestand uitgepakt</item>
+        <item quantity="other">%1$s bestanden uitgepakt</item>
+    </plurals>
+    <plurals name="msg_files_extracted_warning">
+        <item quantity="one">%1$s bestand uitgepakt met waarschuwing: %2$s</item>
+        <item quantity="other">%1$s bestanden uitgepakt met waarschuwing: %2$s</item>
+    </plurals>
+    <string name="msg_volume_missing">Volume ontbreekt: %1$s</string>
+    <string name="msg_crc_error">CRC-fout in archief: %1$s</string>
+    <string name="msg_unrar_start_failed">unrar kon niet starten: %1$s</string>
+    <string name="msg_unrar_failed">unrar mislukt (%1$s): %2$s</string>
+    <string name="msg_unrar_exit_fatal">fatale fout</string>
+    <string name="msg_unrar_exit_locked">archief vergrendeld</string>
+    <string name="msg_unrar_exit_write_error">schrijffout</string>
+    <string name="msg_unrar_exit_open_failed">bestand openen mislukt</string>
+    <string name="msg_unrar_exit_create_failed">bestand aanmaken mislukt</string>
+    <string name="msg_unrar_exit_no_files">geen bestanden om uit te pakken</string>
+    <string name="msg_unrar_exit_read_error">leesfout</string>
+    <string name="msg_zip_encrypted">Versleutelde zip wordt niet ondersteund</string>
+    <string name="msg_zip_invalid">Ongeldige zip: %1$s</string>
+    <string name="msg_zip_unsafe_path">Onveilig pad in zip: %1$s</string>
+
+    <!-- Cleanup and moving -->
+    <plurals name="msg_files_deleted">
+        <item quantity="one">%1$s bestand verwijderd</item>
+        <item quantity="other">%1$s bestanden verwijderd</item>
+    </plurals>
+    <string name="msg_moving_to_final">Verplaatsen naar eindmap</string>
+    <string name="msg_moving_file">Verplaatsen: %1$s</string>
+    <string name="msg_move_failed">Verplaatsen mislukt: %1$s</string>
+    <string name="msg_moved_to">Verplaatst naar %1$s</string>
+    <string name="msg_move_invalid_folder">Ongeldige doelmap: %1$s</string>
+    <string name="msg_move_no_write_access">Geen schrijfrechten op de gekozen map; kies de map opnieuw in Instellingen</string>
+    <string name="msg_move_cannot_create_folder">Kan map %1$s niet aanmaken</string>
+    <string name="msg_move_cannot_create_file">Kan %1$s niet aanmaken in de doelmap</string>
+    <string name="msg_move_cannot_create_in_downloads">Kan %1$s niet aanmaken in Downloads</string>
+    <string name="msg_move_cannot_open">Kan %1$s niet openen om te schrijven</string>
+    <string name="msg_move_size_mismatch">Grootte klopt niet na kopiëren van %1$s (%2$s in plaats van %3$s bytes)</string>
+    <string name="msg_move_copy_incomplete">Kopiëren van %1$s onvolledig (%2$s van %3$s bytes)</string>
+    <string name="msg_move_cannot_delete_source">Kan bronbestand %1$s niet verwijderen</string>
+
+    <!-- Importing and the watched folder -->
+    <string name="msg_import_cannot_open">Dit bestand kan niet worden geopend</string>
+    <string name="msg_import_no_access">Geen toegang tot het bestand</string>
+    <string name="msg_import_too_large">Bestand is te groot voor een NZB</string>
+    <string name="msg_import_not_nzb">%1$s is geen geldig NZB-bestand</string>
+    <string name="msg_import_not_gzip">%1$s is geen geldig gzip-bestand</string>
+    <string name="msg_import_incomplete">%1$s is onvolledig</string>
+    <string name="msg_file_unreadable">kan niet worden gelezen</string>
+    <string name="msg_watch_no_access">geen toegang meer tot de map, kies hem opnieuw</string>
+    <string name="msg_watch_folder_not_found">map niet gevonden</string>
+    <string name="msg_watch_scan_failed">scannen mislukt</string>
+    <string name="msg_server_test_unavailable">Servertest is nog niet gekoppeld</string>
+</resources>

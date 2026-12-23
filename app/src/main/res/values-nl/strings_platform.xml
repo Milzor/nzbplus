@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_progress_name">Downloads</string>
+    <string name="channel_progress_description">Voortgang van lopende downloads</string>
+    <string name="channel_results_name">Afgeronde downloads</string>
+    <string name="channel_results_description">Melding wanneer een download klaar of mislukt is</string>
+    <string name="action_continue">Doorgaan</string>
+    <string name="action_not_now">Niet nu</string>
+    <string name="action_open_settings">Instellingen openen</string>
+    <string name="notification_completed">Klaar: %1$s</string>
+    <string name="notification_failed">Mislukt: %1$s</string>
+    <string name="notification_completed_text">Download is voltooid</string>
+    <string name="notification_failed_text">Download is mislukt</string>
+    <string name="notification_permission_title">Meldingen</string>
+    <string name="notification_permission_rationale">NZB+ toont de voortgang van downloads en meldt wanneer een download klaar of mislukt is.</string>
+    <string name="notification_permission_denied">Meldingen staan uit. Zet ze aan in de instellingen om voortgang en afgeronde downloads te zien.</string>
+    <string name="import_added_one">%1$s toegevoegd aan de wachtrij</string>
+    <string name="import_added_many">%1$d NZB-bestanden toegevoegd aan de wachtrij</string>
+    <string name="import_failed_generic">NZB-bestand kon niet worden toegevoegd</string>
+    <plurals name="notif_queue_count">
+        <item quantity="one">%1$d in wachtrij</item>
+        <item quantity="other">%1$d in wachtrij</item>
+    </plurals>
+    <string name="notif_queue_empty">Wachtrij is leeg</string>
+    <string name="notif_waiting_wifi">Wacht op wifi · %1$s</string>
+    <string name="notif_paused">Gepauzeerd · %1$s</string>
+    <string name="notif_job_paused">Taak gepauzeerd · %1$s</string>
+    <string name="notif_fetching">Ophalen · %1$s</string>
+    <string name="storage_internal">Interne opslag</string>
+</resources>

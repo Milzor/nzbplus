@@ -1,196 +1,245 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">NZB+</string>
-    <string name="welcome">Welkom bij deze fantastisch nzb+ app, eikel!</string>
+    <string name="app_name" translatable="false">NZB+</string>
+    <string name="welcome">Welcome to NZB+</string>
 
-    <!-- Navigatie -->
-    <string name="nav_queue">Wachtrij</string>
-    <string name="nav_history">Geschiedenis</string>
-    <string name="nav_settings">Instellingen</string>
+    <!-- Navigation -->
+    <string name="nav_queue">Queue</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
 
-    <!-- Statusbalk -->
-    <string name="status_speed">Snelheid</string>
-    <string name="status_remaining">Resterend</string>
-    <string name="status_eta">Resterende tijd</string>
-    <string name="status_eta_clock">klaar om %1$s</string>
-    <string name="status_connections">Verbindingen</string>
-    <string name="status_free_space">Vrije ruimte</string>
-    <string name="status_paused_all">Gepauzeerd</string>
-    <string name="speed_unlimited">onbeperkt</string>
-    <string name="speed_limit_label">Limiet: %1$s</string>
-    <string name="speed_custom">Eigen waarde…</string>
-    <string name="speed_custom_title">Snelheidslimiet</string>
-    <string name="speed_custom_body">Maximale downloadsnelheid in MB/s. Gebruik 0 voor onbeperkt.</string>
-    <string name="speed_custom_field">Limiet</string>
+    <!-- Status bar -->
+    <string name="status_speed">Speed</string>
+    <string name="status_remaining">Remaining</string>
+    <string name="status_eta">Time left</string>
+    <string name="status_eta_clock">done at %1$s</string>
+    <string name="status_connections">Connections</string>
+    <string name="status_free_space">Free space</string>
+    <string name="status_paused_all">Paused</string>
+    <string name="speed_unlimited">unlimited</string>
+    <string name="speed_limit_label">Limit: %1$s</string>
+    <string name="speed_custom">Custom…</string>
+    <string name="speed_custom_title">Speed limit</string>
+    <string name="speed_custom_body">Maximum download speed in %1$s. Use 0 for unlimited.</string>
+    <string name="speed_custom_field">Limit</string>
 
-    <!-- Algemene acties -->
-    <string name="action_pause_all">Alles pauzeren</string>
-    <string name="action_resume_all">Hervatten</string>
-    <string name="action_pause">Pauzeren</string>
-    <string name="action_resume">Hervatten</string>
-    <string name="action_delete">Verwijderen</string>
-    <string name="action_edit">Bewerken</string>
-    <string name="action_cancel">Annuleren</string>
-    <string name="action_save">Opslaan</string>
-    <string name="action_apply">Toepassen</string>
-    <string name="action_add">Toevoegen</string>
-    <string name="action_close">Sluiten</string>
-    <string name="action_retry">Opnieuw proberen</string>
-    <string name="action_more">Acties voor %1$s</string>
-    <string name="action_increase">Verhogen</string>
-    <string name="action_decrease">Verlagen</string>
-    <string name="action_failed">Actie mislukt: %1$s</string>
-    <string name="action_add_nzb">NZB toevoegen</string>
+    <!-- General actions -->
+    <string name="action_pause_all">Pause all</string>
+    <string name="action_resume_all">Resume</string>
+    <string name="action_pause">Pause</string>
+    <string name="action_resume">Resume</string>
+    <string name="action_delete">Delete</string>
+    <string name="action_edit">Edit</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_save">Save</string>
+    <string name="action_apply">Apply</string>
+    <string name="action_add">Add</string>
+    <string name="action_close">Close</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_more">Actions for %1$s</string>
+    <string name="action_increase">Increase</string>
+    <string name="action_decrease">Decrease</string>
+    <string name="action_failed">Action failed: %1$s</string>
+    <string name="action_add_nzb">Add NZB</string>
 
-    <!-- Status van taken -->
-    <string name="status_queued">In wachtrij</string>
-    <string name="status_fetching">Ophalen</string>
-    <string name="status_downloading">Downloaden</string>
-    <string name="status_paused">Gepauzeerd</string>
-    <string name="status_verifying">Controleren</string>
-    <string name="status_repairing">Repareren</string>
-    <string name="status_extracting">Uitpakken</string>
-    <string name="status_moving">Verplaatsen</string>
-    <string name="status_completed">Voltooid</string>
-    <string name="status_failed">Mislukt</string>
+    <!-- Job status -->
+    <string name="status_queued">Queued</string>
+    <string name="status_fetching">Fetching</string>
+    <string name="status_downloading">Downloading</string>
+    <string name="status_paused">Paused</string>
+    <string name="status_verifying">Verifying</string>
+    <string name="status_repairing">Repairing</string>
+    <string name="status_extracting">Unpacking</string>
+    <string name="status_moving">Moving</string>
+    <string name="status_completed">Completed</string>
+    <string name="status_failed">Failed</string>
 
-    <!-- Prioriteit -->
-    <string name="priority">Prioriteit</string>
-    <string name="priority_force">Geforceerd</string>
-    <string name="priority_high">Hoog</string>
-    <string name="priority_normal">Normaal</string>
-    <string name="priority_low">Laag</string>
+    <!-- Priority -->
+    <string name="priority">Priority</string>
+    <string name="priority_force">Force</string>
+    <string name="priority_high">High</string>
+    <string name="priority_normal">Normal</string>
+    <string name="priority_low">Low</string>
 
-    <!-- Wachtrij -->
+    <!-- Queue -->
     <plurals name="queue_summary">
-        <item quantity="one">%1$d taak · %2$s resterend</item>
-        <item quantity="other">%1$d taken · %2$s resterend</item>
+        <item quantity="one">%1$d job · %2$s left</item>
+        <item quantity="other">%1$d jobs · %2$s left</item>
     </plurals>
-    <string name="queue_empty_hint">De wachtrij is leeg. Voeg een NZB-bestand toe en NZB+ haalt het voor je op van Usenet.</string>
-    <string name="column_name">Naam</string>
-    <string name="column_progress">Voortgang</string>
-    <string name="column_speed_eta">Snelheid · tijd</string>
-    <string name="size_of">%1$s / %2$s</string>
-    <string name="eta_left">nog %1$s</string>
+    <string name="queue_empty_hint">The queue is empty. Add an NZB file and NZB+ will fetch it from Usenet for you.</string>
+    <string name="column_name">Name</string>
+    <string name="column_progress">Progress</string>
+    <string name="column_speed_eta">Speed · time</string>
+    <string name="size_of" translatable="false">%1$s / %2$s</string>
+    <string name="eta_left">%1$s left</string>
     <plurals name="files_done">
-        <item quantity="one">%1$d/%2$d bestand</item>
-        <item quantity="other">%1$d/%2$d bestanden</item>
+        <item quantity="one">%1$d/%2$d file</item>
+        <item quantity="other">%1$d/%2$d files</item>
     </plurals>
     <plurals name="missing_articles">
-        <item quantity="one">%1$d artikel ontbreekt</item>
-        <item quantity="other">%1$d artikelen ontbreken</item>
+        <item quantity="one">%1$d article missing</item>
+        <item quantity="other">%1$d articles missing</item>
     </plurals>
-    <string name="move_top">Bovenaan zetten</string>
-    <string name="move_up">Omhoog</string>
-    <string name="move_down">Omlaag</string>
-    <string name="move_bottom">Onderaan zetten</string>
-    <string name="delete_job_title">Taak verwijderen?</string>
-    <string name="delete_history_title">Uit geschiedenis verwijderen?</string>
-    <string name="delete_files_too">Ook de gedownloade bestanden verwijderen</string>
+    <string name="move_top">Move to top</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
+    <string name="move_bottom">Move to bottom</string>
+    <string name="delete_job_title">Delete job?</string>
+    <string name="delete_history_title">Remove from history?</string>
+    <string name="delete_files_too">Also delete the downloaded files</string>
 
-    <!-- NZB toevoegen -->
+    <!-- Add NZB -->
     <plurals name="add_nzb_title">
-        <item quantity="one">NZB toevoegen</item>
-        <item quantity="other">%1$d NZB\'s toevoegen</item>
+        <item quantity="one">Add NZB</item>
+        <item quantity="other">Add %1$d NZBs</item>
     </plurals>
-    <string name="add_nzb_files">Bestanden</string>
-    <string name="add_nzb_more">en nog %1$d</string>
-    <string name="field_name">Naam</string>
-    <string name="field_category">Categorie</string>
-    <string name="category_none">Geen categorie</string>
-    <string name="field_archive_password">Wachtwoord archief (optioneel)</string>
-    <string name="field_archive_password_hint">Voor versleutelde RAR- of 7z-archieven</string>
-    <string name="password_show">Wachtwoord tonen</string>
-    <string name="password_hide">Wachtwoord verbergen</string>
+    <string name="add_nzb_files">Files</string>
+    <string name="add_nzb_more">and %1$d more</string>
+    <string name="field_name">Name</string>
+    <string name="field_category">Category</string>
+    <string name="category_none">No category</string>
+    <string name="field_archive_password">Archive password (optional)</string>
+    <string name="field_archive_password_hint">For encrypted RAR or 7z archives</string>
+    <string name="password_show">Show password</string>
+    <string name="password_hide">Hide password</string>
     <plurals name="nzb_added">
-        <item quantity="one">NZB toegevoegd aan de wachtrij</item>
-        <item quantity="other">%1$d NZB\'s toegevoegd aan de wachtrij</item>
+        <item quantity="one">NZB added to the queue</item>
+        <item quantity="other">%1$d NZBs added to the queue</item>
     </plurals>
-    <string name="nzb_add_failed">Kon %1$s niet toevoegen: %2$s</string>
-    <string name="nzb_read_failed">Bestand kon niet worden gelezen</string>
+    <string name="nzb_add_failed">Could not add %1$s: %2$s</string>
+    <string name="nzb_read_failed">The file could not be read</string>
 
-    <!-- Geschiedenis -->
+    <!-- History -->
     <plurals name="jobs">
-        <item quantity="one">%1$d taak</item>
-        <item quantity="other">%1$d taken</item>
+        <item quantity="one">%1$d job</item>
+        <item quantity="other">%1$d jobs</item>
     </plurals>
-    <string name="history_summary">%1$s · %2$s · %3$d voltooid, %4$d mislukt</string>
-    <string name="history_clear_all">Alles wissen</string>
-    <string name="history_clear_title">Geschiedenis wissen?</string>
-    <string name="history_clear_body">Alle taken worden uit de geschiedenis gehaald. De gedownloade bestanden blijven staan.</string>
-    <string name="history_downloaded_in">gedownload in %1$s</string>
-    <string name="history_show_log">Verwerkingslog tonen</string>
-    <string name="history_hide_log">Verwerkingslog verbergen</string>
-    <string name="history_no_log">Geen verwerkingsstappen vastgelegd.</string>
-    <string name="history_retried">%1$s staat weer in de wachtrij</string>
-    <string name="history_empty">Nog niets gedownload</string>
-    <string name="history_empty_hint">Afgeronde en mislukte downloads verschijnen hier, met het log van controleren, repareren en uitpakken.</string>
+    <string name="history_summary">%1$s · %2$s · %3$d completed, %4$d failed</string>
+    <string name="history_clear_all">Clear all</string>
+    <string name="history_clear_title">Clear history?</string>
+    <string name="history_clear_body">All jobs are removed from the history. The downloaded files are kept.</string>
+    <string name="history_downloaded_in">downloaded in %1$s</string>
+    <string name="history_show_log">Show processing log</string>
+    <string name="history_hide_log">Hide processing log</string>
+    <string name="history_no_log">No processing steps recorded.</string>
+    <string name="history_retried">%1$s is back in the queue</string>
+    <string name="history_empty">Nothing downloaded yet</string>
+    <string name="history_empty_hint">Finished and failed downloads appear here, with the log of verifying, repairing and unpacking.</string>
+    <string name="step_download">Download</string>
+    <string name="step_verify">Verify</string>
+    <string name="step_repair">Repair</string>
+    <string name="step_extract">Unpack</string>
+    <string name="step_cleanup">Cleanup</string>
+    <string name="step_move">Move</string>
 
-    <!-- Instellingen -->
-    <string name="settings_summary">Servers, mappen en verwerking</string>
+    <!-- Settings -->
+    <string name="settings_summary">Servers, folders and processing</string>
     <string name="settings_servers">Servers</string>
-    <string name="settings_servers_hint">Usenet-providers, laagste prioriteit eerst</string>
-    <string name="settings_servers_empty">Nog geen servers. Voeg je Usenet-provider toe om te kunnen downloaden.</string>
+    <string name="settings_servers_hint">Usenet providers, lowest priority number first</string>
+    <string name="settings_servers_empty">No servers yet. Add your Usenet provider to start downloading.</string>
     <string name="server_add">Server</string>
-    <string name="server_add_title">Server toevoegen</string>
-    <string name="server_edit_title">Server bewerken</string>
-    <string name="server_summary">%1$d verbindingen · prioriteit %2$d</string>
-    <string name="server_retention">%1$d dagen retentie</string>
-    <string name="server_remove_title">Server verwijderen?</string>
-    <string name="server_remove_body">%1$s wordt verwijderd uit NZB+.</string>
-    <string name="server_test">Test verbinding</string>
-    <string name="server_testing">Verbinding testen…</string>
-    <string name="server_test_ok">Verbinding geslaagd</string>
-    <string name="server_test_failed">Verbinding mislukt</string>
-    <string name="field_server_name">Naam</string>
-    <string name="field_server_name_hint">Mijn provider</string>
-    <string name="field_host">Host</string>
-    <string name="field_port">Poort</string>
-    <string name="field_ssl">SSL/TLS</string>
-    <string name="field_username">Gebruikersnaam</string>
-    <string name="field_password">Wachtwoord</string>
-    <string name="field_connections">Verbindingen</string>
-    <string name="field_priority">Prioriteit</string>
-    <string name="field_priority_hint">Prioriteit 0 wordt eerst gebruikt; hogere nummers zijn backup-servers. Retentie in dagen, 0 is onbekend.</string>
-    <string name="field_retention">Retentie</string>
-    <string name="field_enabled">Ingeschakeld</string>
-    <string name="field_trust_all">Alle certificaten vertrouwen</string>
-    <string name="field_trust_all_hint">Alleen voor servers met een eigen of verlopen certificaat. Minder veilig.</string>
-    <string name="settings_categories">Categorieën</string>
-    <string name="settings_categories_hint">Elke categorie krijgt een eigen submap</string>
-    <string name="field_category_name">Categorie</string>
-    <string name="field_category_folder">Map</string>
-    <string name="field_category_folder_hint">zelfde als naam</string>
-    <string name="category_add">Categorie toevoegen</string>
-    <string name="settings_folder">Doelmap</string>
-    <string name="settings_folder_hint">Waar afgeronde downloads terechtkomen</string>
-    <string name="folder_default">Download/NZB+</string>
-    <string name="folder_default_hint">Standaardmap in Downloads</string>
-    <string name="folder_custom_hint">Gekozen map</string>
-    <string name="folder_pick">Map kiezen</string>
-    <string name="folder_reset">Standaard gebruiken</string>
-    <string name="settings_processing">Verwerking en netwerk</string>
-    <string name="setting_delete_archives">Archieven verwijderen na uitpakken</string>
-    <string name="setting_delete_archives_hint">Ruimt RAR-, 7z- en zip-bestanden op als uitpakken gelukt is</string>
-    <string name="setting_delete_par2">Par2-bestanden verwijderen</string>
-    <string name="setting_delete_par2_hint">Na een geslaagde controle of reparatie</string>
-    <string name="setting_wifi_only">Alleen downloaden via wifi</string>
-    <string name="setting_wifi_only_hint">Pauzeert automatisch op mobiele data</string>
-    <string name="setting_max_retries">Maximaal aantal pogingen</string>
-    <string name="setting_max_retries_hint">Per artikel, voordat een andere server geprobeerd wordt</string>
-    <string name="settings_watch">Bewaakte map</string>
-    <string name="settings_watch_hint">NZB-bestanden in deze map worden automatisch toegevoegd</string>
-    <string name="watch_none">Geen map gekozen</string>
-    <string name="watch_none_hint">Kies bijvoorbeeld Download/NZB-watch</string>
-    <string name="watch_custom_hint">Toegevoegd gaat naar submap verwerkt, ongeldig naar mislukt. Een submap met de naam van een categorie krijgt die categorie.</string>
-    <string name="watch_pick">Map kiezen</string>
-    <string name="watch_clear">Wissen</string>
-    <string name="watch_scan_now">Nu scannen</string>
-    <string name="watch_interval">Scaninterval</string>
-    <string name="watch_interval_hint">Zolang de app draait; anders elke 15 minuten</string>
-    <string name="watch_permission_failed">Geen blijvende toegang tot deze map gekregen</string>
-    <plurals name="watch_added_notification">
-        <item quantity="one">%d nzb toegevoegd uit bewaakte map</item>
-        <item quantity="other">%d nzb\'s toegevoegd uit bewaakte map</item>
+    <string name="server_add_title">Add server</string>
+    <string name="server_edit_title">Edit server</string>
+    <plurals name="server_summary">
+        <item quantity="one">%1$d connection · priority %2$d</item>
+        <item quantity="other">%1$d connections · priority %2$d</item>
     </plurals>
-    <string name="watch_added_notification_text">Open NZB+ om het downloaden te starten</string>
+    <plurals name="server_retention">
+        <item quantity="one">%1$d day retention</item>
+        <item quantity="other">%1$d days retention</item>
+    </plurals>
+    <string name="server_remove_title">Remove server?</string>
+    <string name="server_remove_body">%1$s will be removed from NZB+.</string>
+    <string name="server_test">Test connection</string>
+    <string name="server_testing">Testing connection…</string>
+    <string name="server_test_ok">Connection successful</string>
+    <string name="server_test_failed">Connection failed</string>
+    <string name="field_server_name">Name</string>
+    <string name="field_server_name_hint">My provider</string>
+    <string name="field_host">Host</string>
+    <string name="field_port">Port</string>
+    <string name="field_ssl" translatable="false">SSL/TLS</string>
+    <string name="field_username">Username</string>
+    <string name="field_password">Password</string>
+    <string name="field_connections">Connections</string>
+    <string name="field_priority">Priority</string>
+    <string name="field_priority_hint">Priority 0 is used first; higher numbers are backup servers. Retention in days, 0 means unknown.</string>
+    <string name="field_retention">Retention</string>
+    <string name="field_enabled">Enabled</string>
+    <string name="field_trust_all">Trust all certificates</string>
+    <string name="field_trust_all_hint">Only for servers with a self-signed or expired certificate. Less secure.</string>
+    <string name="settings_categories">Categories</string>
+    <string name="settings_categories_hint">Each category gets its own subfolder</string>
+    <string name="field_category_name">Category</string>
+    <string name="field_category_folder">Folder</string>
+    <string name="field_category_folder_hint">same as name</string>
+    <string name="category_add">Add category</string>
+    <string name="settings_folder">Destination folder</string>
+    <string name="settings_folder_hint">Where finished downloads end up</string>
+    <string name="folder_default" translatable="false">Download/NZB+</string>
+    <string name="folder_default_hint">Default folder in Downloads</string>
+    <string name="folder_custom_hint">Chosen folder</string>
+    <string name="folder_pick">Choose folder</string>
+    <string name="folder_reset">Use default</string>
+    <string name="settings_processing">Processing and network</string>
+    <string name="setting_delete_archives">Delete archives after unpacking</string>
+    <string name="setting_delete_archives_hint">Removes RAR, 7z and zip files once unpacking has succeeded</string>
+    <string name="setting_delete_par2">Delete par2 files</string>
+    <string name="setting_delete_par2_hint">After a successful verify or repair</string>
+    <string name="setting_wifi_only">Download over Wi-Fi only</string>
+    <string name="setting_wifi_only_hint">Pauses automatically on mobile data</string>
+    <string name="setting_max_retries">Maximum retries</string>
+    <string name="setting_max_retries_hint">Per article, before another server is tried</string>
+    <string name="settings_watch">Watched folder</string>
+    <string name="settings_watch_hint">NZB files in this folder are added automatically</string>
+    <string name="watch_none">No folder chosen</string>
+    <string name="watch_none_hint">For example Download/NZB-watch</string>
+    <string name="watch_custom_hint">Added files move to the subfolder “%1$s”, invalid ones to “%2$s”. A subfolder named after a category gets that category.</string>
+    <string name="watch_pick">Choose folder</string>
+    <string name="watch_clear">Clear</string>
+    <string name="watch_scan_now">Scan now</string>
+    <string name="watch_interval">Scan interval</string>
+    <string name="watch_interval_hint">While the app is running; otherwise every 15 minutes</string>
+    <string name="watch_permission_failed">Could not get lasting access to this folder</string>
+    <plurals name="watch_added_notification">
+        <item quantity="one">%d NZB added from the watched folder</item>
+        <item quantity="other">%d NZBs added from the watched folder</item>
+    </plurals>
+    <string name="watch_added_notification_text">Open NZB+ to start downloading</string>
+    <string name="watch_status_scanning">Scanning…</string>
+    <plurals name="watch_status_added">
+        <item quantity="one">%1$d added</item>
+        <item quantity="other">%1$d added</item>
+    </plurals>
+    <plurals name="watch_status_failed">
+        <item quantity="one">%1$d failed</item>
+        <item quantity="other">%1$d failed</item>
+    </plurals>
+    <string name="watch_status_none">no new files</string>
+    <string name="watch_status_line">Last scan %1$s – %2$s</string>
+    <string name="interval_minutes" translatable="false">%1$d min</string>
+    <string name="interval_seconds" translatable="false">%1$d s</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_language_hint">The language of NZB+. System follows the language of your device.</string>
+    <string name="language_system">System</string>
+    <string name="language_en" translatable="false">English</string>
+    <string name="language_nl" translatable="false">Nederlands</string>
+    <string name="language_de" translatable="false">Deutsch</string>
+    <string name="language_fr" translatable="false">Français</string>
+
+    <!-- Formatting: units, durations and dates -->
+    <string name="unit_b">B</string>
+    <string name="unit_kb">KB</string>
+    <string name="unit_mb">MB</string>
+    <string name="unit_gb">GB</string>
+    <string name="unit_tb">TB</string>
+    <string name="unit_pb">PB</string>
+    <string name="unit_per_second" translatable="false">%1$s/s</string>
+    <string name="duration_days_hours">%1$dd %2$02dh</string>
+    <string name="duration_hours_minutes">%1$dh %2$02dm</string>
+    <string name="duration_minutes_seconds">%1$dm %2$02ds</string>
+    <string name="duration_seconds">%1$ds</string>
+    <string name="date_today">today %1$s</string>
+    <string name="date_yesterday">yesterday %1$s</string>
+    <string name="date_and_time" translatable="false">%1$s %2$s</string>
 </resources>

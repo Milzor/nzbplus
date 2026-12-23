@@ -59,11 +59,10 @@ import nl.milzor.nzbplus.R
 import nl.milzor.nzbplus.core.api.GlobalStatus
 import nl.milzor.nzbplus.ui.components.Caption
 import nl.milzor.nzbplus.ui.format.MB
-import nl.milzor.nzbplus.ui.format.formatBytes
-import nl.milzor.nzbplus.ui.format.formatClock
-import nl.milzor.nzbplus.ui.format.formatEta
-import nl.milzor.nzbplus.ui.format.formatSpeed
-import nl.milzor.nzbplus.ui.format.formatSpeedLimit
+import nl.milzor.nzbplus.core.api.UserMessage
+import nl.milzor.nzbplus.ui.format.Formats
+import nl.milzor.nzbplus.ui.format.rememberFormats
+import nl.milzor.nzbplus.ui.text.text
 import nl.milzor.nzbplus.ui.theme.NumberStyle
 import nl.milzor.nzbplus.ui.theme.NzbTheme
 
@@ -78,12 +77,13 @@ fun StatusHeader(
   onResumeAll: () -> Unit,
   onSetSpeedLimit: (Long) -> Unit,
   modifier: Modifier = Modifier,
-  actionError: String? = null,
+  actionError: UserMessage? = null,
   onDismissError: () -> Unit = {},
   nowMillis: () -> Long = System::currentTimeMillis,
   /** Optional chip next to the controls (the premium chip when billing is on). */
   badge: (@Composable () -> Unit)? = null,
 ) {
+  val fmt = rememberFormats()
   Surface(modifier = modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainerLow) {
     Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
       BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) {
@@ -94,16 +94,16 @@ fun StatusHeader(
             verticalArrangement = Arrangement.spacedBy(10.dp),
           ) {
             SpeedStat(speed = status.speed, limit = status.speedLimit, paused = status.paused, onSetSpeedLimit = onSetSpeedLimit, valueStyle = valueStyle)
-            Stat(label = stringResource(R.string.status_remaining), value = formatBytes(status.remainingBytes), valueStyle = valueStyle)
+            Stat(label = stringResource(R.string.status_remaining), value = fmt.bytes(status.remainingBytes), valueStyle = valueStyle)
             val eta = status.etaSeconds
             Stat(
               label = stringResource(R.string.status_eta),
-              value = if (status.paused) "—" else formatEta(eta),
-              sub = if (eta != null && eta > 0 && !status.paused) stringResource(R.string.status_eta_clock, formatClock(nowMillis() + eta * 1000)) else null,
+              value = if (status.paused) Formats.NONE else fmt.eta(eta),
+              sub = if (eta != null && eta > 0 && !status.paused) stringResource(R.string.status_eta_clock, fmt.clock(nowMillis() + eta * 1000)) else null,
               valueStyle = valueStyle,
             )
             Stat(label = stringResource(R.string.status_connections), value = status.activeConnections.toString(), valueStyle = valueStyle)
-            Stat(label = stringResource(R.string.status_free_space), value = status.freeSpaceBytes?.let(::formatBytes) ?: "—", valueStyle = valueStyle)
+            Stat(label = stringResource(R.string.status_free_space), value = status.freeSpaceBytes?.let(fmt::bytes) ?: Formats.NONE, valueStyle = valueStyle)
           }
         }
         when {
@@ -141,7 +141,7 @@ fun StatusHeader(
       val error = status.lastError ?: actionError
       if (error != null) {
         ErrorBanner(
-          message = error,
+          message = error.text(),
           onDismiss = if (status.lastError == null) onDismissError else null,
           modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
         )
@@ -216,10 +216,11 @@ private fun SpeedStat(speed: Long, limit: Long, paused: Boolean, onSetSpeedLimit
   var menuOpen by rememberSaveable { mutableStateOf(false) }
   var customOpen by rememberSaveable { mutableStateOf(false) }
   val unlimited = stringResource(R.string.speed_unlimited)
+  val fmt = rememberFormats()
   Column {
     Caption(stringResource(R.string.status_speed))
     Text(
-      formatSpeed(if (paused) 0 else speed),
+      fmt.speed(if (paused) 0 else speed),
       style = valueStyle.merge(NumberStyle),
       color = if (speed > 0 && !paused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
       maxLines = 1,
@@ -233,7 +234,7 @@ private fun SpeedStat(speed: Long, limit: Long, paused: Boolean, onSetSpeedLimit
         Icon(Icons.Outlined.Speed, contentDescription = null, modifier = Modifier.size(16.dp))
         Spacer(Modifier.width(4.dp))
         Text(
-          stringResource(R.string.speed_limit_label, formatSpeedLimit(limit) ?: unlimited),
+          stringResource(R.string.speed_limit_label, fmt.speedLimit(limit) ?: unlimited),
           style = MaterialTheme.typography.labelMedium,
         )
       }
@@ -242,7 +243,7 @@ private fun SpeedStat(speed: Long, limit: Long, paused: Boolean, onSetSpeedLimit
           DropdownMenuItem(
             text = {
               Text(
-                formatSpeedLimit(preset) ?: unlimited,
+                fmt.speedLimit(preset) ?: unlimited,
                 fontWeight = if (preset == limit) FontWeight.Bold else null,
                 color = if (preset == limit) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
               )
@@ -278,7 +279,14 @@ private fun SpeedStat(speed: Long, limit: Long, paused: Boolean, onSetSpeedLimit
 
 @Composable
 private fun CustomSpeedDialog(initial: Long, onDismiss: () -> Unit, onConfirm: (Long) -> Unit) {
-  var text by rememberSaveable { mutableStateOf(if (initial > 0) (initial.toDouble() / MB).toString().removeSuffix(".0") else "") }
+  val fmt = rememberFormats()
+  var text by rememberSaveable {
+    val number = java.text.NumberFormat.getNumberInstance(fmt.locale).apply {
+      maximumFractionDigits = 2
+      isGroupingUsed = false
+    }
+    mutableStateOf(if (initial > 0) number.format(initial.toDouble() / MB) else "")
+  }
   val value = text.replace(',', '.').toDoubleOrNull()
   val valid = value != null && value >= 0
   AlertDialog(
@@ -287,13 +295,13 @@ private fun CustomSpeedDialog(initial: Long, onDismiss: () -> Unit, onConfirm: (
     title = { Text(stringResource(R.string.speed_custom_title)) },
     text = {
       Column {
-        Text(stringResource(R.string.speed_custom_body), style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(R.string.speed_custom_body, fmt.megabytesPerSecond), style = MaterialTheme.typography.bodyMedium)
         Spacer(Modifier.height(12.dp))
         OutlinedTextField(
           value = text,
           onValueChange = { text = it },
           label = { Text(stringResource(R.string.speed_custom_field)) },
-          suffix = { Text("MB/s") },
+          suffix = { Text(fmt.megabytesPerSecond) },
           singleLine = true,
           isError = text.isNotEmpty() && !valid,
           keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),

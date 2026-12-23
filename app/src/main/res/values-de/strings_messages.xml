@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msg_unknown_error">unbekannter Fehler</string>
+    <string name="msg_detail">%1$s: %2$s</string>
+    <string name="msg_done">Fertig</string>
+
+    <!-- NZB files -->
+    <string name="msg_nzb_no_files">Die NZB-Datei enthält keine Dateien</string>
+    <string name="msg_nzb_invalid">Ungültige NZB-Datei: %1$s</string>
+    <string name="msg_nzb_invalid_no_root">Ungültige NZB-Datei: kein &lt;nzb&gt;-Element</string>
+    <string name="msg_nzb_invalid_root">Ungültige NZB-Datei: Das Wurzelelement ist &lt;%1$s&gt;</string>
+    <string name="msg_nzb_read_failed">Die NZB-Datei konnte nicht gelesen werden: %1$s</string>
+    <string name="msg_job_data_missing">Die Downloaddaten dieses Auftrags sind nicht mehr vorhanden</string>
+
+    <!-- Downloading -->
+    <string name="msg_no_servers">Kein Newsserver eingerichtet oder aktiviert</string>
+    <string name="msg_no_server_reachable">Kein Newsserver erreichbar, der Download wartet</string>
+    <string name="msg_login_failed_at">Anmeldung bei %1$s fehlgeschlagen: %2$s</string>
+    <string name="msg_connection_failed_at">Verbindung zu %1$s fehlgeschlagen: %2$s</string>
+    <string name="msg_disk_write_failed">Schreiben in den Speicher fehlgeschlagen (%1$s), Downloads sind pausiert</string>
+
+    <!-- NNTP -->
+    <string name="msg_connection_closed">Verbindung geschlossen</string>
+    <string name="msg_not_connected">Nicht verbunden</string>
+    <string name="msg_server_refused">Der Server verweigert die Verbindung: %1$s</string>
+    <string name="msg_server_reauth">Der Server verlangt eine erneute Anmeldung: %1$s</string>
+    <string name="msg_unexpected_reply">Unerwartete Antwort auf %1$s: %2$s</string>
+    <string name="msg_invalid_reply">Ungültige Antwort vom Server: %1$s</string>
+    <string name="msg_login_required_no_user">Der Server verlangt eine Anmeldung, aber es ist kein Benutzername eingetragen</string>
+    <string name="msg_login_failed">Anmeldung fehlgeschlagen: %1$s</string>
+    <string name="msg_timeout_at">Zeitüberschreitung bei %1$s</string>
+    <string name="msg_connection_error_at">Verbindungsfehler mit %1$s: %2$s</string>
+
+    <!-- Server test -->
+    <string name="msg_no_server_set">Kein Server eingetragen</string>
+    <string name="msg_connected">Verbunden (ohne Anmeldung)</string>
+    <string name="msg_connected_logged_in">Verbunden und angemeldet</string>
+    <string name="msg_server_not_found">Server nicht gefunden: %1$s</string>
+    <string name="msg_cannot_connect">Keine Verbindung zu %1$s möglich (%2$s)</string>
+    <string name="msg_connection_refused">Verbindung abgelehnt</string>
+    <string name="msg_connect_timeout">Zeitüberschreitung beim Verbinden mit %1$s</string>
+    <string name="msg_tls_error">TLS-Fehler: %1$s</string>
+    <string name="msg_tls_error_hint">TLS-Fehler: %1$s. Prüfe Port und SSL oder aktiviere „Allen Zertifikaten vertrauen“.</string>
+    <string name="msg_server_closed">Der Server hat die Verbindung getrennt</string>
+    <string name="msg_server_closed_ssl_hint">Der Server hat die Verbindung getrennt. Ist SSL richtig eingestellt?</string>
+    <string name="msg_error">Fehler: %1$s</string>
+
+    <!-- Download stage -->
+    <string name="msg_download_complete">Download abgeschlossen</string>
+    <plurals name="msg_download_complete_missing">
+        <item quantity="one">Download abgeschlossen, %1$s Artikel fehlt</item>
+        <item quantity="other">Download abgeschlossen, %1$s Artikel fehlen</item>
+    </plurals>
+    <string name="msg_extra_par2_downloaded">Zusätzliche par2-Blöcke heruntergeladen</string>
+    <plurals name="msg_extra_par2_downloaded_missing">
+        <item quantity="one">Zusätzliche par2-Blöcke heruntergeladen, %1$s Artikel fehlt</item>
+        <item quantity="other">Zusätzliche par2-Blöcke heruntergeladen, %1$s Artikel fehlen</item>
+    </plurals>
+    <string name="msg_waiting_for_postprocess">Wartet auf Nachbearbeitung</string>
+    <string name="msg_postprocess_failed">Nachbearbeitung fehlgeschlagen: %1$s</string>
+
+    <!-- par2 -->
+    <plurals name="msg_incomplete_no_par2">
+        <item quantity="one">Download unvollständig: %1$s Artikel fehlt und es gibt keine par2-Dateien zur Reparatur</item>
+        <item quantity="other">Download unvollständig: %1$s Artikel fehlen und es gibt keine par2-Dateien zur Reparatur</item>
+    </plurals>
+    <plurals name="msg_incomplete_no_par2_tool">
+        <item quantity="one">Download unvollständig: %1$s Artikel fehlt und die par2-Reparatur ist nicht verfügbar</item>
+        <item quantity="other">Download unvollständig: %1$s Artikel fehlen und die par2-Reparatur ist nicht verfügbar</item>
+    </plurals>
+    <string name="msg_repair_no_par2_file">Reparatur nicht möglich: Die par2-Datei von %1$s fehlt</string>
+    <string name="msg_verifying_with">Überprüfen mit %1$s</string>
+    <string name="msg_all_files_ok">Alle Dateien sind in Ordnung</string>
+    <string name="msg_repaired">Repariert</string>
+    <string name="msg_repaired_details">Repariert (beschädigt: %1$s, fehlend: %2$s, umbenannt: %3$s)</string>
+    <string name="msg_repair_needs_more_blocks">Die Reparatur braucht mehr par2-Blöcke, sie werden geladen</string>
+    <string name="msg_repair_failed">Reparatur fehlgeschlagen: %1$s</string>
+    <string name="msg_too_few_par2_blocks">zu wenige par2-Blöcke</string>
+    <string name="msg_repair_not_possible">Reparatur nicht möglich</string>
+    <plurals name="msg_repair_not_possible_blocks">
+        <item quantity="one">Reparatur nicht möglich: %1$s weiterer Wiederherstellungsblock nötig</item>
+        <item quantity="other">Reparatur nicht möglich: %1$s weitere Wiederherstellungsblöcke nötig</item>
+    </plurals>
+    <string name="msg_par2_start_failed">par2 konnte nicht gestartet werden: %1$s</string>
+    <string name="msg_par2_failed">par2 fehlgeschlagen (%1$s): %2$s</string>
+    <string name="msg_par2_loading">par2 wird geladen</string>
+    <string name="msg_par2_verifying">Überprüfen</string>
+    <string name="msg_par2_repairing">Reparieren</string>
+    <string name="msg_par2_verifying_repair">Reparatur überprüfen</string>
+    <string name="msg_no_output">keine Ausgabe</string>
+    <string name="msg_exit_code">Exit-Code %1$s</string>
+    <string name="msg_exit_code_detail">Exit-Code %1$s, %2$s</string>
+    <string name="msg_par2_exit_repair_possible">Reparatur möglich</string>
+    <string name="msg_par2_exit_repair_not_possible">Reparatur nicht möglich</string>
+    <string name="msg_par2_exit_insufficient_data">unzureichende par2-Daten</string>
+    <string name="msg_par2_exit_repair_failed">Reparatur fehlgeschlagen</string>
+    <string name="msg_par2_exit_io_error">Lese-/Schreibfehler</string>
+    <string name="msg_par2_exit_internal_error">interner Fehler</string>
+    <string name="msg_exit_invalid_command">ungültiger Befehl</string>
+    <string name="msg_exit_out_of_memory">nicht genügend Speicher</string>
+
+    <!-- Unpacking -->
+    <string name="msg_extracting_file">Entpacken: %1$s</string>
+    <string name="msg_password_required">Passwort erforderlich</string>
+    <string name="msg_wrong_password">falsches Passwort</string>
+    <string name="msg_password_missing_or_wrong">Passwort fehlt oder ist falsch</string>
+    <string name="msg_extract_failed_file">Entpacken von %1$s fehlgeschlagen: %2$s</string>
+    <string name="msg_extract_failed">Entpacken fehlgeschlagen: %1$s</string>
+    <plurals name="msg_files_extracted">
+        <item quantity="one">%1$s Datei entpackt</item>
+        <item quantity="other">%1$s Dateien entpackt</item>
+    </plurals>
+    <plurals name="msg_files_extracted_warning">
+        <item quantity="one">%1$s Datei mit Warnung entpackt: %2$s</item>
+        <item quantity="other">%1$s Dateien mit Warnung entpackt: %2$s</item>
+    </plurals>
+    <string name="msg_volume_missing">Fehlendes Volume: %1$s</string>
+    <string name="msg_crc_error">CRC-Fehler im Archiv: %1$s</string>
+    <string name="msg_unrar_start_failed">unrar konnte nicht gestartet werden: %1$s</string>
+    <string name="msg_unrar_failed">unrar fehlgeschlagen (%1$s): %2$s</string>
+    <string name="msg_unrar_exit_fatal">schwerer Fehler</string>
+    <string name="msg_unrar_exit_locked">Archiv gesperrt</string>
+    <string name="msg_unrar_exit_write_error">Schreibfehler</string>
+    <string name="msg_unrar_exit_open_failed">Datei konnte nicht geöffnet werden</string>
+    <string name="msg_unrar_exit_create_failed">Datei konnte nicht erstellt werden</string>
+    <string name="msg_unrar_exit_no_files">keine Dateien zum Entpacken</string>
+    <string name="msg_unrar_exit_read_error">Lesefehler</string>
+    <string name="msg_zip_encrypted">Verschlüsselte ZIP-Dateien werden nicht unterstützt</string>
+    <string name="msg_zip_invalid">Ungültige ZIP-Datei: %1$s</string>
+    <string name="msg_zip_unsafe_path">Unsicherer Pfad in ZIP-Datei: %1$s</string>
+
+    <!-- Cleanup and moving -->
+    <plurals name="msg_files_deleted">
+        <item quantity="one">%1$s Datei gelöscht</item>
+        <item quantity="other">%1$s Dateien gelöscht</item>
+    </plurals>
+    <string name="msg_moving_to_final">Verschieben in den Zielordner</string>
+    <string name="msg_moving_file">Verschieben: %1$s</string>
+    <string name="msg_move_failed">Verschieben fehlgeschlagen: %1$s</string>
+    <string name="msg_moved_to">Verschoben nach %1$s</string>
+    <string name="msg_move_invalid_folder">Ungültiger Zielordner: %1$s</string>
+    <string name="msg_move_no_write_access">Keine Schreibrechte für den gewählten Ordner. Wähle den Ordner in den Einstellungen erneut aus.</string>
+    <string name="msg_move_cannot_create_folder">Ordner %1$s kann nicht erstellt werden</string>
+    <string name="msg_move_cannot_create_file">%1$s kann im Zielordner nicht erstellt werden</string>
+    <string name="msg_move_cannot_create_in_downloads">%1$s kann in Downloads nicht erstellt werden</string>
+    <string name="msg_move_cannot_open">%1$s kann nicht zum Schreiben geöffnet werden</string>
+    <string name="msg_move_size_mismatch">Größe stimmt nach dem Kopieren von %1$s nicht (%2$s statt %3$s Byte)</string>
+    <string name="msg_move_copy_incomplete">Kopieren von %1$s unvollständig (%2$s von %3$s Byte)</string>
+    <string name="msg_move_cannot_delete_source">Quelldatei %1$s kann nicht gelöscht werden</string>
+
+    <!-- Importing and the watched folder -->
+    <string name="msg_import_cannot_open">Diese Datei kann nicht geöffnet werden</string>
+    <string name="msg_import_no_access">Kein Zugriff auf die Datei</string>
+    <string name="msg_import_too_large">Die Datei ist zu groß für eine NZB</string>
+    <string name="msg_import_not_nzb">%1$s ist keine gültige NZB-Datei</string>
+    <string name="msg_import_not_gzip">%1$s ist keine gültige gzip-Datei</string>
+    <string name="msg_import_incomplete">%1$s ist unvollständig</string>
+    <string name="msg_file_unreadable">kann nicht gelesen werden</string>
+    <string name="msg_watch_no_access">kein Zugriff mehr auf den Ordner, bitte erneut wählen</string>
+    <string name="msg_watch_folder_not_found">Ordner nicht gefunden</string>
+    <string name="msg_watch_scan_failed">Scan fehlgeschlagen</string>
+    <string name="msg_server_test_unavailable">Der Servertest ist nicht verfügbar</string>
+</resources>

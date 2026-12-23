@@ -1,5 +1,7 @@
 package nl.milzor.nzbplus.core.postproc
 
+import nl.milzor.nzbplus.core.api.UserMessage
+import nl.milzor.nzbplus.core.api.MessageKey
 import java.io.File
 import java.io.IOException
 import java.nio.charset.Charset
@@ -35,12 +37,12 @@ class ZipExtractor : ArchiveExtractor {
       openZip(firstVolume).use { zip -> extractAll(zip, destination, progress) }
     } catch (e: ZipException) {
       if (e.message.orEmpty().contains("encrypt", ignoreCase = true)) {
-        ExtractResult(ok = false, message = "Versleutelde zip wordt niet ondersteund")
+        ExtractResult(ok = false, message = UserMessage.of(MessageKey.ZIP_ENCRYPTED))
       } else {
-        ExtractResult(ok = false, message = "Ongeldige zip: ${e.message}")
+        ExtractResult(ok = false, message = UserMessage.of(MessageKey.ZIP_INVALID, e.message.orEmpty()))
       }
     } catch (e: IOException) {
-      ExtractResult(ok = false, message = "Uitpakken mislukt: ${e.message}")
+      ExtractResult(ok = false, message = UserMessage.of(MessageKey.EXTRACT_FAILED, e.message.orEmpty()))
     }
   }
 
@@ -57,7 +59,7 @@ class ZipExtractor : ArchiveExtractor {
     val targets = entries.map { entry ->
       val target = File(root, entry.name).canonicalFile
       if (target != root && !target.path.startsWith(root.path + File.separator)) {
-        return ExtractResult(ok = false, message = "Onveilig pad in zip: ${entry.name}")
+        return ExtractResult(ok = false, message = UserMessage.of(MessageKey.ZIP_UNSAFE_PATH, entry.name))
       }
       target
     }
@@ -84,7 +86,7 @@ class ZipExtractor : ArchiveExtractor {
             val fraction = (done.toFloat() / total).coerceAtMost(1f)
             if (fraction - reported >= 0.005f) {
               reported = fraction
-              progress.onProgress(fraction, "Uitpakken: ${target.name}")
+              progress.onProgress(fraction, UserMessage.of(MessageKey.EXTRACTING_FILE, target.name))
             }
           }
         }
@@ -92,7 +94,7 @@ class ZipExtractor : ArchiveExtractor {
       if (entry.time > 0) target.setLastModified(entry.time)
       extracted += target
     }
-    progress.onProgress(1f, "Klaar")
-    return ExtractResult(ok = true, message = "${extracted.size} bestand(en) uitgepakt", extractedFiles = extracted)
+    progress.onProgress(1f, UserMessage.of(MessageKey.DONE))
+    return ExtractResult(ok = true, message = UserMessage.of(MessageKey.FILES_EXTRACTED, extracted.size), extractedFiles = extracted)
   }
 }

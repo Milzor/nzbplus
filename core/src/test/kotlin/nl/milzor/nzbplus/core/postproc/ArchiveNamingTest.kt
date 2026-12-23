@@ -60,7 +60,7 @@ class ArchiveNamingTest {
     val fractions = mutableListOf<Float>()
     val dest = tmp.newFolder("out")
     val result = extractor.extract(zip, dest, null) { f, _ -> fractions += f }
-    assertTrue(result.ok, result.message)
+    assertTrue(result.ok, result.message.toString())
     assertEquals(setOf("a.bin", "b.txt"), result.extractedFiles.map { it.name }.toSet())
     assertContentEquals(a, File(dest, "dir/a.bin").readBytes())
     assertEquals(1f, fractions.last())

@@ -1,5 +1,7 @@
 package nl.milzor.nzbplus.core.nntp
 
+import nl.milzor.nzbplus.core.api.UserMessage
+import nl.milzor.nzbplus.core.api.MessageKey
 import java.io.BufferedOutputStream
 import java.io.IOException
 import java.io.OutputStream
@@ -58,10 +60,10 @@ class SocketNntpConnection(
         response = command("BODY <$id>")
       }
       when (response.code) {
-        222 -> (reader ?: throw NntpException("Verbinding gesloten")).readMultiline()
+        222 -> (reader ?: throw NntpException(UserMessage.of(MessageKey.CONNECTION_CLOSED))).readMultiline()
         430, 423 -> throw ArticleNotFoundException(id)
-        480 -> throw NntpAuthException("Server vraagt opnieuw om inloggen: ${response.line}")
-        else -> throw NntpException("Onverwacht antwoord op BODY: ${response.line}")
+        480 -> throw NntpAuthException(UserMessage.of(MessageKey.SERVER_REAUTH, response.line))
+        else -> throw NntpException(UserMessage.of(MessageKey.UNEXPECTED_REPLY, "BODY", response.line))
       }
     }
   }
@@ -93,7 +95,7 @@ class SocketNntpConnection(
       output = BufferedOutputStream(s.getOutputStream(), 1024)
       val greeting = readResponse()
       if (greeting.code != 200 && greeting.code != 201) {
-        throw NntpException("Server weigert verbinding: ${greeting.line}")
+        throw NntpException(UserMessage.of(MessageKey.SERVER_REFUSED, greeting.line))
       }
       ready = true
       authenticate(required = false)
@@ -123,21 +125,20 @@ class SocketNntpConnection(
 
   private fun authenticate(required: Boolean) {
     if (server.username.isEmpty()) {
-      if (required) throw NntpAuthException("Server vereist inloggen, maar er is geen gebruikersnaam ingesteld")
+      if (required) throw NntpAuthException(UserMessage.of(MessageKey.LOGIN_REQUIRED_NO_USER))
       return
     }
     val user = command("AUTHINFO USER ${server.username}")
     when (user.code) {
       281 -> return
       381 -> Unit
-      481, 482, 502 -> throw NntpAuthException(user.line)
-      else -> throw NntpException("Onverwacht antwoord op AUTHINFO USER: ${user.line}")
+      481, 482, 502 -> throw NntpAuthException(UserMessage.of(MessageKey.LOGIN_FAILED, user.line))
+      else -> throw NntpException(UserMessage.of(MessageKey.UNEXPECTED_REPLY, "AUTHINFO USER", user.line))
     }
     val pass = command("AUTHINFO PASS ${server.password}")
     when (pass.code) {
       281 -> return
-      481, 482, 502 -> throw NntpAuthException(pass.line)
-      else -> throw NntpAuthException("Inloggen mislukt: ${pass.line}")
+      else -> throw NntpAuthException(UserMessage.of(MessageKey.LOGIN_FAILED, pass.line))
     }
   }
 
@@ -149,16 +150,16 @@ class SocketNntpConnection(
   }
 
   private fun send(line: String) {
-    val out = output ?: throw NntpException("Niet verbonden")
+    val out = output ?: throw NntpException(UserMessage.of(MessageKey.NOT_CONNECTED))
     out.write(line.toByteArray(Charsets.UTF_8))
     out.write(CRLF)
     out.flush()
   }
 
   private fun readResponse(): Response {
-    val line = (reader ?: throw NntpException("Niet verbonden")).readLine()
+    val line = (reader ?: throw NntpException(UserMessage.of(MessageKey.NOT_CONNECTED))).readLine()
     val code = if (line.length >= 3) line.substring(0, 3).toIntOrNull() else null
-    return Response(code ?: throw NntpException("Ongeldig antwoord van server: $line"), line)
+    return Response(code ?: throw NntpException(UserMessage.of(MessageKey.INVALID_REPLY, line)), line)
   }
 
   /** Runs blocking IO; on IO failure the socket is closed and the error becomes an [NntpException]. */
@@ -176,10 +177,13 @@ class SocketNntpConnection(
       throw e
     } catch (e: SocketTimeoutException) {
       closeSocket()
-      throw NntpException("Time-out bij ${server.host}:${server.port}", e)
+      throw NntpException(UserMessage.of(MessageKey.TIMEOUT_AT, "${server.host}:${server.port}"), e)
     } catch (e: IOException) {
       closeSocket()
-      throw NntpException("Verbindingsfout met ${server.host}:${server.port}: ${e.message ?: e.javaClass.simpleName}", e)
+      throw NntpException(
+        UserMessage.of(MessageKey.CONNECTION_ERROR_AT, "${server.host}:${server.port}", e.message ?: e.javaClass.simpleName),
+        e,
+      )
     } finally {
       busy = false
     }

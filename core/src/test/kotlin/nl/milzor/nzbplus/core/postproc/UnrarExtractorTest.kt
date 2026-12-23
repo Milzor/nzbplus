@@ -59,7 +59,7 @@ class UnrarExtractorTest {
 
     val fractions = mutableListOf<Float>()
     val result = extract(first) { f, _ -> fractions += f }
-    assertTrue(result.ok, result.message)
+    assertTrue(result.ok, result.message.toString())
     assertFalse(result.wrongPassword)
     assertContents(result.extractedFiles)
     assertEquals(2, result.extractedFiles.size)
@@ -80,7 +80,7 @@ class UnrarExtractorTest {
     assertEquals(names.filter { it != "old.rar" }.sorted(), extractor.volumesOf(first, dir).drop(1).map { it.name })
 
     val result = extract(first)
-    assertTrue(result.ok, result.message)
+    assertTrue(result.ok, result.message.toString())
     assertContents(result.extractedFiles)
   }
 
@@ -92,7 +92,7 @@ class UnrarExtractorTest {
     }
     assertEquals(4, extractor.volumesOf(File(dir, "set.rar"), dir).size)
     val result = extract(File(dir, "set.rar"))
-    assertTrue(result.ok, result.message)
+    assertTrue(result.ok, result.message.toString())
     assertContents(result.extractedFiles)
   }
 
@@ -120,14 +120,14 @@ class UnrarExtractorTest {
 
     val none = extract(first, null)
     assertFalse(none.ok)
-    assertTrue(none.wrongPassword, none.message)
+    assertTrue(none.wrongPassword, none.message.toString())
 
     val wrong = extract(first, "nope")
     assertFalse(wrong.ok)
-    assertTrue(wrong.wrongPassword, wrong.message)
+    assertTrue(wrong.wrongPassword, wrong.message.toString())
 
     val right = extract(first, "secret")
-    assertTrue(right.ok, right.message)
+    assertTrue(right.ok, right.message.toString())
     assertContents(right.extractedFiles)
   }
 
@@ -138,10 +138,10 @@ class UnrarExtractorTest {
     assertTrue(extractor.canExtract(first))
 
     val wrong = extract(first, "nope")
-    assertTrue(wrong.wrongPassword, wrong.message)
+    assertTrue(wrong.wrongPassword, wrong.message.toString())
 
     val right = extract(first, "secret")
-    assertTrue(right.ok, right.message)
+    assertTrue(right.ok, right.message.toString())
     assertContents(right.extractedFiles)
   }
 
@@ -152,7 +152,7 @@ class UnrarExtractorTest {
     val result = extract(File(dir, "set.part1.rar"))
     assertFalse(result.ok)
     assertFalse(result.wrongPassword)
-    assertTrue(result.message.contains("CRC"), result.message)
+    assertTrue(result.message.toString().contains("CRC"), result.message.toString())
   }
 
   @Test
@@ -162,6 +162,6 @@ class UnrarExtractorTest {
     val result = extract(File(dir, "set.part1.rar"))
     assertFalse(result.ok)
     assertFalse(result.wrongPassword)
-    assertTrue(result.message.contains("set.part3.rar"), result.message)
+    assertTrue(result.message.toString().contains("set.part3.rar"), result.message.toString())
   }
 }

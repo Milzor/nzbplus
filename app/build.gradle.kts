@@ -75,6 +75,17 @@ android {
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
   }
+  // Translations: English (default), Dutch, German and French. Keeps library translations for other
+  // languages out of the APK; res/xml/locales_config.xml lists the same set for the per-app language.
+  androidResources {
+    localeFilters += listOf("en", "nl", "de", "fr")
+  }
+  // The in-app language setting needs every translation on the device, so no language splits.
+  bundle {
+    language {
+      enableSplit = false
+    }
+  }
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17

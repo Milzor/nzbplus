@@ -1,10 +1,13 @@
 package nl.milzor.nzbplus.watch
 
-import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import kotlinx.serialization.Serializable
+import nl.milzor.nzbplus.R
 import nl.milzor.nzbplus.core.api.Category
+import nl.milzor.nzbplus.core.api.UserMessage
+import nl.milzor.nzbplus.ui.format.Formats
+import nl.milzor.nzbplus.ui.text.Strings
+import nl.milzor.nzbplus.ui.text.message
 
 /** One child of the watched folder (or of a category subfolder), as listed by DocumentsContract. */
 data class WatchEntry(
@@ -27,8 +30,10 @@ data class WatchStatus(
   val scannedAt: Long = 0,
   val added: Int = 0,
   val failed: Int = 0,
+  /** Error text stored by versions before 0.0.3; shown when [errorMessage] is null. */
   val error: String? = null,
   val running: Boolean = false,
+  val errorMessage: UserMessage? = null,
 )
 
 /** Android-free decisions of the watched folder, kept apart so they can be unit tested. */
@@ -124,21 +129,21 @@ object WatchFolderRules {
     return "$base ($n)$ext"
   }
 
-  fun intervalLabel(seconds: Int): String = if (seconds % 60 == 0) "${seconds / 60} min" else "$seconds s"
+  fun intervalLabel(seconds: Int, strings: Strings): String =
+    if (seconds % 60 == 0) strings.get(R.string.interval_minutes, seconds / 60) else strings.get(R.string.interval_seconds, seconds)
 
-  /** Dutch status line for the settings screen, or null when nothing has been scanned yet. */
-  fun statusLine(status: WatchStatus, zone: ZoneId = ZoneId.systemDefault()): String? {
-    if (status.running) return "Bezig met scannen…"
-    if (status.scannedAt == 0L) return status.error
-    val time = TimeFormat.withZone(zone).format(Instant.ofEpochMilli(status.scannedAt))
+  /** Status line for the settings screen in the UI language, or null when nothing has been scanned yet. */
+  fun statusLine(status: WatchStatus, strings: Strings, zone: ZoneId = ZoneId.systemDefault()): String? {
+    if (status.running) return strings.get(R.string.watch_status_scanning)
+    val error = status.errorMessage?.let { strings.message(it) } ?: status.error
+    if (status.scannedAt == 0L) return error
+    val time = Formats(strings).clock(status.scannedAt, zone)
     val result = buildList {
-      if (status.added > 0) add("${status.added} toegevoegd")
-      if (status.failed > 0) add("${status.failed} mislukt")
-      status.error?.let(::add)
-      if (isEmpty()) add("geen nieuwe bestanden")
+      if (status.added > 0) add(strings.plural(R.plurals.watch_status_added, status.added, status.added))
+      if (status.failed > 0) add(strings.plural(R.plurals.watch_status_failed, status.failed, status.failed))
+      error?.let(::add)
+      if (isEmpty()) add(strings.get(R.string.watch_status_none))
     }.joinToString(", ")
-    return "Laatste scan $time – $result"
+    return strings.get(R.string.watch_status_line, time, result)
   }
-
-  private val TimeFormat: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
 }
