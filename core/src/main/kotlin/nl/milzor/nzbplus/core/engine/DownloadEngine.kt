@@ -337,7 +337,21 @@ class DownloadEngine(
     settings.update { it.copy(speedLimit = limit) }
   }
 
-  override suspend fun retry(historyId: String) {
+  override suspend fun setPassword(id: String, password: String?) {
+    ready.await()
+    val value = password?.takeIf { it.isNotEmpty() }
+    lock.withLock {
+      val job = find(id) ?: return
+      if (job.password == value) return
+      // Read again before every archive set, so this also reaches a job that is already extracting.
+      job.password = value
+      queueDirty = true
+      publishLocked()
+    }
+    requestSave(immediate = true)
+  }
+
+  override suspend fun retry(historyId: String, password: String?) {
     ready.await()
     val entry = lock.withLock { historyEntries.find { it.item.id == historyId } } ?: return
     val meta = entry.meta ?: return
@@ -346,15 +360,32 @@ class DownloadEngine(
       (store.readNzb(meta.id) ?: error("De downloadgegevens van deze job zijn niet meer aanwezig")) to
         store.readProgress(meta.id)
     }
+    val onDisk = withContext(dispatcher) {
+      store.incompleteDir(meta.id).listFiles()?.filter { it.isFile }?.mapTo(HashSet()) { it.name }.orEmpty()
+    }
     lock.withLock {
       if (historyEntries.remove(entry).not()) return
-      val job = EngineJob(meta.copy(phase = JobPhase.DOWNLOAD, paused = false, stages = emptyList()), nzb, clock)
+      val newPassword = if (password != null) password.takeIf { it.isNotEmpty() } else meta.password
+      val job = EngineJob(
+        meta.copy(password = newPassword, phase = JobPhase.DOWNLOAD, paused = false, stages = emptyList()),
+        nzb,
+        clock,
+      )
       progress?.let { restore(job, it) }
-      // Servers may have changed: try the missing articles again.
-      job.files.forEach { it.clearMissing() }
+      // Whatever is no longer in the work folder has to be downloaded again.
+      job.files.forEach { f -> if (f.doneCount > 0 && f.name !in onDisk) f.reset() }
+      // After a wrong password the download itself was fine (verified or repaired); otherwise the
+      // servers may have changed, so try the missing articles again.
+      if (!entry.item.wrongPassword) job.files.forEach { it.clearMissing() }
       job.progressDirty = true
       jobs += job
       jobs.sortBy { it.priority }
+      if (job.outstanding == 0) {
+        // Everything is still there: only run the post-processing again, like SABnzbd's retry.
+        job.stages += meta.stages.filter { it.stage == STAGE_DOWNLOAD }
+        job.phase = JobPhase.POSTPROCESS
+        launchPostProcess(job)
+      }
       queueDirty = true
       historyDirty = true
       publishLocked()
@@ -641,6 +672,11 @@ class DownloadEngine(
     }
   }
 
+  private companion object {
+    const val STAGE_DOWNLOAD = "Downloaden"
+    const val WRONG_PASSWORD = "Wachtwoord onjuist of ontbreekt"
+  }
+
   private class DiskWriteException(cause: Throwable) : Exception(cause.message, cause)
 
   private suspend fun onDiskError(e: DiskWriteException) {
@@ -676,7 +712,7 @@ class DownloadEngine(
       val missing = job.missingArticles
       val round = if (job.releasedPar2Sets.isEmpty()) "Download voltooid" else "Extra par2-blokken gedownload"
       job.stages += StageLog(
-        stage = "Downloaden",
+        stage = STAGE_DOWNLOAD,
         ok = true,
         message = if (missing == 0) round else "$round; $missing artikelen ontbreken",
         seconds = job.downloadMillis / 1000,
@@ -705,7 +741,7 @@ class DownloadEngine(
     pp.start()
   }
 
-  private class PostProcessFailure(message: String) : Exception(message)
+  private class PostProcessFailure(message: String, val wrongPassword: Boolean = false) : Exception(message)
 
   private suspend fun runPostProcess(job: EngineJob) {
     val settings = lock.withLock { appSettings }
@@ -734,7 +770,7 @@ class DownloadEngine(
     } catch (e: CancellationException) {
       throw e
     } catch (e: PostProcessFailure) {
-      finish(job, JobStatus.FAILED, dir.absolutePath, e.message)
+      finish(job, JobStatus.FAILED, dir.absolutePath, e.message, e.wrongPassword)
     } catch (e: Exception) {
       finish(job, JobStatus.FAILED, dir.absolutePath, "Nabewerking mislukt: ${e.message ?: e.javaClass.simpleName}")
     }
@@ -823,7 +859,6 @@ class DownloadEngine(
   /** Extracts every archive set (and archives found inside them). Returns all archive files used. */
   private suspend fun extract(job: EngineJob, dir: File): List<File> {
     if (extractors.isEmpty()) return emptyList()
-    val password = lock.withLock { job.password }
     val used = LinkedHashSet<File>()
     var candidates = withContext(dispatcher) { dir.listFiles()?.filter { it.isFile }?.sortedBy { it.name } }.orEmpty()
     repeat(2) { depth ->
@@ -835,15 +870,23 @@ class DownloadEngine(
         used += volumes
         stage(job, JobStatus.EXTRACTING, "Uitpakken: ${file.name}")
         val t0 = clock()
-        val result = extractor.extract(file, file.parentFile, password, progressFor(job))
+        var password = lock.withLock { job.password }
+        var result = extractor.extract(file, file.parentFile, password, progressFor(job))
+        // The password may have been changed while this set was being extracted: try the new one.
+        while (!result.ok && result.wrongPassword) {
+          val latest = lock.withLock { job.password }
+          if (latest == password) break
+          password = latest
+          stage(job, JobStatus.EXTRACTING, "Uitpakken: ${file.name}")
+          result = extractor.extract(file, file.parentFile, password, progressFor(job))
+        }
         if (!result.ok) {
-          val reason = if (result.wrongPassword) {
-            if (password == null) "wachtwoord nodig" else "verkeerd wachtwoord"
-          } else {
-            result.message
+          if (result.wrongPassword) {
+            log(job, "Uitpakken", false, "${file.name}: ${if (password == null) "wachtwoord nodig" else "verkeerd wachtwoord"}", t0)
+            throw PostProcessFailure("$WRONG_PASSWORD (${file.name})", wrongPassword = true)
           }
-          log(job, "Uitpakken", false, "${file.name}: $reason", t0)
-          throw PostProcessFailure("Uitpakken van ${file.name} mislukt: $reason")
+          log(job, "Uitpakken", false, "${file.name}: ${result.message}", t0)
+          throw PostProcessFailure("Uitpakken van ${file.name} mislukt: ${result.message}")
         }
         log(job, "Uitpakken", true, "${file.name}: ${result.extractedFiles.size} bestanden uitgepakt", t0)
         found += result.extractedFiles
@@ -882,7 +925,13 @@ class DownloadEngine(
     return path
   }
 
-  private suspend fun finish(job: EngineJob, status: JobStatus, path: String, failMessage: String?) {
+  private suspend fun finish(
+    job: EngineJob,
+    status: JobStatus,
+    path: String,
+    failMessage: String?,
+    wrongPassword: Boolean = false,
+  ) {
     lock.withLock {
       if (job !in jobs) return
       jobs.remove(job)
@@ -897,6 +946,7 @@ class DownloadEngine(
         path = path,
         failMessage = failMessage,
         stages = job.stages.toList(),
+        wrongPassword = wrongPassword,
       )
       historyEntries.add(0, HistoryEntry(item, if (status == JobStatus.FAILED) job.meta() else null))
       job.progressDirty = false

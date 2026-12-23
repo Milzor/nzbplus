@@ -39,10 +39,12 @@ import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.History
+import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Label
 import androidx.compose.material.icons.outlined.Replay
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -88,6 +90,7 @@ import nl.milzor.nzbplus.ui.format.formatBytes
 import nl.milzor.nzbplus.ui.format.formatDuration
 import nl.milzor.nzbplus.ui.format.formatRelativeDateTime
 import nl.milzor.nzbplus.ui.queue.DeleteJobDialog
+import nl.milzor.nzbplus.ui.queue.PasswordDialog
 import nl.milzor.nzbplus.ui.theme.MonoStyle
 import nl.milzor.nzbplus.ui.theme.NumberStyle
 import nl.milzor.nzbplus.ui.theme.NzbTheme
@@ -115,6 +118,7 @@ fun HistoryRoute(deps: UiDependencies, modifier: Modifier = Modifier) {
   HistoryScreen(
     history = history,
     onRetry = viewModel::retry,
+    onRetryWithPassword = viewModel::retryWithPassword,
     onDelete = viewModel::remove,
     onClearAll = viewModel::clearAll,
     snackbarHostState = snackbarHostState,
@@ -132,9 +136,11 @@ fun HistoryScreen(
   snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
   nowMillis: Long = System.currentTimeMillis(),
   initiallyExpanded: Set<String> = emptySet(),
+  onRetryWithPassword: (HistoryItem, String) -> Unit = { _, _ -> },
 ) {
   var expanded by rememberSaveable { mutableStateOf(initiallyExpanded.toList()) }
   var pendingDelete by rememberSaveable { mutableStateOf<String?>(null) }
+  var passwordRetry by rememberSaveable { mutableStateOf<String?>(null) }
   var confirmClear by rememberSaveable { mutableStateOf(false) }
 
   Scaffold(
@@ -194,6 +200,7 @@ fun HistoryScreen(
             onToggle = { expanded = if (isExpanded) expanded - item.id else expanded + item.id },
             onRetry = { onRetry(item) },
             onDelete = { pendingDelete = item.id },
+            onPasswordRetry = { passwordRetry = item.id },
             modifier = Modifier.animateItem().then(if (wide) Modifier else Modifier.padding(bottom = 12.dp)),
           )
         }
@@ -211,6 +218,20 @@ fun HistoryScreen(
       onConfirm = { deleteFiles ->
         pendingDelete = null
         onDelete(deleting.id, deleteFiles)
+      },
+    )
+  }
+  val retrying = passwordRetry?.let { id -> history.firstOrNull { it.id == id } }
+  if (retrying != null) {
+    PasswordDialog(
+      jobName = retrying.name,
+      initial = "",
+      confirmLabel = stringResource(R.string.job_password_retry_confirm),
+      requirePassword = true,
+      onDismiss = { passwordRetry = null },
+      onConfirm = { password ->
+        passwordRetry = null
+        onRetryWithPassword(retrying, password)
       },
     )
   }
@@ -243,6 +264,7 @@ private fun HistoryRow(
   onToggle: () -> Unit,
   onRetry: () -> Unit,
   onDelete: () -> Unit,
+  onPasswordRetry: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val failed = item.status == JobStatus.FAILED
@@ -288,10 +310,18 @@ private fun HistoryRow(
                 )
               }
             }
-            val failMessage = item.failMessage
+            val failMessage = if (item.wrongPassword) stringResource(R.string.job_password_wrong) else item.failMessage
             if (failMessage != null) {
               Spacer(Modifier.height(8.dp))
               Text(failMessage, style = MaterialTheme.typography.bodyMedium, color = NzbTheme.statusColors.failed)
+            }
+            if (failed && item.wrongPassword) {
+              Spacer(Modifier.height(10.dp))
+              FilledTonalButton(onClick = onPasswordRetry, contentPadding = ButtonDefaults.ButtonWithIconContentPadding) {
+                Icon(Icons.Outlined.Key, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.job_password_retry))
+              }
             }
           }
           if (wide) {

@@ -183,6 +183,8 @@ data class HistoryItem(
   val path: String = "",
   val failMessage: String? = null,
   val stages: List<StageLog> = emptyList(),
+  /** True when extraction failed because the archive password is wrong or missing. */
+  val wrongPassword: Boolean = false,
 )
 
 data class GlobalStatus(
@@ -219,7 +221,18 @@ interface DownloadManager {
   suspend fun move(id: String, toIndex: Int)
   suspend fun setPriority(id: String, priority: Priority)
   suspend fun setSpeedLimit(bytesPerSecond: Long)
-  suspend fun retry(historyId: String)
+  /**
+   * Sets (or with null/empty clears) the archive password of a queued job. It is saved with the
+   * job and used for every extraction that starts afterwards.
+   */
+  suspend fun setPassword(id: String, password: String?)
+
+  /**
+   * Retries a failed job. A non-null [password] replaces the job's archive password (empty clears
+   * it). Files that are still in the work folder are not downloaded again; when all of them are
+   * there, only the post-processing runs again.
+   */
+  suspend fun retry(historyId: String, password: String? = null)
   suspend fun removeHistory(id: String, deleteFiles: Boolean = false)
   suspend fun clearHistory()
 }

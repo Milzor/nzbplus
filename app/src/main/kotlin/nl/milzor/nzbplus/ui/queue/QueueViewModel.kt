@@ -29,6 +29,9 @@ sealed interface QueueAction {
   data class Move(val id: String, val toIndex: Int) : QueueAction
 
   data class Delete(val id: String, val deleteFiles: Boolean) : QueueAction
+
+  /** Sets the archive password; null or empty removes it. */
+  data class SetPassword(val id: String, val password: String?) : QueueAction
 }
 
 /** An .nzb picked with the document picker, waiting for the add dialog. */
@@ -79,6 +82,7 @@ class QueueViewModel(
           is QueueAction.SetPriority -> downloadManager.setPriority(action.id, action.priority)
           is QueueAction.Move -> downloadManager.move(action.id, action.toIndex)
           is QueueAction.Delete -> downloadManager.remove(action.id, action.deleteFiles)
+          is QueueAction.SetPassword -> downloadManager.setPassword(action.id, action.password?.ifEmpty { null })
         }
       } catch (e: CancellationException) {
         throw e

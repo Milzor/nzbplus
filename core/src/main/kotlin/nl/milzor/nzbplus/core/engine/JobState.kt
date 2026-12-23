@@ -91,6 +91,15 @@ internal class FileState(val index: Int, val nzbFile: NzbFile) {
     return true
   }
 
+  /** Forgets every settled segment, e.g. when the file is gone and has to be downloaded again. */
+  fun reset() {
+    done.clear()
+    missing.clear()
+    doneCount = 0
+    missingCount = 0
+    finishedBytes = 0
+  }
+
   fun clearMissing() {
     for (i in missing.stream().toArray()) finishedBytes -= segments[i].bytes
     missing.clear()
