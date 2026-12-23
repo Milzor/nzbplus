@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dupe_title_downloaded">Already downloaded</string>
+    <string name="dupe_title_failed">Previously failed</string>
+    <string name="dupe_title_queue">Already in the queue</string>
+    <string name="dupe_message_downloaded">You downloaded “%1$s” on %2$s. Add it again?</string>
+    <string name="dupe_message_failed">You tried to download “%1$s” on %2$s, but it failed. Add it again?</string>
+    <string name="dupe_message_queue">“%1$s” is already in the queue. Add it again?</string>
+    <string name="dupe_by_name">Matched by name; the contents may differ.</string>
+    <plurals name="dupe_title_many">
+        <item quantity="one">%1$d NZB was added before</item>
+        <item quantity="other">%1$d NZBs were added before</item>
+    </plurals>
+    <string name="dupe_row_downloaded">Downloaded as “%1$s” on %2$s</string>
+    <string name="dupe_row_failed">Previously failed as “%1$s” on %2$s</string>
+    <string name="dupe_row_queue">Already in the queue as “%1$s”</string>
+    <string name="dupe_question_many">Add them again?</string>
+    <string name="dupe_add_anyway">Add anyway</string>
+    <string name="dupe_cancel">Cancel</string>
+    <string name="dupe_skip">Skip</string>
+    <plurals name="import_duplicates_skipped">
+        <item quantity="one">%1$d duplicate skipped</item>
+        <item quantity="other">%1$d duplicates skipped</item>
+    </plurals>
+    <string name="setting_warn_duplicates">Warn about duplicates</string>
+    <string name="setting_warn_duplicates_hint">Ask before adding an NZB that is already in the queue or history</string>
+    <string name="watch_skip_duplicates">Skip duplicates</string>
+    <string name="watch_skip_duplicates_hint">Move NZBs that were added before to the “duplicate” subfolder instead of adding them</string>
+    <string name="watch_skip_duplicates_off_hint">Turn on “Warn about duplicates” under Processing and network to use this</string>
+    <plurals name="watch_status_duplicates">
+        <item quantity="one">%1$d duplicate skipped</item>
+        <item quantity="other">%1$d duplicates skipped</item>
+    </plurals>
+</resources>

@@ -117,6 +117,10 @@ interface SettingsActions {
 
   /** Language tag ("en", "nl", ...) or "" for the system language. */
   fun setLanguage(tag: String) {}
+
+  fun setWarnDuplicates(value: Boolean) {}
+
+  fun setWatchSkipDuplicates(value: Boolean) {}
 }
 
 /** Folder the watched-folder picker opens in; Android does not allow picking Download itself. */
@@ -160,6 +164,8 @@ fun SettingsRoute(deps: UiDependencies, modifier: Modifier = Modifier) {
       override fun setDeleteArchives(value: Boolean) = viewModel.setDeleteArchives(value)
       override fun setDeletePar2(value: Boolean) = viewModel.setDeletePar2(value)
       override fun setWifiOnly(value: Boolean) = viewModel.setWifiOnly(value)
+      override fun setWarnDuplicates(value: Boolean) = viewModel.setWarnDuplicates(value)
+      override fun setWatchSkipDuplicates(value: Boolean) = viewModel.setWatchSkipDuplicates(value)
       override fun setMaxRetries(value: Int) = viewModel.setMaxRetries(value)
       override fun pickWatchFolder() = watchPicker.launch(StorageAccess.downloadSubfolder(WATCH_FOLDER_SUGGESTION))
       override fun clearWatchFolder() {
@@ -581,6 +587,16 @@ private fun WatchFolderSection(settings: AppSettings, status: String?, actions: 
           }
         }
       }
+      SwitchRow(
+        stringResource(R.string.watch_skip_duplicates),
+        settings.warnDuplicates && settings.watchSkipDuplicates,
+        actions::setWatchSkipDuplicates,
+        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp),
+        supporting = stringResource(
+          if (settings.warnDuplicates) R.string.watch_skip_duplicates_hint else R.string.watch_skip_duplicates_off_hint,
+        ),
+        enabled = settings.warnDuplicates,
+      )
     }
   }
 }
@@ -641,6 +657,12 @@ private fun ProcessingSection(settings: AppSettings, actions: SettingsActions) {
         settings.downloadOnlyOnWifi,
         actions::setWifiOnly,
         supporting = stringResource(R.string.setting_wifi_only_hint),
+      )
+      SwitchRow(
+        stringResource(R.string.setting_warn_duplicates),
+        settings.warnDuplicates,
+        actions::setWarnDuplicates,
+        supporting = stringResource(R.string.setting_warn_duplicates_hint),
       )
       Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {

@@ -122,7 +122,7 @@ private val WideLayoutWidth = 600.dp
 
 @Composable
 fun QueueRoute(deps: UiDependencies, modifier: Modifier = Modifier) {
-  val viewModel = viewModel { QueueViewModel(deps.downloadManager, deps.settings) }
+  val viewModel = viewModel { QueueViewModel(deps.downloadManager, deps.settings, deps.duplicates) }
   val queue by viewModel.queue.collectAsStateWithLifecycle()
   val pending by viewModel.pending.collectAsStateWithLifecycle()
   val categories by viewModel.categories.collectAsStateWithLifecycle()

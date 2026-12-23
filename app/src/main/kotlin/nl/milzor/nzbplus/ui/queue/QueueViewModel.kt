@@ -66,7 +66,9 @@ sealed interface QueueEvent {
 
 class QueueViewModel(
   private val downloadManager: DownloadManager,
-  settings: SettingsRepository,
+  private val settings: SettingsRepository,
+  /** Where "add it again?" questions go; shared with open/share intents so one dialog shows them all. */
+  val duplicates: DuplicatePrompts = DuplicatePrompts(),
 ) : ViewModel() {
   val queue: StateFlow<List<QueueItem>> = downloadManager.queue
 
@@ -106,35 +108,69 @@ class QueueViewModel(
     _pending.value = emptyList()
   }
 
+  /**
+   * Adds the picked files. Each file is checked for duplicates first (when that setting is on); the
+   * others are added right away, the duplicates only after the user confirms in [duplicates].
+   */
   fun addPending(options: AddNzbOptions, reader: NzbReader) {
     val files = _pending.value
     if (files.isEmpty()) return
     _pending.value = emptyList()
     viewModelScope.launch {
-      var added = 0
-      var refused = 0
+      val result = AddResult()
+      val held = mutableListOf<Pair<DuplicateNzb, ByteArray>>()
       for (file in files) {
         val name = if (files.size == 1 && options.name.isNotBlank()) options.name.trim() else nameFromFile(file.displayName)
-        try {
-          val bytes = reader.read(file.uri)
-          downloadManager.addNzb(
-            name = name,
-            nzb = bytes,
-            category = options.category,
-            priority = options.priority,
-            password = options.password.ifBlank { null },
-          )
-          added++
+        val bytes = try {
+          reader.read(file.uri)
         } catch (e: CancellationException) {
           throw e
-        } catch (e: FreeLimitReachedException) {
-          refused++
         } catch (e: Exception) {
           _events.send(QueueEvent.AddFailed(name, e.toUserMessage()))
+          continue
         }
+        val match = downloadManager.duplicateIfEnabled(settings, bytes, name)
+        if (match != null) held += DuplicateNzb(name, match) to bytes else add(name, bytes, options, result)
       }
+      if (held.isNotEmpty()) {
+        result.report()
+        val again = AddResult()
+        if (duplicates.ask(held.map { it.first })) {
+          for ((dupe, bytes) in held) add(dupe.name, bytes, options, again)
+        }
+        again.report()
+      } else {
+        result.report()
+      }
+    }
+  }
+
+  private inner class AddResult {
+    var added = 0
+    var refused = 0
+
+    suspend fun report() {
       if (added > 0) _events.send(QueueEvent.Added(added))
       if (refused > 0) _events.send(QueueEvent.LimitReached(refused))
+    }
+  }
+
+  private suspend fun add(name: String, bytes: ByteArray, options: AddNzbOptions, result: AddResult) {
+    try {
+      downloadManager.addNzb(
+        name = name,
+        nzb = bytes,
+        category = options.category,
+        priority = options.priority,
+        password = options.password.ifBlank { null },
+      )
+      result.added++
+    } catch (e: CancellationException) {
+      throw e
+    } catch (e: FreeLimitReachedException) {
+      result.refused++
+    } catch (e: Exception) {
+      _events.send(QueueEvent.AddFailed(name, e.toUserMessage()))
     }
   }
 

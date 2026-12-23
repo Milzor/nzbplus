@@ -11,9 +11,11 @@ import java.io.EOFException
 import java.io.IOException
 import java.util.zip.GZIPInputStream
 import java.util.zip.ZipException
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import nl.milzor.nzbplus.core.api.DownloadManager
+import nl.milzor.nzbplus.core.api.DuplicateMatch
 import nl.milzor.nzbplus.core.api.HasUserMessage
 import nl.milzor.nzbplus.core.api.MessageKey
 import nl.milzor.nzbplus.core.api.NzbParseException
@@ -24,20 +26,34 @@ import nl.milzor.nzbplus.core.api.toUserMessage
 class NzbImporter(private val context: Context, private val downloadManager: () -> DownloadManager) {
 
   /** Adds the nzb at [uri]; returns the job name. Throws [IOException] with a user-facing message. */
-  suspend fun import(uri: Uri): String = withContext(Dispatchers.IO) {
+  suspend fun import(uri: Uri): String = add(load(uri))
+
+  /** Reads the nzb at [uri] without adding it. Throws [IOException] with a user-facing message. */
+  suspend fun load(uri: Uri): LoadedNzb = withContext(Dispatchers.IO) {
     if (!isAllowed(uri)) throw UserIOException(UserMessage.of(MessageKey.IMPORT_CANNOT_OPEN))
     val name = NzbFiles.jobName(displayName(uri))
     val bytes = readLimited(uri)
     if (!NzbFiles.looksLikeNzb(bytes)) throw InvalidNzbException(UserMessage.of(MessageKey.IMPORT_NOT_NZB, name))
-    downloadManager().addNzb(name, bytes)
-    name
+    LoadedNzb(name, bytes)
+  }
+
+  /** Adds an nzb read with [load]; returns the job name. */
+  suspend fun add(nzb: LoadedNzb): String {
+    downloadManager().addNzb(nzb.name, nzb.bytes)
+    return nzb.name
   }
 
   /**
    * Adds a file from the watched folder: [fileName] gives the job name and whether it is gzipped.
-   * Throws [InvalidNzbException] when the content is not a usable nzb, [IOException] when it can't be read.
+   * Throws [InvalidNzbException] when the content is not a usable nzb, [IOException] when it can't be read,
+   * and [DuplicateNzbException] (without adding it) when [skipDuplicates] is set and it was added before.
    */
-  suspend fun importDocument(uri: Uri, fileName: String, category: String): String = withContext(Dispatchers.IO) {
+  suspend fun importDocument(
+    uri: Uri,
+    fileName: String,
+    category: String,
+    skipDuplicates: Boolean = false,
+  ): String = withContext(Dispatchers.IO) {
     val name = NzbFiles.jobName(fileName)
     val bytes = try {
       readLimited(uri, gzip = fileName.endsWith(".gz", ignoreCase = true))
@@ -47,6 +63,16 @@ class NzbImporter(private val context: Context, private val downloadManager: () 
       throw InvalidNzbException(UserMessage.of(MessageKey.IMPORT_INCOMPLETE, name), e)
     }
     if (!NzbFiles.looksLikeNzb(bytes)) throw InvalidNzbException(UserMessage.of(MessageKey.IMPORT_NOT_NZB, name))
+    if (skipDuplicates) {
+      val match = try {
+        downloadManager().findDuplicate(bytes, name)
+      } catch (e: CancellationException) {
+        throw e
+      } catch (_: Exception) {
+        null
+      }
+      if (match != null) throw DuplicateNzbException(name, match)
+    }
     try {
       downloadManager().addNzb(name, bytes, category)
     } catch (e: NzbParseException) {
@@ -128,6 +154,12 @@ class NzbImporter(private val context: Context, private val downloadManager: () 
     }
   }
 }
+
+/** An nzb read from a shared or opened file, not yet added. */
+class LoadedNzb(val name: String, val bytes: ByteArray)
+
+/** A watched-folder file that was not added because it duplicates [match]. */
+class DuplicateNzbException(val name: String, val match: DuplicateMatch) : Exception("duplicate: $name")
 
 /** The file was read but is not a usable nzb (as opposed to a read error, which may be temporary). */
 class InvalidNzbException(userMessage: UserMessage, cause: Throwable? = null) : UserIOException(userMessage, cause)

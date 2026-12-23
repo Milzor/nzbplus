@@ -6,6 +6,7 @@ import nl.milzor.nzbplus.ui.text.XmlStrings
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 import nl.milzor.nzbplus.app.NzbFiles
+import nl.milzor.nzbplus.core.api.AppSettings
 import nl.milzor.nzbplus.core.api.Category
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -167,5 +168,36 @@ class WatchFolderRulesTest {
   fun intervalLabels() {
     val strings = XmlStrings.of("de")
     assertEquals(listOf("1 min", "5 min", "15 min"), WatchFolderRules.INTERVAL_CHOICES.map { WatchFolderRules.intervalLabel(it, strings) })
+  }
+
+  @Test
+  fun duplicatesAreSkippedOnlyWhenBothSettingsAreOn() {
+    assertTrue(WatchFolderRules.skipDuplicates(AppSettings()))
+    assertFalse(WatchFolderRules.skipDuplicates(AppSettings(watchSkipDuplicates = false)))
+    assertFalse(WatchFolderRules.skipDuplicates(AppSettings(warnDuplicates = false)))
+  }
+
+  @Test
+  fun duplicatesMoveToTheirOwnFolderWhichIsNeverScanned() {
+    assertEquals("verwerkt", WatchFolderRules.targetFolder(ImportOutcome.ADDED))
+    assertEquals("mislukt", WatchFolderRules.targetFolder(ImportOutcome.INVALID))
+    assertEquals("duplicate", WatchFolderRules.targetFolder(ImportOutcome.DUPLICATE))
+    val categories = listOf(Category("duplicate"), Category("films"))
+    assertEquals(listOf("films"), WatchFolderRules.categoryFolders(listOf(dir("duplicate"), dir("films")), categories).map { it.name })
+    assertFalse(WatchFolderRules.isCandidate(file("show.nzb" + WatchFolderRules.DUPLICATE_SUFFIX)))
+  }
+
+  @Test
+  fun statusLineCountsSkippedDuplicates() {
+    val zone = ZoneOffset.UTC
+    val at = LocalDateTime.of(2026, 12, 23, 20, 31).toInstant(zone).toEpochMilli()
+    assertEquals(
+      "Last scan 8:31 PM – 1 added, 1 duplicate skipped",
+      WatchFolderRules.statusLine(WatchStatus(at, added = 1, duplicates = 1), XmlStrings.of("en"), zone)?.replace('\u202F', ' '),
+    )
+    assertEquals(
+      "Laatste scan 20:31 – 2 dubbele overgeslagen",
+      WatchFolderRules.statusLine(WatchStatus(at, duplicates = 2), XmlStrings.of("nl"), zone),
+    )
   }
 }

@@ -220,6 +220,23 @@ data class HistoryItem(
   val wrongPassword: Boolean = false,
 )
 
+/**
+ * An earlier job that looks like the nzb being added, found by [DownloadManager.findDuplicate].
+ * [byContent] is true when the article message-ids are the same (the same post, even if the nzb
+ * was re-formatted or renamed); false when only the normalised name matches.
+ */
+data class DuplicateMatch(
+  val where: Where,
+  /** Name of the earlier job. */
+  val name: String,
+  /** When the earlier job finished; null for a job that is still in the queue. */
+  val completedAt: Long?,
+  val status: JobStatus,
+  val byContent: Boolean,
+) {
+  enum class Where { QUEUE, HISTORY }
+}
+
 data class GlobalStatus(
   val paused: Boolean = false,
   val speed: Long = 0,
@@ -268,6 +285,14 @@ interface DownloadManager {
   suspend fun retry(historyId: String, password: String? = null)
   suspend fun removeHistory(id: String, deleteFiles: Boolean = false)
   suspend fun clearHistory()
+
+  /**
+   * Looks for a job in the queue or history that is the same as [nzb] (same article message-ids) or,
+   * failing that, has the same normalised [name]. Content matches win over name matches, queued
+   * jobs over history, completed jobs over failed ones. Returns null when nothing matches; an nzb
+   * that can't be parsed is only compared by name. Never adds anything.
+   */
+  suspend fun findDuplicate(nzb: ByteArray, name: String): DuplicateMatch?
 }
 
 // ---------------------------------------------------------------- settings
@@ -290,6 +315,10 @@ data class AppSettings(
   val watchFolderUri: String = "",
   /** How often the watched folder is scanned while the app process lives. */
   val watchFolderIntervalSeconds: Int = 60,
+  /** Ask before adding an nzb that is already in the queue or history. Off disables every duplicate check. */
+  val warnDuplicates: Boolean = true,
+  /** Watched folder: move duplicates to the `duplicate` subfolder instead of adding them (needs [warnDuplicates]). */
+  val watchSkipDuplicates: Boolean = true,
 )
 
 interface SettingsRepository {

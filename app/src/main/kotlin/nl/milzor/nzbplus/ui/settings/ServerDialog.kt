@@ -216,7 +216,14 @@ private fun NumberField(value: String, onChange: (String) -> Unit, label: Int, i
 }
 
 @Composable
-fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit, modifier: Modifier = Modifier, supporting: String? = null) {
+fun SwitchRow(
+  label: String,
+  checked: Boolean,
+  onChange: (Boolean) -> Unit,
+  modifier: Modifier = Modifier,
+  supporting: String? = null,
+  enabled: Boolean = true,
+) {
   Row(modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
     Column(Modifier.weight(1f)) {
       Text(label, style = MaterialTheme.typography.bodyLarge)
@@ -225,7 +232,7 @@ fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit, modi
       }
     }
     Spacer(Modifier.width(16.dp))
-    Switch(checked = checked, onCheckedChange = onChange)
+    Switch(checked = checked, onCheckedChange = onChange, enabled = enabled)
   }
 }
 

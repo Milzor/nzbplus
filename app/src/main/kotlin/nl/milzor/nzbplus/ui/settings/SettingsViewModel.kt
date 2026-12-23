@@ -72,6 +72,10 @@ class SettingsViewModel(
 
   fun setWifiOnly(value: Boolean) = update { it.copy(downloadOnlyOnWifi = value) }
 
+  fun setWarnDuplicates(value: Boolean) = update { it.copy(warnDuplicates = value) }
+
+  fun setWatchSkipDuplicates(value: Boolean) = update { it.copy(watchSkipDuplicates = value) }
+
   fun setMaxRetries(value: Int) = update { it.copy(maxRetries = value.coerceIn(0, MaxRetries)) }
 
   fun testServer(server: ServerConfig) {

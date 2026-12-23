@@ -3,6 +3,7 @@ package nl.milzor.nzbplus.watch
 import java.time.ZoneId
 import kotlinx.serialization.Serializable
 import nl.milzor.nzbplus.R
+import nl.milzor.nzbplus.core.api.AppSettings
 import nl.milzor.nzbplus.core.api.Category
 import nl.milzor.nzbplus.core.api.UserMessage
 import nl.milzor.nzbplus.ui.format.Formats
@@ -34,7 +35,12 @@ data class WatchStatus(
   val error: String? = null,
   val running: Boolean = false,
   val errorMessage: UserMessage? = null,
+  /** Files skipped because they were added before (moved to [WatchFolderRules.DUPLICATE_FOLDER]). */
+  val duplicates: Int = 0,
 )
+
+/** What happened to a file of the watched folder. */
+enum class ImportOutcome { ADDED, INVALID, DUPLICATE }
 
 /** Android-free decisions of the watched folder, kept apart so they can be unit tested. */
 object WatchFolderRules {
@@ -44,6 +50,12 @@ object WatchFolderRules {
 
   /** Files that are not a valid nzb are moved here. */
   const val FAILED_FOLDER = "mislukt"
+
+  /** Files that were added before are moved here when duplicates are skipped. */
+  const val DUPLICATE_FOLDER = "duplicate"
+
+  /** Suffix used when a duplicate can't be moved into [DUPLICATE_FOLDER]. */
+  const val DUPLICATE_SUFFIX = ".duplicate"
 
   /** Suffix used when an imported file can't be moved into [PROCESSED_FOLDER]. */
   const val IMPORTED_SUFFIX = ".imported"
@@ -56,6 +68,16 @@ object WatchFolderRules {
 
   /** Upper bound for the persisted "already imported" set. */
   const val MAX_REMEMBERED = 500
+
+  /** True when duplicates are kept out of the queue: both "Warn about duplicates" and "Skip duplicates" are on. */
+  fun skipDuplicates(settings: AppSettings): Boolean = settings.warnDuplicates && settings.watchSkipDuplicates
+
+  /** The subfolder a file goes to after a scan tried to import it. */
+  fun targetFolder(outcome: ImportOutcome): String = when (outcome) {
+    ImportOutcome.ADDED -> PROCESSED_FOLDER
+    ImportOutcome.INVALID -> FAILED_FOLDER
+    ImportOutcome.DUPLICATE -> DUPLICATE_FOLDER
+  }
 
   fun isNzbName(name: String): Boolean =
     name.endsWith(".nzb", ignoreCase = true) || name.endsWith(".nzb.gz", ignoreCase = true)
@@ -111,6 +133,7 @@ object WatchFolderRules {
       e.isDirectory &&
         !e.name.equals(PROCESSED_FOLDER, ignoreCase = true) &&
         !e.name.equals(FAILED_FOLDER, ignoreCase = true) &&
+        !e.name.equals(DUPLICATE_FOLDER, ignoreCase = true) &&
         categoryFor(e.name, categories).isNotEmpty()
     }
 
@@ -141,6 +164,7 @@ object WatchFolderRules {
     val result = buildList {
       if (status.added > 0) add(strings.plural(R.plurals.watch_status_added, status.added, status.added))
       if (status.failed > 0) add(strings.plural(R.plurals.watch_status_failed, status.failed, status.failed))
+      if (status.duplicates > 0) add(strings.plural(R.plurals.watch_status_duplicates, status.duplicates, status.duplicates))
       error?.let(::add)
       if (isEmpty()) add(strings.get(R.string.watch_status_none))
     }.joinToString(", ")
