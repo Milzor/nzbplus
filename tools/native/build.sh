@@ -81,8 +81,10 @@ triple() {
   esac
 }
 
-build_par2() { # name cc cxx ar ranlib host cflags ldflags out
+build_par2() { # name cc cxx ar ranlib host cflags ldflags out [make args...]
   local name=$1 cc=$2 cxx=$3 ar=$4 ranlib=$5 host=$6 cflags=$7 ldflags=$8 out=$9
+  shift 9
+  local makeArgs=("$@")
   local dir="$WORK/build/$name/par2"
   unpack "$PAR2_TARBALL" "$dir"
   (
@@ -93,7 +95,7 @@ build_par2() { # name cc cxx ar ranlib host cflags ldflags out
       CFLAGS="$cflags" CXXFLAGS="$cflags" LDFLAGS="$ldflags" \
       ./configure "${hostArg[@]}" --disable-dependency-tracking >configure.log 2>&1 \
       || { tail -30 configure.log; exit 1; }
-    make -j"$JOBS" par2 >make.log 2>&1 || { tail -40 make.log; exit 1; }
+    make -j"$JOBS" par2 ${makeArgs[@]+"${makeArgs[@]}"} >make.log 2>&1 || { tail -40 make.log; exit 1; }
   )
   cp "$dir/par2" "$out"
 }
@@ -122,7 +124,14 @@ build_android() {
     local out="$ROOT/app/src/main/jniLibs/$abi"
     mkdir -p "$out"
     echo "== $abi: par2cmdline-turbo $PAR2_VERSION"
-    build_par2 "$abi" "$cc" "$cxx" "$tc/llvm-ar" "$tc/llvm-ranlib" "$t" "$cflags" "$ldflags" "$out/libpar2.so"
+    # par2's Makefile adds -lstdc++, which in the NDK means libc++_shared; drop it so
+    # -static-libstdc++ applies and the binary only needs bionic.
+    build_par2 "$abi" "$cc" "$cxx" "$tc/llvm-ar" "$tc/llvm-ranlib" "$t" "$cflags" "$ldflags" "$out/libpar2.so" \
+      'par2_LDADD=libpar2.a $(PTHREAD_LIBS) $(LDFLAGS_LIBATOMIC)'
+    if "$tc/llvm-readelf" -d "$out/libpar2.so" "$out/libunrar.so" | grep -q 'libc++_shared'; then
+      echo "$abi: binaries must not depend on libc++_shared.so" >&2
+      exit 1
+    fi
     echo "== $abi: unrar $UNRAR_VERSION"
     build_unrar "$abi" "$cxx" "$cflags" "$ldflags" "$tc/llvm-strip" "$out/libunrar.so"
     "$tc/llvm-strip" --strip-all "$out/libpar2.so" "$out/libunrar.so"

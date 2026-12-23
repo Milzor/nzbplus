@@ -13,6 +13,11 @@ android {
     targetSdk = 37
     versionCode = 1
     versionName = "1.0"
+    // par2 and unrar (jniLibs) exist only for these ABIs; without the filter a device could pick
+    // armeabi-v7a/x86 from a dependency and end up without them.
+    ndk {
+      abiFilters += listOf("arm64-v8a", "x86_64")
+    }
   }
 
   buildTypes {
@@ -35,6 +40,11 @@ android {
   packaging {
     resources {
       excludes += "/META-INF/{AL2.0,LGPL2.1}"
+    }
+    // libpar2.so and libunrar.so are executables; they must be extracted to nativeLibraryDir
+    // so they can be started with ProcessBuilder.
+    jniLibs {
+      useLegacyPackaging = true
     }
   }
 }
