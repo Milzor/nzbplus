@@ -4,8 +4,6 @@
     <string name="channel_progress_description">Voortgang van lopende downloads</string>
     <string name="channel_results_name">Afgeronde downloads</string>
     <string name="channel_results_description">Melding wanneer een download klaar of mislukt is</string>
-    <string name="action_pause">Pauzeren</string>
-    <string name="action_resume">Hervatten</string>
     <string name="action_continue">Doorgaan</string>
     <string name="action_not_now">Niet nu</string>
     <string name="action_open_settings">Instellingen openen</string>
