@@ -41,3 +41,6 @@ tools/nntp-server/*.log
 tools/emulator/*.log
 __pycache__/
 tools/nntp-server/server.pid
+
+# macOS
+.DS_Store
