@@ -1,0 +1,31 @@
+NZB+ is een native Usenet-downloadprogramma voor Android, gemaakt voor tablets en ook bruikbaar op telefoons. Voeg een NZB-bestand toe en NZB+ haalt de artikelen op bij je nieuwsserver, controleert ze, repareert ze als dat nodig is, pakt de archieven uit en zet het resultaat in je map Download.
+
+NZB+ is alleen een downloadprogramma. De app levert geen inhoud, zoekfunctie, indexer of Usenet-toegang. Je hebt een account nodig bij een Usenet-provider naar keuze. Download alleen bestanden die je mag downloaden.
+
+FUNCTIES
+• Wachtrij met prioriteiten, slepen om te ordenen, pauzeren en hervatten per taak of alles tegelijk
+• Snelheidslimiet en een optie om alleen via wifi te downloaden
+• Meerdere nieuwsservers met SSL/TLS, inloggen, meerdere verbindingen en back-upservers op prioriteit
+• Snelle yEnc-decodering met CRC-controle
+• par2-controle en -reparatie; extra herstelgegevens worden alleen gedownload als dat nodig is
+• Uitpakken van RAR (ook RAR5, meerdelige en met wachtwoord beveiligde archieven) en zip
+• Geschiedenis met per taak een logboek van elke stap, en opnieuw proberen bij mislukte taken
+• Categorieën met een eigen map
+• Bewaakte map: NZB-bestanden in een map die je kiest worden automatisch toegevoegd
+• Open of deel .nzb-bestanden vanuit elke bestandsbeheerder, browser of andere app
+• Downloads die je start lopen op de achtergrond door, met een voortgangsmelding
+• Material 3-ontwerp voor tablets, in donkerblauw en amber
+
+PRIVACY
+• Geen account, geen advertenties, geen analytics, geen tracking
+• Je instellingen blijven op je apparaat; NZB+ maakt alleen verbinding met de servers die je toevoegt
+• Open source onder de Apache License 2.0
+
+PROBEER HET ZONDER SERVER
+Zet in Instellingen de Demo-modus aan om gesimuleerde downloads met voorbeeldgegevens te zien. In de demo-modus wordt niets gedownload.
+
+PRIJS
+NZB+ is op dit moment gratis. In een volgende versie kan een abonnement voor onbeperkt gebruik komen; als er iets verandert aan wat nu gratis is, wordt dat vooraf duidelijk aangekondigd.
+
+OPEN SOURCE
+Broncode, licentieteksten en de meegeleverde par2cmdline-turbo (GPL-2.0-or-later) en UnRAR (freeware UnRAR-licentie) staan onder Instellingen → Over NZB+. Broncode: github.com/Milzor/nzbplus

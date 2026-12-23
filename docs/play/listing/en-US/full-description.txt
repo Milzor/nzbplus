@@ -1,0 +1,31 @@
+NZB+ is a native Usenet download client for Android, designed for tablets and also usable on phones. Add an NZB file and NZB+ fetches the articles from your news server, checks them, repairs them when needed, extracts the archives and puts the result in your Download folder.
+
+NZB+ is a download client only. It does not provide any content, search, indexer or Usenet access. You need an account with a Usenet provider of your choice. Only download files you are allowed to download.
+
+FEATURES
+• Queue with priorities, drag to reorder, pause and resume per job or for everything
+• Speed limit and an option to download only on Wi-Fi
+• Several news servers with SSL/TLS, login, multiple connections and priority-based backup servers
+• Fast yEnc decoding with CRC checks
+• par2 verification and repair; extra recovery data is only downloaded when it is needed
+• Extracts RAR (including RAR5, multi-volume and password-protected archives) and zip
+• History with a step-by-step log of every job, and retry for failed jobs
+• Categories with their own folder
+• Watched folder: NZB files saved to a folder you pick are added automatically
+• Open or share .nzb files from any file manager, browser or other app
+• Downloads you start keep running in the background with a progress notification
+• Tablet-first Material 3 design with a dark navy and amber theme
+
+PRIVACY
+• No account, no ads, no analytics, no tracking
+• Your settings stay on your device; NZB+ only connects to the servers you add
+• Open source under the Apache License 2.0
+
+TRY IT WITHOUT A SERVER
+Switch on Demo mode in Settings to see simulated downloads with sample data. Nothing is downloaded in demo mode.
+
+PRICE
+NZB+ is currently free. A subscription for unlimited use may be offered in a future version; anything that is free today will be announced clearly before that changes.
+
+OPEN SOURCE
+Source code, license texts and the bundled par2cmdline-turbo (GPL-2.0-or-later) and UnRAR (freeware UnRAR license) are listed under Settings → About NZB+. Source: github.com/Milzor/nzbplus
