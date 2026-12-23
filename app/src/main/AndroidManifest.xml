@@ -7,11 +7,10 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
-    <!-- Sideloaded downloader: lets the user exempt NZB+ from Doze for long transfers. -->
-    <uses-permission
-        android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"
-        tools:ignore="BatteryLife" />
+    <!-- Android 10-13 (and fallback): downloads run in a dataSync foreground service. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <!-- Android 14+: downloads run as a user-initiated data transfer job. -->
+    <uses-permission android:name="android.permission.RUN_USER_INITIATED_JOBS" />
 
     <application
         android:name=".app.NzbPlusApplication"
@@ -89,14 +88,22 @@
             </intent-filter>
         </activity>
 
+        <!-- Android 10-13, and the fallback when a user-initiated job cannot be scheduled. -->
         <service
             android:name=".service.DownloadService"
             android:exported="false"
-            android:foregroundServiceType="specialUse">
-            <property
-                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="@string/fgs_special_use_reason" />
-        </service>
+            android:foregroundServiceType="dataSync" />
+
+        <!-- Android 14+: user-initiated data transfer job for downloads started by the user. -->
+        <service
+            android:name=".service.DownloadJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- Pause/resume buttons in the download notifications (explicit, immutable PendingIntents). -->
+        <receiver
+            android:name=".service.DownloadActionReceiver"
+            android:exported="false" />
     </application>
 
 </manifest>

@@ -78,6 +78,7 @@ import nl.milzor.nzbplus.storage.StorageAccess
 import nl.milzor.nzbplus.ui.UiDependencies
 import nl.milzor.nzbplus.ui.components.ScreenTitle
 import nl.milzor.nzbplus.ui.format.displayFolder
+import nl.milzor.nzbplus.ui.play.PlaySettingsSection
 import nl.milzor.nzbplus.ui.theme.MonoStyle
 import nl.milzor.nzbplus.ui.theme.NumberStyle
 import nl.milzor.nzbplus.ui.theme.NzbTheme
@@ -105,7 +106,7 @@ interface SettingsActions {
 }
 
 @Composable
-fun SettingsRoute(deps: UiDependencies, modifier: Modifier = Modifier) {
+fun SettingsRoute(deps: UiDependencies, modifier: Modifier = Modifier, onOpenAbout: () -> Unit = {}) {
   val viewModel = viewModel { SettingsViewModel(deps.settings, deps.serverTester) }
   val settings by viewModel.settings.collectAsStateWithLifecycle()
   val serverTest by viewModel.serverTest.collectAsStateWithLifecycle()
@@ -167,6 +168,7 @@ fun SettingsRoute(deps: UiDependencies, modifier: Modifier = Modifier) {
       actions = actions,
       modifier = modifier,
       watchStatus = WatchFolderRules.statusLine(watchStatus),
+      extra = { PlaySettingsSection(deps.play, onOpenAbout) },
     )
   }
 }
@@ -178,6 +180,7 @@ fun SettingsScreen(
   actions: SettingsActions,
   modifier: Modifier = Modifier,
   watchStatus: String? = null,
+  extra: @Composable () -> Unit = {},
 ) {
   // "" = new server, an id = edit, null = closed.
   var editingServer by rememberSaveable { mutableStateOf<String?>(null) }
@@ -233,6 +236,7 @@ fun SettingsScreen(
               folder()
               watch()
               processing()
+              extra()
             }
           }
         } else {
@@ -242,6 +246,7 @@ fun SettingsScreen(
             watch()
             categories()
             processing()
+            extra()
           }
         }
       }

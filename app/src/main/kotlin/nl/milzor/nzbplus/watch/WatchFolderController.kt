@@ -105,9 +105,9 @@ class WatchFolderController(
   }
 
   /**
-   * In the foreground [DownloadServiceController] starts the service itself. In the background
-   * Android 12+ usually refuses a foreground service start (unless NZB+ is exempt from battery
-   * optimisation); then the user gets a notification that opens the app.
+   * In the foreground [DownloadServiceController] starts the background transfer itself. In the
+   * background Android refuses both a user-initiated job and a foreground service start (they need a
+   * user action); then the user gets a notification, and the downloads start when they open the app.
    */
   private fun onAddedInBackground(count: Int) {
     if (serviceController.startNow()) return

@@ -11,3 +11,6 @@ import kotlinx.serialization.Serializable
 @Serializable data object HistoryKey : TopLevelKey
 
 @Serializable data object SettingsKey : TopLevelKey
+
+/** About NZB+ and licenses; opened from the settings, not a tab. */
+@Serializable data object AboutKey : NavKey

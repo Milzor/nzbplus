@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Avis de téléchargement en arrière-plan -->
+    <string name="notice_paused_title">Téléchargements en pause</string>
+    <string name="notice_paused_text">Appuyez sur Reprendre pour continuer le téléchargement.</string>
+    <string name="notice_stopped_title">Téléchargements mis en pause par Android</string>
+    <string name="notice_stopped_text">Android a arrêté le téléchargement en arrière-plan (limite de temps ou restriction du système). La file d\'attente est en pause ; appuyez sur Reprendre ou ouvrez NZB+ pour continuer.</string>
+    <string name="notice_open_app_title">Ouvrez NZB+ pour continuer</string>
+    <string name="notice_open_app_text">Android ne permet de lancer les téléchargements que lorsque NZB+ est ouvert. Ouvrez l\'application pour continuer.</string>
+
+    <!-- Paramètres : mode démo, batterie, à propos -->
+    <string name="play_section_title">À propos et aide</string>
+    <string name="demo_mode">Mode démo</string>
+    <string name="demo_mode_hint">Affiche des téléchargements simulés avec des données d\'exemple. Rien n\'est téléchargé et aucun serveur Usenet n\'est nécessaire. Destiné à essayer l\'application et aux examinateurs.</string>
+    <string name="demo_add_sample">Ajouter un téléchargement d\'exemple</string>
+    <string name="demo_banner">MODE DÉMO : téléchargements simulés, aucune donnée n\'est transférée</string>
+    <string name="demo_turn_off">Désactiver</string>
+    <string name="battery_title">Optimisation de la batterie</string>
+    <string name="battery_hint">Les téléchargements que vous lancez continuent en arrière-plan avec une notification. Si votre appareil les arrête quand même, vous pouvez modifier l\'optimisation de la batterie pour NZB+ dans les paramètres du système.</string>
+    <string name="battery_open">Ouvrir les paramètres</string>
+    <string name="about_entry_hint">Version, licences et code source</string>
+    <string name="privacy_policy">Politique de confidentialité</string>
+    <string name="privacy_policy_url">https://milzor.github.io/nzbplus/privacy/fr/</string>
+    <string name="link_no_browser">Aucune application trouvée pour ouvrir ce lien</string>
+
+    <!-- À propos et licences -->
+    <string name="about_title">À propos de NZB+</string>
+    <string name="about_back">Retour</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_app_heading">NZB+ (Apache License 2.0)</string>
+    <string name="about_app_text">NZB+ est un client de téléchargement pour Usenet. Il télécharge des fichiers depuis le serveur de news que vous configurez vous-même ; il ne fournit lui-même aucun contenu, aucune recherche ni aucun accès Usenet. NZB+ est open source sous Apache License 2.0.</string>
+    <string name="about_source_code">Code source</string>
+    <string name="about_license_text">Texte de la licence</string>
+    <string name="about_par2_heading">par2cmdline-turbo %1$s (GPL-2.0-or-later)</string>
+    <string name="about_par2_text">NZB+ inclut par2cmdline-turbo comme programme distinct pour vérifier et réparer les téléchargements. C\'est un logiciel libre sous la GNU General Public License, version 2 ou (à votre choix) toute version ultérieure, fourni sans aucune garantie.</string>
+    <string name="about_par2_offer">Offre écrite : le code source complet correspondant au par2cmdline-turbo inclus, y compris les scripts servant à le compiler, est disponible sur %2$s. Pendant au moins trois ans après la réception de cette version de NZB+, toute personne peut aussi en demander une copie par e-mail à %1$s, sans autres frais que ceux de la fourniture.</string>
+    <string name="about_upstream_source">Code source d\'origine</string>
+    <string name="about_build_script">Notre script de compilation</string>
+    <string name="about_unrar_heading">UnRAR %1$s (licence freeware UnRAR)</string>
+    <string name="about_unrar_text">NZB+ inclut UnRAR de RARLAB pour extraire les archives RAR. UnRAR est un freeware d\'Alexander Roshal : il peut être distribué librement, y compris au sein d\'autres logiciels, et sert uniquement à extraire des archives, jamais à en créer. Il est fourni sans aucune garantie.</string>
+    <string name="about_third_party_heading">Autres composants open source</string>
+    <string name="about_third_party_text">NZB+ utilise les bibliothèques suivantes, toutes sous Apache License 2.0.</string>
+    <string name="about_website">Site web</string>
+
+    <!-- Simulation du mode démo -->
+    <string name="demo_server_test_no_host">Saisissez un nom d\'hôte</string>
+    <string name="demo_server_test_ok">Mode démo : connexion à %1$s simulée, aucune connexion réelle n\'a été établie</string>
+    <string name="demo_stage_download">Téléchargement</string>
+    <string name="demo_stage_verify">Vérification</string>
+    <string name="demo_stage_repair">Réparation</string>
+    <string name="demo_stage_extract">Extraction</string>
+    <string name="demo_stage_move">Déplacement</string>
+    <string name="demo_log_downloaded">Téléchargé en %1$d s (simulé)</string>
+    <string name="demo_log_verify_ok">Tous les fichiers sont corrects</string>
+    <string name="demo_log_verify_damaged">Fichiers endommagés détectés</string>
+    <string name="demo_log_repaired">%1$d blocs réparés</string>
+    <string name="demo_log_repair_failed">Échec de la réparation : pas assez de blocs de récupération</string>
+    <string name="demo_log_extracted">Archive extraite</string>
+    <string name="demo_log_moved">Déplacé vers %1$s</string>
+</resources>

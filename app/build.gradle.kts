@@ -54,7 +54,10 @@ android {
   buildTypes {
     release {
       signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
-      isMinifyEnabled = false
+      // R8 full mode + resource shrinking. Libraries (kotlinx.serialization, DataStore, WorkManager,
+      // Compose, Play Billing) ship their own consumer keep rules; see proguard-rules.pro.
+      isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
   }
@@ -123,7 +126,6 @@ dependencies {
   implementation(project(":core"))
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.serialization.json)
-  implementation(libs.okhttp)
   implementation(libs.androidx.datastore.preferences)
   implementation(libs.androidx.documentfile)
   implementation(libs.androidx.work.runtime.ktx)

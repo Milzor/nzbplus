@@ -1,7 +1,6 @@
 package nl.milzor.nzbplus.app
 
 import android.Manifest
-import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -20,15 +19,12 @@ object SystemSettings {
     context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
 
   /**
-   * Asks the user to exempt NZB+ from battery optimisation, so long downloads keep running with the
-   * screen off. Falls back to the general battery optimisation list. Returns false if nothing could be opened.
+   * Opens the system list where the user can change battery optimisation for apps. NZB+ does not
+   * ask for an exemption itself (no REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, as Google Play requires);
+   * downloads run as a user-initiated transfer anyway. Returns false if nothing could be opened.
    */
-  @SuppressLint("BatteryLife") // Sideloaded downloader; a long-running transfer is the documented exception.
-  fun requestIgnoreBatteryOptimizations(context: Context): Boolean {
-    if (isIgnoringBatteryOptimizations(context)) return true
-    val direct = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, "package:${context.packageName}".toUri())
-    return start(context, direct) || start(context, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-  }
+  fun openBatteryOptimizationSettings(context: Context): Boolean =
+    start(context, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) || openAppDetails(context)
 
   /** Current permission state; never cache it, the user can revoke it at any time. */
   fun hasNotificationPermission(context: Context): Boolean =

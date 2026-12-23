@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Google Play readiness: background transfer notices, demo mode, About/licenses, privacy. -->
+<resources>
+    <!-- Owner: replace with the public contact address (also in docs/privacy/*). -->
+    <string name="contact_email" translatable="false">CONTACT_EMAIL</string>
+
+    <!-- Background transfer notices -->
+    <string name="notice_paused_title">Downloads paused</string>
+    <string name="notice_paused_text">Tap Resume to continue downloading.</string>
+    <string name="notice_stopped_title">Downloads paused by Android</string>
+    <string name="notice_stopped_text">Android ended the background download (time limit or system restriction). Your queue is paused; tap Resume or open NZB+ to continue.</string>
+    <string name="notice_open_app_title">Open NZB+ to continue</string>
+    <string name="notice_open_app_text">Android only allows downloads to start while NZB+ is open. Open the app to continue.</string>
+
+    <!-- Settings: demo mode, battery, about -->
+    <string name="play_section_title">About and help</string>
+    <string name="demo_mode">Demo mode</string>
+    <string name="demo_mode_hint">Shows simulated downloads with sample data. Nothing is downloaded and no Usenet server is needed. Meant for trying out the app and for app reviewers.</string>
+    <string name="demo_add_sample">Add sample download</string>
+    <string name="demo_banner">DEMO MODE: simulated downloads, no data is transferred</string>
+    <string name="demo_turn_off">Turn off</string>
+    <string name="battery_title">Battery optimisation</string>
+    <string name="battery_hint">Downloads you start keep running in the background with a notification. If your device still stops them, you can change battery optimisation for NZB+ in the system settings.</string>
+    <string name="battery_open">Open settings</string>
+    <string name="about_entry_hint">Version, licenses and source code</string>
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="privacy_policy_url">https://milzor.github.io/nzbplus/privacy/</string>
+    <string name="link_no_browser">No app found to open this link</string>
+
+    <!-- About and licenses -->
+    <string name="about_title">About NZB+</string>
+    <string name="about_back">Back</string>
+    <string name="about_version">Version %1$s</string>
+    <string name="about_app_heading">NZB+ (Apache License 2.0)</string>
+    <string name="about_app_text">NZB+ is a download client for Usenet. It downloads files from the news server you configure yourself; it does not provide any content, search or Usenet access. NZB+ is open source under the Apache License 2.0.</string>
+    <string name="about_source_code">Source code</string>
+    <string name="about_license_text">License text</string>
+    <string name="about_par2_heading">par2cmdline-turbo %1$s (GPL-2.0-or-later)</string>
+    <string name="about_par2_text">NZB+ includes par2cmdline-turbo as a separate program to verify and repair downloads. It is free software under the GNU General Public License, version 2 or (at your option) any later version, and comes without any warranty.</string>
+    <string name="about_par2_offer">Written offer: the complete corresponding source code of the included par2cmdline-turbo, including the scripts used to build it, is available at %2$s. For at least three years after you received this version of NZB+, anyone may also request a copy by e-mail at %1$s, at no charge beyond the cost of delivering it.</string>
+    <string name="about_upstream_source">Upstream source</string>
+    <string name="about_build_script">Our build script</string>
+    <string name="about_unrar_heading">UnRAR %1$s (freeware UnRAR license)</string>
+    <string name="about_unrar_text">NZB+ includes RARLAB\'s UnRAR to extract RAR archives. UnRAR is freeware by Alexander Roshal: it may be freely distributed, also inside other software, and it is only used to extract archives, never to create them. It comes without any warranty.</string>
+    <string name="about_third_party_heading">Other open-source components</string>
+    <string name="about_third_party_text">NZB+ is built with the following libraries, all under the Apache License 2.0.</string>
+    <string name="about_website">Website</string>
+
+    <!-- Demo mode simulation -->
+    <string name="demo_server_test_no_host">Enter a host name</string>
+    <string name="demo_server_test_ok">Demo mode: connection to %1$s simulated, no real connection was made</string>
+    <string name="demo_stage_download">Download</string>
+    <string name="demo_stage_verify">Verify</string>
+    <string name="demo_stage_repair">Repair</string>
+    <string name="demo_stage_extract">Extract</string>
+    <string name="demo_stage_move">Move</string>
+    <string name="demo_log_downloaded">Downloaded in %1$d s (simulated)</string>
+    <string name="demo_log_verify_ok">All files are correct</string>
+    <string name="demo_log_verify_damaged">Damaged files found</string>
+    <string name="demo_log_repaired">%1$d blocks repaired</string>
+    <string name="demo_log_repair_failed">Repair failed: not enough recovery blocks</string>
+    <string name="demo_log_extracted">Archive extracted</string>
+    <string name="demo_log_moved">Moved to %1$s</string>
+</resources>

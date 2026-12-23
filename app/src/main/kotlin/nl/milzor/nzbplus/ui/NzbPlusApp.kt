@@ -36,6 +36,8 @@ import nl.milzor.nzbplus.core.api.DownloadManager
 import nl.milzor.nzbplus.core.api.ServerTester
 import nl.milzor.nzbplus.core.api.SettingsRepository
 import nl.milzor.nzbplus.selectTopLevel
+import nl.milzor.nzbplus.ui.play.DemoBanner
+import nl.milzor.nzbplus.ui.play.PlayPort
 import nl.milzor.nzbplus.ui.status.StatusHeader
 import nl.milzor.nzbplus.ui.status.StatusViewModel
 import nl.milzor.nzbplus.watch.WatchFolderPort
@@ -46,13 +48,15 @@ data class UiDependencies(
   val settings: SettingsRepository,
   val serverTester: ServerTester,
   val watchFolder: WatchFolderPort = WatchFolderPort.None,
+  val play: PlayPort = PlayPort.None,
 )
 
 /** Root of the NZB+ UI: status header, adaptive navigation (rail on tablet, bar on phone) and screens. */
 @Composable
 fun NzbPlusApp(deps: UiDependencies, modifier: Modifier = Modifier) {
   val backStack = rememberNavBackStack(QueueKey)
-  val current = backStack.lastOrNull() as? TopLevelKey ?: QueueKey
+  // Sub-screens (About) keep their tab selected.
+  val current = backStack.lastOrNull { it is TopLevelKey } as? TopLevelKey ?: QueueKey
   val statusViewModel = viewModel { StatusViewModel(deps.downloadManager, deps.settings) }
   val queueSize by statusViewModel.queueSize.collectAsStateWithLifecycle()
 
@@ -72,6 +76,7 @@ fun NzbPlusApp(deps: UiDependencies, modifier: Modifier = Modifier) {
         onSetSpeedLimit = statusViewModel::setSpeedLimit,
         onDismissError = statusViewModel::dismissError,
       )
+      DemoBanner(deps.play)
     },
   ) {
     MainNavigation(backStack = backStack, deps = deps)
