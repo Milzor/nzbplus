@@ -37,6 +37,8 @@ import nl.milzor.nzbplus.core.api.DownloadManager
 import nl.milzor.nzbplus.core.api.ServerTester
 import nl.milzor.nzbplus.core.api.SettingsRepository
 import nl.milzor.nzbplus.selectTopLevel
+import nl.milzor.nzbplus.ui.play.DemoBanner
+import nl.milzor.nzbplus.ui.play.PlayPort
 import nl.milzor.nzbplus.ui.billing.BillingEventToasts
 import nl.milzor.nzbplus.ui.billing.PaywallSheet
 import nl.milzor.nzbplus.ui.billing.PremiumChip
@@ -53,6 +55,7 @@ data class UiDependencies(
   val serverTester: ServerTester,
   val watchFolder: WatchFolderPort = WatchFolderPort.None,
   val billing: BillingPort = BillingPort.None,
+  val play: PlayPort = PlayPort.None,
   /** "Add it again?" questions from the picker and from open/share intents. */
   val duplicates: DuplicatePrompts = DuplicatePrompts(),
 )
@@ -61,7 +64,8 @@ data class UiDependencies(
 @Composable
 fun NzbPlusApp(deps: UiDependencies, modifier: Modifier = Modifier) {
   val backStack = rememberNavBackStack(QueueKey)
-  val current = backStack.lastOrNull() as? TopLevelKey ?: QueueKey
+  // Sub-screens (About) keep their tab selected.
+  val current = backStack.lastOrNull { it is TopLevelKey } as? TopLevelKey ?: QueueKey
   val statusViewModel = viewModel { StatusViewModel(deps.downloadManager, deps.settings) }
   val queueSize by statusViewModel.queueSize.collectAsStateWithLifecycle()
 
@@ -90,6 +94,7 @@ fun NzbPlusApp(deps: UiDependencies, modifier: Modifier = Modifier) {
             null
           },
       )
+      DemoBanner(deps.play)
     },
   ) {
     MainNavigation(backStack = backStack, deps = deps)

@@ -8,7 +8,11 @@ import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import nl.milzor.nzbplus.BuildConfig
 import nl.milzor.nzbplus.billing.BillingFeature
 import nl.milzor.nzbplus.billing.DataStoreEntitlementStore
@@ -19,6 +23,11 @@ import nl.milzor.nzbplus.core.api.DownloadManager
 import nl.milzor.nzbplus.core.api.ServerTester
 import nl.milzor.nzbplus.core.api.SettingsRepository
 import nl.milzor.nzbplus.data.AppStatePrefs
+import nl.milzor.nzbplus.demo.DemoDownloadManager
+import nl.milzor.nzbplus.demo.ResourceDemoTexts
+import nl.milzor.nzbplus.demo.SwitchingDownloadManager
+import nl.milzor.nzbplus.demo.SwitchingServerTester
+import nl.milzor.nzbplus.ui.play.PlayPort
 import nl.milzor.nzbplus.data.DataStoreSettingsRepository
 import nl.milzor.nzbplus.service.DownloadServiceController
 import nl.milzor.nzbplus.service.WifiOnlyPolicy
@@ -58,6 +67,11 @@ class AppContainer(
 
   val appState: AppStatePrefs by lazy { AppStatePrefs(dataStore) }
 
+  /** Demo mode (for Play reviewers): read once at start so the right manager is used from the first frame. */
+  val demoMode: StateFlow<Boolean> by lazy {
+    appState.demoMode.stateIn(appScope, SharingStarted.Eagerly, runBlocking { appState.demoModeNow() })
+  }
+
   /**
    * Subscription, gift code and the free daily limit, on or off by [nl.milzor.nzbplus.billing.BillingConfig.ENABLED].
    * When off, the factories below are never called: no BillingClient, no entitlement store.
@@ -72,12 +86,43 @@ class AppContainer(
   }
 
   /**
-   * Created on first access; the engine factory must be cheap (load persisted state asynchronously).
-   * Wrapped by [BillingFeature.gate] so every new nzb (picker, intent, watched folder) passes the one add gate.
+   * The real engine; created on first use (load persisted state asynchronously). Wrapped by
+   * [BillingFeature.gate] so every new nzb (picker, intent, watched folder) passes the one add gate.
    */
-  val downloadManager: DownloadManager by lazy { billing.gate(downloadManagerFactory(this)) }
+  private val engine: Lazy<DownloadManager> = lazy { billing.gate(downloadManagerFactory(this)) }
 
-  val serverTester: ServerTester by lazy { serverTesterFactory(this) }
+  /**
+   * The real engine, for the background transfer and its notification actions. Those never follow
+   * demo mode: a simulated download needs no network and gets no job or foreground service.
+   */
+  val engineManager: DownloadManager get() = engine.value
+
+  /** Simulated downloads for demo mode. */
+  val demoDownloadManager: DemoDownloadManager by lazy { DemoDownloadManager(ResourceDemoTexts(appContext), appScope) }
+
+  /** What the app uses: the engine, or the simulation while demo mode is on. */
+  val downloadManager: DownloadManager by lazy {
+    SwitchingDownloadManager(appScope, demoMode, engine, lazy { demoDownloadManager })
+  }
+
+  val serverTester: ServerTester by lazy {
+    SwitchingServerTester(demoMode, lazy { serverTesterFactory(this) }, appContext)
+  }
+
+  /** Demo mode and the other Play-related bits the UI needs. */
+  val play: PlayPort by lazy {
+    object : PlayPort {
+      override val demoMode: StateFlow<Boolean> get() = this@AppContainer.demoMode
+
+      override fun setDemoMode(enabled: Boolean) {
+        appScope.launch { appState.setDemoMode(enabled) }
+      }
+
+      override fun addDemoSample() {
+        demoDownloadManager.addSample()
+      }
+    }
+  }
 
   val mover: CompletedJobMover by lazy { AndroidCompletedJobMover(appContext, settings) }
 
@@ -101,7 +146,7 @@ class AppContainer(
   val wifiOnlyPolicy: WifiOnlyPolicy by lazy { WifiOnlyPolicy(appContext, { downloadManager }, settings, appScope) }
 
   val serviceController: DownloadServiceController by lazy {
-    DownloadServiceController(appContext, { downloadManager }, appScope)
+    DownloadServiceController(appContext, { engineManager }, { downloadManager }, demoMode, appScope) { wifiOnlyPolicy.waitingForWifi }
   }
 
   val watchFolder: WatchFolderController by lazy {

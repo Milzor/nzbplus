@@ -11,10 +11,10 @@ class DownloadServiceControllerTest {
 
   @Test
   fun startsOnlyWhenVisibleWithWorkAndNotRunning() {
-    assertTrue(DownloadServiceController.shouldStart(hasWork = true, visible = true, running = false))
-    assertFalse(DownloadServiceController.shouldStart(hasWork = true, visible = false, running = false))
-    assertFalse(DownloadServiceController.shouldStart(hasWork = true, visible = true, running = true))
-    assertFalse(DownloadServiceController.shouldStart(hasWork = false, visible = true, running = false))
+    assertTrue(DownloadServiceController.shouldStart(needed = true, visible = true, running = false))
+    assertFalse(DownloadServiceController.shouldStart(needed = true, visible = false, running = false))
+    assertFalse(DownloadServiceController.shouldStart(needed = true, visible = true, running = true))
+    assertFalse(DownloadServiceController.shouldStart(needed = false, visible = true, running = false))
   }
 
   @Test

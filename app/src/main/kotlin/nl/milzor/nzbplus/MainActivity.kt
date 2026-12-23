@@ -70,6 +70,7 @@ class MainActivity : ComponentActivity() {
             container.serverTester,
             container.watchFolder,
             container.billing.port,
+            container.play,
             container.duplicatePrompts,
           ),
         )

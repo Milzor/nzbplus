@@ -47,8 +47,8 @@ android {
     applicationId = "nl.milzor.nzbplus"
     minSdk = 29
     targetSdk = 37
-    versionCode = 3
-    versionName = "0.0.3"
+    versionCode = 4
+    versionName = "0.0.4"
     // par2 and unrar (jniLibs) exist only for these ABIs; without the filter a device could pick
     // armeabi-v7a/x86 from a dependency and end up without them.
     ndk {
@@ -71,7 +71,10 @@ android {
   buildTypes {
     release {
       signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
-      isMinifyEnabled = false
+      // R8 full mode + resource shrinking. Libraries (kotlinx.serialization, DataStore, WorkManager,
+      // Compose, Play Billing) ship their own consumer keep rules; see proguard-rules.pro.
+      isMinifyEnabled = true
+      isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
   }
@@ -151,7 +154,6 @@ dependencies {
   implementation(project(":core"))
   implementation(libs.kotlinx.coroutines.android)
   implementation(libs.kotlinx.serialization.json)
-  implementation(libs.okhttp)
   implementation(libs.androidx.datastore.preferences)
   implementation(libs.androidx.documentfile)
   implementation(libs.androidx.work.runtime.ktx)
@@ -160,6 +162,7 @@ dependencies {
 
   // Google Play Billing (subscription nzbplus_premium)
   implementation(libs.play.billing.ktx)
+  implementation(libs.androidx.fragment)
 
   // Navigation
   implementation(libs.androidx.navigation3.ui)

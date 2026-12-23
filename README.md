@@ -19,7 +19,9 @@ device with an `arm64-v8a` or `x86_64` CPU.
 - par2 verify and repair; extra recovery volumes are only downloaded when needed (like SABnzbd)
 - Unpacking of RAR (including RAR5, multi-volume and password-protected) and zip
 - History with the log of every post-processing step, and retry for failed jobs
-- Downloads keep running in the background (foreground service with a progress notification)
+- Downloads you start keep running in the background with a progress notification (a user-initiated
+  data transfer job on Android 14+, a `dataSync` foreground service on Android 10–13)
+- Demo mode with simulated downloads (Settings → About and help), for trying the app without a server
 - Open or share `.nzb` files from any app, file manager or browser
 - Available in English, Dutch, German and French; follows the device language, or pick one in
   Settings › Language (also under the per-app language in Android 13+ system settings)
@@ -89,10 +91,19 @@ To publish a release, bump `versionCode` and `versionName` in `app/build.gradle.
 git tag v0.0.2 && git push origin v0.0.2
 ```
 
-CI then builds a release APK signed with the key from the repository secrets
-`NZBPLUS_KEYSTORE_BASE64`, `NZBPLUS_KEYSTORE_PASSWORD`, `NZBPLUS_KEY_ALIAS` and
-`NZBPLUS_KEY_PASSWORD`, and attaches it to a new GitHub release. Every Gradle step also gets
-`NZBPLUS_UNLOCK_HASH` (see [Monetisation](#monetisation)).
+CI then builds a release APK and an Android App Bundle (`.aab`, for Google Play), signed with the
+key from the repository secrets `NZBPLUS_KEYSTORE_BASE64`, `NZBPLUS_KEYSTORE_PASSWORD`,
+`NZBPLUS_KEY_ALIAS` and `NZBPLUS_KEY_PASSWORD`, and attaches both to a new GitHub release. Every
+Gradle step also gets `NZBPLUS_UNLOCK_HASH` (see [Monetisation](#monetisation)). Release builds are
+minified with R8 (keep rules in `app/proguard-rules.pro`).
+
+## Google Play
+
+Store listing drafts, the data safety, content rating, foreground service and app access
+(reviewer) notes and the feature graphic are in [`docs/play/`](docs/play/); the background and
+sources are in [`docs/PLAY_STORE.md`](docs/PLAY_STORE.md). The privacy policy is published from
+[`docs/privacy/`](docs/privacy/index.html) with GitHub Pages:
+<https://milzor.github.io/nzbplus/privacy/>.
 
 > The repository uses SHA-256 git object IDs, which `actions/checkout` cannot fetch, so the workflow
 > checks out with plain `git` commands.
@@ -161,4 +172,8 @@ executables from the app's native library folder.
 
 NZB+ is licensed under the Apache License 2.0. The bundled binaries keep their own licenses:
 par2cmdline-turbo (GPL-2.0) and unrar (freeware UnRAR license, extraction only). See
-[`tools/native/README.md`](tools/native/README.md).
+[`tools/native/README.md`](tools/native/README.md). The app shows all license texts, the GPL source
+offer and the third-party list under Settings → About NZB+.
+
+Privacy: NZB+ has no account, analytics, ads or tracking and only connects to the news servers you
+add. See the [privacy policy](https://milzor.github.io/nzbplus/privacy/).

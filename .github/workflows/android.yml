@@ -54,7 +54,7 @@ jobs:
           name: nzbplus-debug-apk
           path: app/build/outputs/apk/debug/*.apk
 
-      - name: Build signed release APK
+      - name: Build signed release APK and App Bundle
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           NZBPLUS_KEYSTORE_BASE64: ${{ secrets.NZBPLUS_KEYSTORE_BASE64 }}
@@ -65,7 +65,7 @@ jobs:
         run: |
           export NZBPLUS_KEYSTORE_FILE="$RUNNER_TEMP/nzbplus-release.jks"
           echo "$NZBPLUS_KEYSTORE_BASE64" | base64 -d > "$NZBPLUS_KEYSTORE_FILE"
-          ./gradlew assembleRelease --console=plain
+          ./gradlew assembleRelease bundleRelease --console=plain
           rm -f "$NZBPLUS_KEYSTORE_FILE"
 
       - name: Publish release
@@ -74,5 +74,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/release/app-release.apk "nzbplus-${GITHUB_REF_NAME}.apk"
-          gh release create "$GITHUB_REF_NAME" "nzbplus-${GITHUB_REF_NAME}.apk" \
+          # The .aab is what goes to Google Play (upload key = the same release key).
+          cp app/build/outputs/bundle/release/app-release.aab "nzbplus-${GITHUB_REF_NAME}.aab"
+          gh release create "$GITHUB_REF_NAME" "nzbplus-${GITHUB_REF_NAME}.apk" "nzbplus-${GITHUB_REF_NAME}.aab" \
             --repo "$GITHUB_REPOSITORY" --title "NZB+ ${GITHUB_REF_NAME}" --generate-notes

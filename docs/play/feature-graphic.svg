@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="500" viewBox="0 0 1024 500">
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1D3252"/><stop offset="0.6" stop-color="#0F1B2D"/><stop offset="1" stop-color="#091221"/>
+  </linearGradient>
+  <radialGradient id="glow" cx="0.22" cy="0.35" r="0.6">
+    <stop offset="0" stop-color="#5B8BD6" stop-opacity="0.22"/><stop offset="1" stop-color="#5B8BD6" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="bar" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0" stop-color="#FFC94A"/><stop offset="1" stop-color="#FFA000"/>
+  </linearGradient>
+  <clipPath id="iconclip"><rect width="108" height="108" rx="24"/></clipPath>
+</defs>
+<rect width="1024" height="500" fill="url(#bg)"/>
+<rect width="1024" height="500" fill="url(#glow)"/>
+
+<!-- Icon -->
+<g transform="translate(70,60) scale(2.5)">
+  <rect x="0" y="3" width="108" height="108" rx="24" fill="#000" fill-opacity="0.25"/>
+  <g clip-path="url(#iconclip)">
+<defs>
+  <linearGradient id="i_bg" gradientUnits="userSpaceOnUse" x1="54" y1="0" x2="54" y2="108">
+    <stop offset="0" stop-color="#1D3252"/><stop offset="0.55" stop-color="#0F1B2D"/><stop offset="1" stop-color="#091221"/>
+  </linearGradient>
+  <radialGradient id="i_glow" gradientUnits="userSpaceOnUse" cx="40" cy="30" r="62">
+    <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.11"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="i_white" gradientUnits="userSpaceOnUse" x1="54" y1="30" x2="54" y2="80">
+    <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#DCE5F2"/>
+  </linearGradient>
+  <linearGradient id="i_amber" gradientUnits="userSpaceOnUse" x1="67.84" y1="32.72" x2="67.84" y2="51.12">
+    <stop offset="0" stop-color="#FFC94A"/><stop offset="1" stop-color="#FFA000"/>
+  </linearGradient>
+</defs>
+<rect width="108" height="108" fill="url(#i_bg)"/>
+<rect width="108" height="108" fill="url(#i_glow)"/>
+<path transform="translate(0,1.5)" d="M32.24,61.52 L32.24,68.72 A5.6,5.6 0 0,0 37.84,74.32 L65.04,74.32 A5.6,5.6 0 0,0 70.64,68.72 L70.64,61.52 M51.44,37.92 L51.44,63.12 M43.04,54.72 L51.44,63.12 L59.84,54.72" fill="none" stroke="#000" stroke-opacity="0.05" stroke-width="10.2" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(0,1.5)" d="M56.54,41.92 A11.3,11.3 0 1,1 79.14,41.92 A11.3,11.3 0 1,1 56.54,41.92 Z" fill="#000" fill-opacity="0.05"/>
+<path transform="translate(0,1.5)" d="M32.24,61.52 L32.24,68.72 A5.6,5.6 0 0,0 37.84,74.32 L65.04,74.32 A5.6,5.6 0 0,0 70.64,68.72 L70.64,61.52 M51.44,37.92 L51.44,63.12 M43.04,54.72 L51.44,63.12 L59.84,54.72" fill="none" stroke="#000" stroke-opacity="0.07" stroke-width="8.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(0,1.5)" d="M57.24,41.92 A10.6,10.6 0 1,1 78.44,41.92 A10.6,10.6 0 1,1 57.24,41.92 Z" fill="#000" fill-opacity="0.07"/>
+<path transform="translate(0,1.5)" d="M32.24,61.52 L32.24,68.72 A5.6,5.6 0 0,0 37.84,74.32 L65.04,74.32 A5.6,5.6 0 0,0 70.64,68.72 L70.64,61.52 M51.44,37.92 L51.44,63.12 M43.04,54.72 L51.44,63.12 L59.84,54.72" fill="none" stroke="#000" stroke-opacity="0.09" stroke-width="7.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(0,1.5)" d="M57.84,41.92 A10,10 0 1,1 77.84,41.92 A10,10 0 1,1 57.84,41.92 Z" fill="#000" fill-opacity="0.09"/>
+<path transform="translate(0,1.5)" d="M32.24,61.52 L32.24,68.72 A5.6,5.6 0 0,0 37.84,74.32 L65.04,74.32 A5.6,5.6 0 0,0 70.64,68.72 L70.64,61.52 M51.44,37.92 L51.44,63.12 M43.04,54.72 L51.44,63.12 L59.84,54.72" fill="none" stroke="#000" stroke-opacity="0.12" stroke-width="6.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path transform="translate(0,1.5)" d="M58.34,41.92 A9.5,9.5 0 1,1 77.34,41.92 A9.5,9.5 0 1,1 58.34,41.92 Z" fill="#000" fill-opacity="0.12"/>
+<path d="M32.24,61.52 L32.24,68.72 A5.6,5.6 0 0,0 37.84,74.32 L65.04,74.32 A5.6,5.6 0 0,0 70.64,68.72 L70.64,61.52 M51.44,37.92 L51.44,63.12 M43.04,54.72 L51.44,63.12 L59.84,54.72" fill="none" stroke="url(#i_white)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M58.64,41.92 A9.2,9.2 0 1,1 77.04,41.92 A9.2,9.2 0 1,1 58.64,41.92 Z" fill="url(#i_amber)"/>
+<path d="M66.16,40.24 L66.16,38.64 A1.68,1.68 0 0,1 69.52,38.64 L69.52,40.24 L71.12,40.24 A1.68,1.68 0 0,1 71.12,43.6 L69.52,43.6 L69.52,45.2 A1.68,1.68 0 0,1 66.16,45.2 L66.16,43.6 L64.56,43.6 A1.68,1.68 0 0,1 64.56,40.24 Z" fill="#0F1B2D"/>
+</g>
+</g>
+
+<!-- Wordmark and tagline -->
+<text x="560" y="150" font-family="Avenir Next, Roboto, Helvetica Neue, Arial, sans-serif" font-size="96" font-weight="700" fill="#FFFFFF" letter-spacing="1">NZB<tspan fill="#FFB300">+</tspan></text>
+<text x="562" y="196" font-family="Avenir Next, Roboto, Helvetica Neue, Arial, sans-serif" font-size="26" font-weight="500" fill="#DCE5F2">Usenet download client for tablets</text>
+
+  <text x="560" y="262" font-family="Avenir Next, Roboto, Helvetica Neue, Arial, sans-serif" font-size="17" fill="#C9D3E3">project-files.part01.rar</text>
+  <text x="940" y="262" font-family="Avenir Next, Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" fill="#8796AD" text-anchor="end">100 %</text>
+  <rect x="560" y="272" width="380" height="8" rx="4" fill="#24344F"/>
+  <rect x="560" y="272" width="380" height="8" rx="4" fill="url(#bar)"/>
+
+  <text x="560" y="318" font-family="Avenir Next, Roboto, Helvetica Neue, Arial, sans-serif" font-size="17" fill="#C9D3E3">backup-2026-12.zip</text>
+  <text x="940" y="318" font-family="Avenir Next, Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" fill="#8796AD" text-anchor="end">64 %</text>
+  <rect x="560" y="328" width="380" height="8" rx="4" fill="#24344F"/>
+  <rect x="560" y="328" width="243" height="8" rx="4" fill="url(#bar)"/>
+
+  <text x="560" y="374" font-family="Avenir Next, Roboto, Helvetica Neue, Arial, sans-serif" font-size="17" fill="#C9D3E3">linux-distro.iso</text>
+  <text x="940" y="374" font-family="Avenir Next, Roboto, Helvetica Neue, Arial, sans-serif" font-size="15" fill="#8796AD" text-anchor="end">28 %</text>
+  <rect x="560" y="384" width="380" height="8" rx="4" fill="#24344F"/>
+  <rect x="560" y="384" width="106" height="8" rx="4" fill="url(#bar)"/>
+<text x="560" y="450" font-family="Avenir Next, Roboto, Helvetica Neue, Arial, sans-serif" font-size="18" fill="#FFB300" font-weight="600">Verify · Repair · Extract · TLS</text>
+</svg>

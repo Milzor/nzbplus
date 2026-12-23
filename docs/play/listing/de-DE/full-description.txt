@@ -1,0 +1,31 @@
+NZB+ ist ein nativer Usenet-Download-Client für Android, entwickelt für Tablets und auch auf Smartphones nutzbar. Füge eine NZB-Datei hinzu und NZB+ lädt die Artikel von deinem News-Server, prüft sie, repariert sie bei Bedarf, entpackt die Archive und legt das Ergebnis in deinem Download-Ordner ab.
+
+NZB+ ist nur ein Download-Client. Die App bietet keine Inhalte, keine Suche, keinen Indexer und keinen Usenet-Zugang. Du brauchst ein Konto bei einem Usenet-Anbieter deiner Wahl. Lade nur Dateien herunter, die du herunterladen darfst.
+
+FUNKTIONEN
+• Warteschlange mit Prioritäten, Sortieren per Ziehen, Pausieren und Fortsetzen pro Auftrag oder für alle
+• Geschwindigkeitslimit und Option „nur über WLAN“
+• Mehrere News-Server mit SSL/TLS, Anmeldung, mehreren Verbindungen und Backup-Servern nach Priorität
+• Schnelle yEnc-Dekodierung mit CRC-Prüfung
+• par2-Prüfung und -Reparatur; zusätzliche Wiederherstellungsdaten werden nur bei Bedarf geladen
+• Entpacken von RAR (auch RAR5, mehrteilige und passwortgeschützte Archive) und ZIP
+• Verlauf mit Protokoll jedes Verarbeitungsschritts und Wiederholen fehlgeschlagener Aufträge
+• Kategorien mit eigenem Ordner
+• Überwachter Ordner: NZB-Dateien in einem Ordner deiner Wahl werden automatisch hinzugefügt
+• .nzb-Dateien aus jedem Dateimanager, Browser oder jeder anderen App öffnen oder teilen
+• Gestartete Downloads laufen im Hintergrund weiter, mit Fortschrittsbenachrichtigung
+• Material-3-Design für Tablets in Dunkelblau und Bernstein
+
+DATENSCHUTZ
+• Kein Konto, keine Werbung, keine Analyse, kein Tracking
+• Deine Einstellungen bleiben auf deinem Gerät; NZB+ verbindet sich nur mit den Servern, die du hinzufügst
+• Open Source unter der Apache License 2.0
+
+OHNE SERVER AUSPROBIEREN
+Aktiviere in den Einstellungen den Demo-Modus, um simulierte Downloads mit Beispieldaten zu sehen. Im Demo-Modus wird nichts heruntergeladen.
+
+PREIS
+NZB+ ist derzeit kostenlos. In einer späteren Version kann ein Abonnement für unbegrenzte Nutzung angeboten werden; Änderungen an dem, was heute kostenlos ist, werden vorher deutlich angekündigt.
+
+OPEN SOURCE
+Quellcode, Lizenztexte sowie das enthaltene par2cmdline-turbo (GPL-2.0-or-later) und UnRAR (Freeware-UnRAR-Lizenz) findest du unter Einstellungen → Über NZB+. Quellcode: github.com/Milzor/nzbplus
