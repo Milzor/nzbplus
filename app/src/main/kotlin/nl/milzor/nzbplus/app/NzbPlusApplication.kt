@@ -6,6 +6,8 @@ import android.os.Bundle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import nl.milzor.nzbplus.core.nntp.DefaultNntpConnectionFactory
+import nl.milzor.nzbplus.core.nntp.NntpServerTester
 import nl.milzor.nzbplus.service.DownloadNotifications
 
 class NzbPlusApplication : Application() {
