@@ -40,7 +40,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
 
       - name: Unit tests
-        run: ./gradlew testDebugUnitTest --console=plain
+        run: ./gradlew :core:test testDebugUnitTest --console=plain
 
       - name: Build debug APK
         run: ./gradlew assembleDebug --console=plain
@@ -50,10 +50,24 @@ jobs:
           name: nzbplus-debug-apk
           path: app/build/outputs/apk/debug/*.apk
 
+      - name: Build signed release APK
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          NZBPLUS_KEYSTORE_BASE64: ${{ secrets.NZBPLUS_KEYSTORE_BASE64 }}
+          NZBPLUS_KEYSTORE_PASSWORD: ${{ secrets.NZBPLUS_KEYSTORE_PASSWORD }}
+          NZBPLUS_KEY_ALIAS: ${{ secrets.NZBPLUS_KEY_ALIAS }}
+          NZBPLUS_KEY_PASSWORD: ${{ secrets.NZBPLUS_KEY_PASSWORD }}
+        run: |
+          export NZBPLUS_KEYSTORE_FILE="$RUNNER_TEMP/nzbplus-release.jks"
+          echo "$NZBPLUS_KEYSTORE_BASE64" | base64 -d > "$NZBPLUS_KEYSTORE_FILE"
+          ./gradlew assembleRelease --console=plain
+          rm -f "$NZBPLUS_KEYSTORE_FILE"
+
       - name: Publish release
         if: startsWith(github.ref, 'refs/tags/v')
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk nzbplus-${GITHUB_REF_NAME}.apk
-          gh release create "$GITHUB_REF_NAME" nzbplus-${GITHUB_REF_NAME}.apk --generate-notes
+          cp app/build/outputs/apk/release/app-release.apk "nzbplus-${GITHUB_REF_NAME}.apk"
+          gh release create "$GITHUB_REF_NAME" "nzbplus-${GITHUB_REF_NAME}.apk" \
+            --repo "$GITHUB_REPOSITORY" --title "NZB+ ${GITHUB_REF_NAME}" --generate-notes
