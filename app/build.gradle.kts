@@ -1,7 +1,27 @@
+import java.util.Properties
+
 plugins {
   alias(libs.plugins.android.application)
   alias(libs.plugins.compose.compiler)
   alias(libs.plugins.kotlin.serialization)
+}
+
+// Release signing: CI passes the key through NZBPLUS_* environment variables; locally it is read
+// from ~/.android/nzbplus-release.properties (storeFile, storePassword, keyAlias, keyPassword).
+val releaseSigning: Map<String, String>? = run {
+  val env = System.getenv()
+  if (env["NZBPLUS_KEYSTORE_FILE"] != null) {
+    return@run mapOf(
+      "storeFile" to env.getValue("NZBPLUS_KEYSTORE_FILE"),
+      "storePassword" to env.getValue("NZBPLUS_KEYSTORE_PASSWORD"),
+      "keyAlias" to env.getValue("NZBPLUS_KEY_ALIAS"),
+      "keyPassword" to env.getValue("NZBPLUS_KEY_PASSWORD"),
+    )
+  }
+  val file = File(System.getProperty("user.home"), ".android/nzbplus-release.properties")
+  if (!file.exists()) return@run null
+  val props = Properties().apply { file.inputStream().use(::load) }
+  props.stringPropertyNames().associateWith { props.getProperty(it) }
 }
 
 android {
@@ -12,7 +32,7 @@ android {
     minSdk = 29
     targetSdk = 37
     versionCode = 1
-    versionName = "1.0"
+    versionName = "0.0.1"
     // par2 and unrar (jniLibs) exist only for these ABIs; without the filter a device could pick
     // armeabi-v7a/x86 from a dependency and end up without them.
     ndk {
@@ -20,8 +40,20 @@ android {
     }
   }
 
+  signingConfigs {
+    releaseSigning?.let { key ->
+      create("release") {
+        storeFile = file(key.getValue("storeFile"))
+        storePassword = key.getValue("storePassword")
+        keyAlias = key.getValue("keyAlias")
+        keyPassword = key.getValue("keyPassword")
+      }
+    }
+  }
+
   buildTypes {
     release {
+      signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
       isMinifyEnabled = false
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
     }
