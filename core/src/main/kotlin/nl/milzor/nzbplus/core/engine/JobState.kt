@@ -30,6 +30,10 @@ internal data class JobMeta(
   val releasedPar2Sets: Set<String> = emptySet(),
   val downloadMillis: Long = 0,
   val stages: List<StageLog> = emptyList(),
+  /** [Duplicates.fingerprint] of the nzb; missing in queue.json from before 0.0.4 (then computed on load). */
+  val fingerprint: String? = null,
+  /** [Duplicates.normalizedName] of the name the nzb was added with. */
+  val dupeName: String? = null,
 )
 
 @Serializable
@@ -47,8 +51,14 @@ internal data class FileProgress(
 @Serializable
 internal data class JobProgress(val files: List<FileProgress>)
 
+/** [fingerprint] and [dupeName] are missing in history from before 0.0.4; such items only match by name. */
 @Serializable
-internal data class HistoryEntry(val item: HistoryItem, val meta: JobMeta? = null)
+internal data class HistoryEntry(
+  val item: HistoryItem,
+  val meta: JobMeta? = null,
+  val fingerprint: String? = null,
+  val dupeName: String? = null,
+)
 
 // ---------------------------------------------------------------- in-memory state (guarded by the engine lock)
 
@@ -134,6 +144,8 @@ internal class EngineJob(meta: JobMeta, val nzb: NzbDocument, clock: () -> Long)
   var releasedPar2Sets = meta.releasedPar2Sets
   var downloadMillis = meta.downloadMillis
   val stages = meta.stages.toMutableList()
+  val fingerprint = meta.fingerprint ?: Duplicates.fingerprint(nzb)
+  val dupeName = meta.dupeName ?: Duplicates.normalizedName(meta.name)
 
   val files = nzb.files.mapIndexed { i, f -> FileState(i, f) }
 
@@ -150,7 +162,7 @@ internal class EngineJob(meta: JobMeta, val nzb: NzbDocument, clock: () -> Long)
 
   fun meta() = JobMeta(
     id, name, category, priority, password, addedAt, paused, phase, releasedPar2Sets,
-    downloadMillis, stages.toList(),
+    downloadMillis, stages.toList(), fingerprint, dupeName,
   )
 
   /**

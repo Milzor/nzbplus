@@ -61,6 +61,7 @@ class SwitchingDownloadManager(
   override suspend fun retry(historyId: String, password: String?) = dm.retry(historyId, password)
   override suspend fun removeHistory(id: String, deleteFiles: Boolean) = dm.removeHistory(id, deleteFiles)
   override suspend fun clearHistory() = dm.clearHistory()
+  override suspend fun findDuplicate(nzb: ByteArray, name: String) = dm.findDuplicate(nzb, name)
 }
 
 /** Real connection test, or a simulated one in demo mode (no network). */

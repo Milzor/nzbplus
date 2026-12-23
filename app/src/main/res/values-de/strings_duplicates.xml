@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dupe_title_downloaded">Bereits heruntergeladen</string>
+    <string name="dupe_title_failed">Bereits fehlgeschlagen</string>
+    <string name="dupe_title_queue">Bereits in der Warteschlange</string>
+    <string name="dupe_message_downloaded">Du hast „%1$s“ am %2$s heruntergeladen. Erneut hinzufügen?</string>
+    <string name="dupe_message_failed">Du hast am %2$s versucht, „%1$s“ herunterzuladen, aber das ist fehlgeschlagen. Erneut hinzufügen?</string>
+    <string name="dupe_message_queue">„%1$s“ ist bereits in der Warteschlange. Erneut hinzufügen?</string>
+    <string name="dupe_by_name">Am Namen erkannt; der Inhalt kann abweichen.</string>
+    <plurals name="dupe_title_many">
+        <item quantity="one">%1$d NZB wurde schon einmal hinzugefügt</item>
+        <item quantity="other">%1$d NZBs wurden schon einmal hinzugefügt</item>
+    </plurals>
+    <string name="dupe_row_downloaded">Heruntergeladen als „%1$s“ am %2$s</string>
+    <string name="dupe_row_failed">Fehlgeschlagen als „%1$s“ am %2$s</string>
+    <string name="dupe_row_queue">Bereits in der Warteschlange als „%1$s“</string>
+    <string name="dupe_question_many">Erneut hinzufügen?</string>
+    <string name="dupe_add_anyway">Trotzdem hinzufügen</string>
+    <string name="dupe_cancel">Abbrechen</string>
+    <string name="dupe_skip">Überspringen</string>
+    <plurals name="import_duplicates_skipped">
+        <item quantity="one">%1$d Duplikat übersprungen</item>
+        <item quantity="other">%1$d Duplikate übersprungen</item>
+    </plurals>
+    <string name="setting_warn_duplicates">Vor Duplikaten warnen</string>
+    <string name="setting_warn_duplicates_hint">Nachfragen, bevor eine NZB hinzugefügt wird, die bereits in der Warteschlange oder im Verlauf ist</string>
+    <string name="watch_skip_duplicates">Duplikate überspringen</string>
+    <string name="watch_skip_duplicates_hint">Bereits hinzugefügte NZBs in den Unterordner „duplicate“ verschieben, statt sie hinzuzufügen</string>
+    <string name="watch_skip_duplicates_off_hint">Schalte dazu „Vor Duplikaten warnen“ unter Verarbeitung und Netzwerk ein</string>
+    <plurals name="watch_status_duplicates">
+        <item quantity="one">%1$d Duplikat übersprungen</item>
+        <item quantity="other">%1$d Duplikate übersprungen</item>
+    </plurals>
+</resources>

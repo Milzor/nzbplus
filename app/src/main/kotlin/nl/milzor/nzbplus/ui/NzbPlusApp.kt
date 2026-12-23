@@ -42,6 +42,8 @@ import nl.milzor.nzbplus.ui.play.PlayPort
 import nl.milzor.nzbplus.ui.billing.BillingEventToasts
 import nl.milzor.nzbplus.ui.billing.PaywallSheet
 import nl.milzor.nzbplus.ui.billing.PremiumChip
+import nl.milzor.nzbplus.ui.queue.DuplicateDialog
+import nl.milzor.nzbplus.ui.queue.DuplicatePrompts
 import nl.milzor.nzbplus.ui.status.StatusHeader
 import nl.milzor.nzbplus.ui.status.StatusViewModel
 import nl.milzor.nzbplus.watch.WatchFolderPort
@@ -54,6 +56,8 @@ data class UiDependencies(
   val watchFolder: WatchFolderPort = WatchFolderPort.None,
   val billing: BillingPort = BillingPort.None,
   val play: PlayPort = PlayPort.None,
+  /** "Add it again?" questions from the picker and from open/share intents. */
+  val duplicates: DuplicatePrompts = DuplicatePrompts(),
 )
 
 /** Root of the NZB+ UI: status header, adaptive navigation (rail on tablet, bar on phone) and screens. */
@@ -94,6 +98,11 @@ fun NzbPlusApp(deps: UiDependencies, modifier: Modifier = Modifier) {
     },
   ) {
     MainNavigation(backStack = backStack, deps = deps)
+  }
+
+  val duplicateQuestion by deps.duplicates.question.collectAsStateWithLifecycle()
+  duplicateQuestion?.let { question ->
+    DuplicateDialog(question.items, onAnswer = { deps.duplicates.answer(question, it) })
   }
 
   if (deps.billing.enabled) {

@@ -1,6 +1,7 @@
 package nl.milzor.nzbplus.billing
 
 import nl.milzor.nzbplus.core.api.DownloadManager
+import nl.milzor.nzbplus.core.api.DuplicateMatch
 import nl.milzor.nzbplus.core.api.Priority
 
 /**
@@ -12,4 +13,7 @@ class GatedDownloadManager(private val delegate: DownloadManager, private val ga
 
   override suspend fun addNzb(name: String, nzb: ByteArray, category: String, priority: Priority, password: String?): String =
     gate.withAddPermit { delegate.addNzb(name, nzb, category, priority, password) }
+
+  /** Only a lookup: never counts against the free limit. */
+  override suspend fun findDuplicate(nzb: ByteArray, name: String): DuplicateMatch? = delegate.findDuplicate(nzb, name)
 }

@@ -14,6 +14,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -25,7 +26,10 @@ import nl.milzor.nzbplus.ui.text.message
 import nl.milzor.nzbplus.ui.text.strings
 import nl.milzor.nzbplus.ui.NzbPlusApp
 import nl.milzor.nzbplus.ui.UiDependencies
+import nl.milzor.nzbplus.app.LoadedNzb
 import nl.milzor.nzbplus.app.NzbImporter
+import nl.milzor.nzbplus.ui.queue.DuplicateNzb
+import nl.milzor.nzbplus.ui.queue.duplicateIfEnabled
 import nl.milzor.nzbplus.app.NzbPlusApplication
 import nl.milzor.nzbplus.app.SystemSettings
 import nl.milzor.nzbplus.ui.theme.NzbTheme
@@ -59,7 +63,17 @@ class MainActivity : ComponentActivity() {
     enableEdgeToEdge()
     setContent {
       NzbTheme {
-        NzbPlusApp(UiDependencies(container.downloadManager, container.settings, container.serverTester, container.watchFolder, container.billing.port, container.play))
+        NzbPlusApp(
+          UiDependencies(
+            container.downloadManager,
+            container.settings,
+            container.serverTester,
+            container.watchFolder,
+            container.billing.port,
+            container.play,
+            container.duplicatePrompts,
+          ),
+        )
       }
     }
 
@@ -109,19 +123,38 @@ class MainActivity : ComponentActivity() {
     if (uris.isEmpty()) return
     val app = applicationContext
     val importer = container.nzbImporter
+    val prompts = container.duplicatePrompts
     container.appScope.launch {
       val added = mutableListOf<String>()
       val errors = mutableListOf<String>()
       var refused = 0
-      for (uri in uris) {
+      suspend fun addOne(nzb: LoadedNzb) {
         try {
-          added += importer.import(uri)
+          added += importer.add(nzb)
         } catch (e: FreeLimitReachedException) {
           refused++
+        } catch (e: CancellationException) {
+          throw e
         } catch (e: Exception) {
-          errors += (e as? HasUserMessage)?.userMessage?.let { app.strings().message(it) }
-            ?: app.getString(R.string.import_failed_generic)
+          errors += describe(app, e)
         }
+      }
+      val held = mutableListOf<Pair<DuplicateNzb, LoadedNzb>>()
+      for (uri in uris) {
+        val nzb = try {
+          importer.load(uri)
+        } catch (e: CancellationException) {
+          throw e
+        } catch (e: Exception) {
+          errors += describe(app, e)
+          continue
+        }
+        val match = container.downloadManager.duplicateIfEnabled(container.settings, nzb.bytes, nzb.name)
+        if (match != null) held += DuplicateNzb(nzb.name, match) to nzb else addOne(nzb)
+      }
+      var skipped = 0
+      if (held.isNotEmpty()) {
+        if (prompts.ask(held.map { it.first })) held.forEach { addOne(it.second) } else skipped = held.size
       }
       val message = buildList {
         when (added.size) {
@@ -129,12 +162,17 @@ class MainActivity : ComponentActivity() {
           1 -> add(app.getString(R.string.import_added_one, added.first()))
           else -> add(app.getString(R.string.import_added_many, added.size))
         }
+        if (skipped > 0) add(app.resources.getQuantityString(R.plurals.import_duplicates_skipped, skipped, skipped))
         addAll(errors)
       }.joinToString("\n")
       if (refused > 0) container.billing.port.showPaywall()
       if (message.isNotEmpty()) withContext(Dispatchers.Main) { Toast.makeText(app, message, Toast.LENGTH_LONG).show() }
     }
   }
+
+  private fun describe(context: Context, e: Exception): String =
+    (e as? HasUserMessage)?.userMessage?.let { context.strings().message(it) }
+      ?: context.getString(R.string.import_failed_generic)
 
   private companion object {
     var askedThisProcess = false

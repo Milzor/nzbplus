@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import nl.milzor.nzbplus.core.api.AppSettings
 import nl.milzor.nzbplus.core.api.Category
 import nl.milzor.nzbplus.core.api.DownloadManager
+import nl.milzor.nzbplus.core.api.DuplicateMatch
 import nl.milzor.nzbplus.core.api.GlobalStatus
 import nl.milzor.nzbplus.core.api.HistoryItem
 import nl.milzor.nzbplus.core.api.JobStatus
@@ -455,6 +456,12 @@ class FakeDownloadManager(
     _history.value = emptyList()
   }
 
+  /** Compares names only (case, punctuation and `.nzb` ignored); the fake has no message-ids. */
+  override suspend fun findDuplicate(nzb: ByteArray, name: String): DuplicateMatch? {
+    calls += "findDuplicate:$name"
+    return nameDuplicate(name, _queue.value, _history.value)
+  }
+
   /** Lets previews and tests show an error banner. */
   fun setError(message: UserMessage?) {
     _status.update { it.copy(lastError = message) }
@@ -484,4 +491,17 @@ class FakeServerTester(private val delayMillis: Long = 1_200) : ServerTester {
       else -> ServerTestResult(true, UserMessage.of(MessageKey.CONNECTED_LOGGED_IN))
     }
   }
+}
+
+/** Name-only duplicate check for the fake and placeholder managers. */
+internal fun nameDuplicate(name: String, queue: List<QueueItem>, history: List<HistoryItem>): DuplicateMatch? {
+  fun norm(n: String) = n.trim().removeSuffix(".nzb").removeSuffix(".NZB").lowercase().filter(Char::isLetterOrDigit)
+  val wanted = norm(name)
+  if (wanted.isEmpty()) return null
+  queue.firstOrNull { norm(it.name) == wanted }?.let {
+    return DuplicateMatch(DuplicateMatch.Where.QUEUE, it.name, null, it.status, byContent = false)
+  }
+  val done = history.filter { norm(it.name) == wanted }
+  val best = done.firstOrNull { it.status != JobStatus.FAILED } ?: done.firstOrNull() ?: return null
+  return DuplicateMatch(DuplicateMatch.Where.HISTORY, best.name, best.completedAt, best.status, byContent = false)
 }

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dupe_title_downloaded">Déjà téléchargé</string>
+    <string name="dupe_title_failed">Échec précédent</string>
+    <string name="dupe_title_queue">Déjà dans la file d\'attente</string>
+    <string name="dupe_message_downloaded">Vous avez téléchargé « %1$s » le %2$s. L\'ajouter à nouveau ?</string>
+    <string name="dupe_message_failed">Vous avez essayé de télécharger « %1$s » le %2$s, mais le téléchargement a échoué. L\'ajouter à nouveau ?</string>
+    <string name="dupe_message_queue">« %1$s » est déjà dans la file d\'attente. L\'ajouter à nouveau ?</string>
+    <string name="dupe_by_name">Reconnu par son nom ; le contenu peut être différent.</string>
+    <plurals name="dupe_title_many">
+        <item quantity="one">%1$d NZB a déjà été ajouté</item>
+        <item quantity="other">%1$d NZB ont déjà été ajoutés</item>
+    </plurals>
+    <string name="dupe_row_downloaded">Téléchargé sous « %1$s » le %2$s</string>
+    <string name="dupe_row_failed">Échec précédent sous « %1$s » le %2$s</string>
+    <string name="dupe_row_queue">Déjà dans la file d\'attente sous « %1$s »</string>
+    <string name="dupe_question_many">Les ajouter à nouveau ?</string>
+    <string name="dupe_add_anyway">Ajouter quand même</string>
+    <string name="dupe_cancel">Annuler</string>
+    <string name="dupe_skip">Ignorer</string>
+    <plurals name="import_duplicates_skipped">
+        <item quantity="one">%1$d doublon ignoré</item>
+        <item quantity="other">%1$d doublons ignorés</item>
+    </plurals>
+    <string name="setting_warn_duplicates">Avertir des doublons</string>
+    <string name="setting_warn_duplicates_hint">Demander avant d\'ajouter un NZB déjà présent dans la file d\'attente ou l\'historique</string>
+    <string name="watch_skip_duplicates">Ignorer les doublons</string>
+    <string name="watch_skip_duplicates_hint">Déplacer les NZB déjà ajoutés dans le sous-dossier « duplicate » au lieu de les ajouter</string>
+    <string name="watch_skip_duplicates_off_hint">Activez « Avertir des doublons » dans Traitement et réseau pour utiliser cette option</string>
+    <plurals name="watch_status_duplicates">
+        <item quantity="one">%1$d doublon ignoré</item>
+        <item quantity="other">%1$d doublons ignorés</item>
+    </plurals>
+</resources>

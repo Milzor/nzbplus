@@ -23,20 +23,20 @@ import nl.milzor.nzbplus.R
 import nl.milzor.nzbplus.core.api.HasUserMessage
 import nl.milzor.nzbplus.core.api.MessageKey
 import nl.milzor.nzbplus.core.api.UserMessage
+import nl.milzor.nzbplus.app.DuplicateNzbException
 import nl.milzor.nzbplus.app.InvalidNzbException
 import nl.milzor.nzbplus.billing.FreeLimitReachedException
 import nl.milzor.nzbplus.app.NzbImporter
 import nl.milzor.nzbplus.core.api.Category
 import nl.milzor.nzbplus.core.api.SettingsRepository
 import nl.milzor.nzbplus.storage.StorageAccess
-import nl.milzor.nzbplus.watch.WatchFolderRules.FAILED_FOLDER
-import nl.milzor.nzbplus.watch.WatchFolderRules.PROCESSED_FOLDER
+import nl.milzor.nzbplus.watch.WatchFolderRules.targetFolder
 
 /**
  * Imports .nzb files from the watched folder, like SABnzbd's dirscanner.
  *
  * The folder is listed with one DocumentsContract children query (plus one per category subfolder).
- * Every imported file is moved into `verwerkt`, invalid files into `mislukt`; when moving is not
+ * Every imported file is moved into `verwerkt`, invalid files into `mislukt`, skipped duplicates into `duplicate`; when moving is not
  * possible the file is renamed, and as a last resort remembered in [WatchFolderStore].
  * Scans are serialised, so the periodic loop, the worker and "Nu scannen" never import twice.
  */
@@ -85,7 +85,7 @@ class WatchFolderScanner(
       }
       _status.update { it.copy(running = true) }
       val result = try {
-        scanTree(Uri.parse(current.watchFolderUri), current.categories)
+        scanTree(Uri.parse(current.watchFolderUri), current.categories, WatchFolderRules.skipDuplicates(current))
       } catch (e: CancellationException) {
         _status.update { it.copy(running = false) }
         throw e
@@ -99,7 +99,7 @@ class WatchFolderScanner(
     }
   }
 
-  private suspend fun scanTree(tree: Uri, categories: List<Category>): WatchStatus {
+  private suspend fun scanTree(tree: Uri, categories: List<Category>, skipDuplicates: Boolean): WatchStatus {
     if (!StorageAccess.hasTreePermission(context, tree)) {
       return WatchStatus(scannedAt = clock(), errorMessage = UserMessage.of(MessageKey.WATCH_NO_ACCESS))
     }
@@ -117,6 +117,7 @@ class WatchFolderScanner(
     val newlyRemembered = LinkedHashSet<String>()
     var added = 0
     var failed = 0
+    var duplicates = 0
     var lastError: UserMessage? = null
     var limitReached = ready.isNotEmpty() && !canAdd()
     for (entry in ready) {
@@ -125,9 +126,14 @@ class WatchFolderScanner(
       val parentId = folderIds[entry.folder] ?: rootId
       val uri = DocumentsContract.buildDocumentUriUsingTree(tree, entry.documentId)
       try {
-        importer.importDocument(uri, entry.name, WatchFolderRules.categoryFor(entry.folder, categories))
+        importer.importDocument(uri, entry.name, WatchFolderRules.categoryFor(entry.folder, categories), skipDuplicates)
         added++
-        if (!targets.moveAway(entry, parentId, PROCESSED_FOLDER, WatchFolderRules.IMPORTED_SUFFIX)) {
+        if (!targets.moveAway(entry, parentId, targetFolder(ImportOutcome.ADDED), WatchFolderRules.IMPORTED_SUFFIX)) {
+          newlyRemembered += WatchFolderRules.rememberKey(entry)
+        }
+      } catch (e: DuplicateNzbException) {
+        duplicates++
+        if (!targets.moveAway(entry, parentId, targetFolder(ImportOutcome.DUPLICATE), WatchFolderRules.DUPLICATE_SUFFIX)) {
           newlyRemembered += WatchFolderRules.rememberKey(entry)
         }
       } catch (e: FreeLimitReachedException) {
@@ -136,7 +142,7 @@ class WatchFolderScanner(
       } catch (e: InvalidNzbException) {
         failed++
         lastError = e.userMessage
-        if (!targets.moveAway(entry, parentId, FAILED_FOLDER, ".mislukt")) {
+        if (!targets.moveAway(entry, parentId, targetFolder(ImportOutcome.INVALID), ".mislukt")) {
           newlyRemembered += WatchFolderRules.rememberKey(entry)
         }
       } catch (e: IOException) {
@@ -153,7 +159,14 @@ class WatchFolderScanner(
     val keep = WatchFolderRules.pruneRemembered(remembered, all) + newlyRemembered
     if (keep != remembered) store.setRemembered(keep)
     val limitError = if (limitReached) context.getString(R.string.billing_watch_limit_reached) else null
-    return WatchStatus(scannedAt = clock(), added = added, failed = failed, error = limitError, errorMessage = lastError)
+    return WatchStatus(
+      scannedAt = clock(),
+      added = added,
+      failed = failed,
+      error = limitError,
+      errorMessage = lastError,
+      duplicates = duplicates,
+    )
   }
 
   /** Children of [parentId] in one query, or null when the provider returns no cursor. */
@@ -175,7 +188,7 @@ class WatchFolderScanner(
     }
   }
 
-  /** The `verwerkt` and `mislukt` subfolders, created on first use within one scan. */
+  /** The `verwerkt`, `mislukt` and `duplicate` subfolders, created on first use within one scan. */
   private inner class Targets(private val tree: Uri, private val rootId: String, top: List<WatchEntry>) {
     private val ids = top.filter { it.isDirectory }.associateTo(HashMap()) { it.name.lowercase() to it.documentId }
     private val names = HashMap<String, MutableSet<String>>()

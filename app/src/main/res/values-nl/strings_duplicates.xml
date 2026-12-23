@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dupe_title_downloaded">Al gedownload</string>
+    <string name="dupe_title_failed">Eerder mislukt</string>
+    <string name="dupe_title_queue">Al in de wachtrij</string>
+    <string name="dupe_message_downloaded">Je hebt “%1$s” op %2$s gedownload. Opnieuw toevoegen?</string>
+    <string name="dupe_message_failed">Je hebt “%1$s” op %2$s geprobeerd te downloaden, maar dat is mislukt. Opnieuw toevoegen?</string>
+    <string name="dupe_message_queue">“%1$s” staat al in de wachtrij. Opnieuw toevoegen?</string>
+    <string name="dupe_by_name">Herkend aan de naam; de inhoud kan verschillen.</string>
+    <plurals name="dupe_title_many">
+        <item quantity="one">%1$d NZB is al eerder toegevoegd</item>
+        <item quantity="other">%1$d NZB\'s zijn al eerder toegevoegd</item>
+    </plurals>
+    <string name="dupe_row_downloaded">Gedownload als “%1$s” op %2$s</string>
+    <string name="dupe_row_failed">Eerder mislukt als “%1$s” op %2$s</string>
+    <string name="dupe_row_queue">Staat al in de wachtrij als “%1$s”</string>
+    <string name="dupe_question_many">Opnieuw toevoegen?</string>
+    <string name="dupe_add_anyway">Toch toevoegen</string>
+    <string name="dupe_cancel">Annuleren</string>
+    <string name="dupe_skip">Overslaan</string>
+    <plurals name="import_duplicates_skipped">
+        <item quantity="one">%1$d dubbele overgeslagen</item>
+        <item quantity="other">%1$d dubbele overgeslagen</item>
+    </plurals>
+    <string name="setting_warn_duplicates">Waarschuwen bij dubbele downloads</string>
+    <string name="setting_warn_duplicates_hint">Vraag het voordat een NZB wordt toegevoegd die al in de wachtrij of geschiedenis staat</string>
+    <string name="watch_skip_duplicates">Dubbele overslaan</string>
+    <string name="watch_skip_duplicates_hint">Verplaats NZB\'s die al eerder zijn toegevoegd naar de submap “duplicate” in plaats van ze toe te voegen</string>
+    <string name="watch_skip_duplicates_off_hint">Zet “Waarschuwen bij dubbele downloads” aan onder Verwerking en netwerk om dit te gebruiken</string>
+    <plurals name="watch_status_duplicates">
+        <item quantity="one">%1$d dubbele overgeslagen</item>
+        <item quantity="other">%1$d dubbele overgeslagen</item>
+    </plurals>
+</resources>

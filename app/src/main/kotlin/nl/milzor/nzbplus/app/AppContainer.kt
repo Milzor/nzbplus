@@ -31,6 +31,7 @@ import nl.milzor.nzbplus.ui.play.PlayPort
 import nl.milzor.nzbplus.data.DataStoreSettingsRepository
 import nl.milzor.nzbplus.service.DownloadServiceController
 import nl.milzor.nzbplus.service.WifiOnlyPolicy
+import nl.milzor.nzbplus.ui.queue.DuplicatePrompts
 import nl.milzor.nzbplus.storage.AndroidCompletedJobMover
 import nl.milzor.nzbplus.watch.WatchFolderController
 import nl.milzor.nzbplus.watch.WatchFolderScanner
@@ -138,6 +139,9 @@ class AppContainer(
   fun nativeBinary(name: String): String = File(appContext.applicationInfo.nativeLibraryDir, "lib$name.so").path
 
   val nzbImporter: NzbImporter by lazy { NzbImporter(appContext) { downloadManager } }
+
+  /** "Add it again?" questions, shared by the picker (QueueViewModel) and open/share intents (MainActivity). */
+  val duplicatePrompts: DuplicatePrompts = DuplicatePrompts()
 
   val wifiOnlyPolicy: WifiOnlyPolicy by lazy { WifiOnlyPolicy(appContext, { downloadManager }, settings, appScope) }
 

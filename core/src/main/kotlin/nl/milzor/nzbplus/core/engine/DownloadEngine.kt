@@ -35,6 +35,7 @@ import nl.milzor.nzbplus.core.api.ArchiveExtractor
 import nl.milzor.nzbplus.core.api.ArticleNotFoundException
 import nl.milzor.nzbplus.core.api.CompletedJobMover
 import nl.milzor.nzbplus.core.api.DownloadManager
+import nl.milzor.nzbplus.core.api.DuplicateMatch
 import nl.milzor.nzbplus.core.api.GlobalStatus
 import nl.milzor.nzbplus.core.api.HistoryItem
 import nl.milzor.nzbplus.core.api.HasUserMessage
@@ -218,6 +219,7 @@ class DownloadEngine(
     if (doc.files.isEmpty() || doc.files.all { it.segments.isEmpty() }) {
       throw NzbParseException(UserMessage.of(MessageKey.NZB_NO_FILES))
     }
+    val fingerprint = withContext(dispatcher) { Duplicates.fingerprint(doc) }
     val (jobName, namePassword) = Naming.splitJobName(name)
     val id = "nzo_" + UUID.randomUUID().toString().replace("-", "").take(16)
     val meta = JobMeta(
@@ -227,6 +229,8 @@ class DownloadEngine(
       priority = priority,
       password = password?.takeIf { it.isNotEmpty() } ?: namePassword ?: doc.password,
       addedAt = clock(),
+      fingerprint = fingerprint,
+      dupeName = Duplicates.normalizedName(name),
     )
     withContext(dispatcher) {
       store.writeNzb(id, doc)
@@ -426,6 +430,34 @@ class DownloadEngine(
     }
     withContext(dispatcher) { ids.forEach { store.deleteJob(it) } }
     requestSave(immediate = true)
+  }
+
+  override suspend fun findDuplicate(nzb: ByteArray, name: String): DuplicateMatch? {
+    ready.await()
+    val fingerprint = withContext(dispatcher) {
+      try {
+        Duplicates.fingerprint(parser.parse(nzb.inputStream()))
+      } catch (e: CancellationException) {
+        throw e
+      } catch (_: Exception) {
+        null
+      }
+    }
+    val normalized = Duplicates.normalizedName(name)
+    return lock.withLock {
+      val shown = _queue.value.associate { it.id to it.status }
+      val candidates = jobs.map { job ->
+        Duplicates.Candidate(
+          DuplicateMatch.Where.QUEUE, job.name, null, shown[job.id] ?: JobStatus.QUEUED, job.fingerprint, job.dupeName,
+        )
+      } + historyEntries.map { e ->
+        Duplicates.Candidate(
+          DuplicateMatch.Where.HISTORY, e.item.name, e.item.completedAt, e.item.status, e.fingerprint,
+          e.dupeName ?: Duplicates.normalizedName(e.item.name),
+        )
+      }
+      Duplicates.best(fingerprint, normalized, candidates)
+    }
   }
 
   // ---------------------------------------------------------------- queue helpers (call with lock held)
@@ -960,7 +992,8 @@ class DownloadEngine(
         failure = failure,
         wrongPassword = wrongPassword,
       )
-      historyEntries.add(0, HistoryEntry(item, if (status == JobStatus.FAILED) job.meta() else null))
+      val meta = if (status == JobStatus.FAILED) job.meta() else null
+      historyEntries.add(0, HistoryEntry(item, meta, job.fingerprint, job.dupeName))
       job.progressDirty = false
       queueDirty = true
       historyDirty = true

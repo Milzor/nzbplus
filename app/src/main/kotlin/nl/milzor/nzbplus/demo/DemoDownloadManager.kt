@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import nl.milzor.nzbplus.core.api.DownloadManager
+import nl.milzor.nzbplus.core.api.DuplicateMatch
+import nl.milzor.nzbplus.ui.preview.nameDuplicate
 import nl.milzor.nzbplus.core.api.GlobalStatus
 import nl.milzor.nzbplus.core.api.HistoryItem
 import nl.milzor.nzbplus.core.api.JobStatus
@@ -286,6 +288,10 @@ class DemoDownloadManager(
   override suspend fun clearHistory() {
     _history.value = emptyList()
   }
+
+  /** The simulation has no message-ids, so only names are compared. */
+  override suspend fun findDuplicate(nzb: ByteArray, name: String): DuplicateMatch? =
+    nameDuplicate(name, _queue.value, _history.value)
 
   companion object {
     private const val MiB = 1024L * 1024L
