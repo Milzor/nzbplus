@@ -1,65 +1,95 @@
-/*
- * Copyright 2026 The Android Open Source Project
- *
- * Licensed under the Apache License, Version 2.0 (the "License");
- * you may not use this file except in compliance with the License.
- * You may obtain a copy of the License at
- *
- *     https://www.apache.org/licenses/LICENSE-2.0
- *
- * Unless required by applicable law or agreed to in writing, software
- * distributed under the License is distributed on an "AS IS" BASIS,
- * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
- * See the License for the specific language governing permissions and
- * limitations under the License.
- */
-
 package nl.milzor.nzbplus.ui.theme
 
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 
-private val DarkColorScheme = darkColorScheme(
-    primary = primaryDark,
-    primaryContainer = primaryContainerDark,
-    secondary = secondaryDark,
-    tertiary = tertiaryDark
-)
+private val DarkColors =
+  darkColorScheme(
+    primary = Amber,
+    onPrimary = Color(0xFF1C1300),
+    primaryContainer = AmberContainer,
+    onPrimaryContainer = OnAmberContainer,
+    inversePrimary = AmberDark,
+    secondary = SteelBlue,
+    onSecondary = Color(0xFF00213F),
+    secondaryContainer = SteelBlueContainer,
+    onSecondaryContainer = Color(0xFFD5E3FF),
+    tertiary = Color(0xFF5DD39E),
+    onTertiary = Color(0xFF00391F),
+    tertiaryContainer = Color(0xFF0F4D33),
+    onTertiaryContainer = Color(0xFFB4F1CF),
+    background = Navy,
+    onBackground = White,
+    surface = Navy,
+    onSurface = White,
+    surfaceVariant = NavyRaised3,
+    onSurfaceVariant = Mist,
+    surfaceTint = Amber,
+    inverseSurface = Color(0xFFE6ECF5),
+    inverseOnSurface = Navy,
+    error = Color(0xFFFF8A80),
+    onError = Color(0xFF450006),
+    errorContainer = Color(0xFF5C1118),
+    onErrorContainer = Color(0xFFFFDAD6),
+    outline = Slate,
+    outlineVariant = SlateDark,
+    scrim = Color.Black,
+    surfaceBright = NavyRaised4,
+    surfaceDim = NavyDeep,
+    surfaceContainerLowest = NavyDeep,
+    surfaceContainerLow = NavyRaised1,
+    surfaceContainer = NavyRaised2,
+    surfaceContainerHigh = NavyRaised3,
+    surfaceContainerHighest = NavyRaised4,
+  )
 
-private val LightColorScheme = lightColorScheme(
-    primary = primaryLight,
-    primaryContainer = primaryContainerLight,
-    secondary = secondaryLight,
-    tertiary = tertiaryLight
-)
+private val LightColors =
+  lightColorScheme(
+    primary = Color(0xFF7A5300),
+    onPrimary = White,
+    primaryContainer = Color(0xFFFFDDA0),
+    onPrimaryContainer = Color(0xFF271900),
+    secondary = Navy,
+    onSecondary = White,
+    secondaryContainer = Color(0xFFD5E3FF),
+    onSecondaryContainer = Navy,
+    tertiary = Color(0xFF1B7F4F),
+    background = Color(0xFFF5F7FB),
+    onBackground = Navy,
+    surface = Color(0xFFF5F7FB),
+    onSurface = Navy,
+    surfaceVariant = Color(0xFFDCE3EE),
+    onSurfaceVariant = Color(0xFF3D4B60),
+    outline = Color(0xFF6C7A90),
+    outlineVariant = Color(0xFFC3CCDA),
+    surfaceContainerLowest = White,
+    surfaceContainerLow = Color(0xFFEFF2F8),
+    surfaceContainer = Color(0xFFE8EDF5),
+    surfaceContainerHigh = Color(0xFFE1E7F0),
+    surfaceContainerHighest = Color(0xFFDAE1EC),
+  )
 
+private val LocalStatusColors = staticCompositionLocalOf { DarkStatusColors }
+
+/** NZB+ theme. Dark (navy) by default, independent of the system setting. */
 @Composable
-fun NZBTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = false,
-    content: @Composable () -> Unit
-) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
+fun NzbTheme(darkTheme: Boolean = true, content: @Composable () -> Unit) {
+  CompositionLocalProvider(LocalStatusColors provides if (darkTheme) DarkStatusColors else LightStatusColors) {
     MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
+      colorScheme = if (darkTheme) DarkColors else LightColors,
+      typography = Typography,
+      content = content,
     )
+  }
 }
 
+object NzbTheme {
+  val statusColors: NzbStatusColors
+    @Composable @ReadOnlyComposable get() = LocalStatusColors.current
+}

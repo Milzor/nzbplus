@@ -17,11 +17,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import nl.milzor.nzbplus.app.AppContainer
-import nl.milzor.nzbplus.app.AppRoot
+import nl.milzor.nzbplus.ui.NzbPlusApp
+import nl.milzor.nzbplus.ui.UiDependencies
 import nl.milzor.nzbplus.app.NzbImporter
 import nl.milzor.nzbplus.app.NzbPlusApplication
 import nl.milzor.nzbplus.app.SystemSettings
-import nl.milzor.nzbplus.ui.theme.NZBTheme
+import nl.milzor.nzbplus.ui.theme.NzbTheme
 
 class MainActivity : ComponentActivity() {
 
@@ -46,7 +47,11 @@ class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
-    setContent { NZBTheme { AppRoot(container) } }
+    setContent {
+      NzbTheme {
+        NzbPlusApp(UiDependencies(container.downloadManager, container.settings, container.serverTester))
+      }
+    }
 
     if (savedInstanceState == null) {
       requestNotificationPermission()
