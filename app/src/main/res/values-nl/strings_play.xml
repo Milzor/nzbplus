@@ -39,7 +39,7 @@
     <string name="about_unrar_heading">UnRAR %1$s (freeware UnRAR-licentie)</string>
     <string name="about_unrar_text">NZB+ bevat UnRAR van RARLAB om RAR-archieven uit te pakken. UnRAR is freeware van Alexander Roshal: het mag vrij verspreid worden, ook binnen andere software, en wordt alleen gebruikt om archieven uit te pakken, nooit om ze te maken. Het wordt geleverd zonder enige garantie.</string>
     <string name="about_third_party_heading">Andere opensourceonderdelen</string>
-    <string name="about_third_party_text">NZB+ is gebouwd met de volgende bibliotheken, allemaal onder de Apache License 2.0.</string>
+    <string name="about_third_party_text">NZB+ is gebouwd met de volgende bibliotheken; per regel staat de licentie.</string>
     <string name="about_website">Website</string>
 
     <!-- Demo-simulatie -->

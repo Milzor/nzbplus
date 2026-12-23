@@ -54,6 +54,7 @@ private val ThirdParty = listOf(
   LicenseEntry("Kotlin standard library", "Apache-2.0", "https://github.com/JetBrains/kotlin", "apache-2.0.txt"),
   LicenseEntry("kotlinx.coroutines", "Apache-2.0", "https://github.com/Kotlin/kotlinx.coroutines", "apache-2.0.txt"),
   LicenseEntry("kotlinx.serialization", "Apache-2.0", "https://github.com/Kotlin/kotlinx.serialization", "apache-2.0.txt"),
+  LicenseEntry("Google Play Billing Library", "Android Software Development Kit License", "https://developer.android.com/studio/terms", "apache-2.0.txt"),
 )
 
 @Composable
