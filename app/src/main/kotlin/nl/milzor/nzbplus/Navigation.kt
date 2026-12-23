@@ -13,6 +13,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import nl.milzor.nzbplus.ui.UiDependencies
 import nl.milzor.nzbplus.ui.history.HistoryRoute
+import nl.milzor.nzbplus.ui.play.AboutRoute
 import nl.milzor.nzbplus.ui.queue.QueueRoute
 import nl.milzor.nzbplus.ui.settings.SettingsRoute
 
@@ -42,7 +43,8 @@ fun MainNavigation(backStack: NavBackStack<NavKey>, deps: UiDependencies, modifi
       entryProvider {
         entry<QueueKey> { QueueRoute(deps) }
         entry<HistoryKey> { HistoryRoute(deps) }
-        entry<SettingsKey> { SettingsRoute(deps) }
+        entry<SettingsKey> { SettingsRoute(deps, onOpenAbout = { backStack.add(AboutKey) }) }
+        entry<AboutKey> { AboutRoute(onBack = { backStack.removeLastOrNull() }) }
       },
   )
 }

@@ -89,6 +89,7 @@ import nl.milzor.nzbplus.ui.UiDependencies
 import nl.milzor.nzbplus.ui.billing.SubscriptionStatusContent
 import nl.milzor.nzbplus.ui.components.ScreenTitle
 import nl.milzor.nzbplus.ui.format.displayFolder
+import nl.milzor.nzbplus.ui.play.PlaySettingsSection
 import nl.milzor.nzbplus.ui.text.rememberStrings
 import nl.milzor.nzbplus.ui.theme.MonoStyle
 import nl.milzor.nzbplus.ui.theme.NumberStyle
@@ -123,7 +124,7 @@ interface SettingsActions {
 private const val WATCH_FOLDER_SUGGESTION = "NZB-watch"
 
 @Composable
-fun SettingsRoute(deps: UiDependencies, modifier: Modifier = Modifier) {
+fun SettingsRoute(deps: UiDependencies, modifier: Modifier = Modifier, onOpenAbout: () -> Unit = {}) {
   val viewModel = viewModel { SettingsViewModel(deps.settings, deps.serverTester) }
   val settings by viewModel.settings.collectAsStateWithLifecycle()
   val serverTest by viewModel.serverTest.collectAsStateWithLifecycle()
@@ -189,6 +190,7 @@ fun SettingsRoute(deps: UiDependencies, modifier: Modifier = Modifier) {
       modifier = modifier,
       watchStatus = WatchFolderRules.statusLine(watchStatus, rememberStrings()),
       language = remember(context) { AppLanguage.current(context) },
+      extra = { PlaySettingsSection(deps.play, onOpenAbout) },
       subscription = if (deps.billing.enabled) ({ SubscriptionStatusContent(deps.billing, Modifier.padding(horizontal = 20.dp)) }) else null,
     )
   }
@@ -203,6 +205,7 @@ fun SettingsScreen(
   watchStatus: String? = null,
   subscription: (@Composable () -> Unit)? = null,
   language: String = "",
+  extra: @Composable () -> Unit = {},
 ) {
   // "" = new server, an id = edit, null = closed.
   var editingServer by rememberSaveable { mutableStateOf<String?>(null) }
@@ -268,6 +271,7 @@ fun SettingsScreen(
               watch()
               processing()
               languageSection()
+              extra()
             }
           }
         } else {
@@ -278,6 +282,7 @@ fun SettingsScreen(
             categories()
             processing()
             languageSection()
+            extra()
           }
         }
       }

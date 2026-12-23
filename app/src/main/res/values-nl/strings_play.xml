@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Meldingen achtergronddownload -->
+    <string name="notice_paused_title">Downloads gepauzeerd</string>
+    <string name="notice_paused_text">Tik op Hervatten om verder te downloaden.</string>
+    <string name="notice_stopped_title">Downloads gepauzeerd door Android</string>
+    <string name="notice_stopped_text">Android heeft de download op de achtergrond beëindigd (tijdslimiet of systeembeperking). De wachtrij staat op pauze; tik op Hervatten of open NZB+ om verder te gaan.</string>
+    <string name="notice_open_app_title">Open NZB+ om verder te gaan</string>
+    <string name="notice_open_app_text">Android laat downloads alleen starten terwijl NZB+ open is. Open de app om verder te gaan.</string>
+
+    <!-- Instellingen: demo-modus, batterij, over -->
+    <string name="play_section_title">Over en hulp</string>
+    <string name="demo_mode">Demo-modus</string>
+    <string name="demo_mode_hint">Toont gesimuleerde downloads met voorbeeldgegevens. Er wordt niets gedownload en je hebt geen Usenet-server nodig. Bedoeld om de app uit te proberen en voor reviewers.</string>
+    <string name="demo_add_sample">Voorbeelddownload toevoegen</string>
+    <string name="demo_banner">DEMO-MODUS: gesimuleerde downloads, er wordt niets overgedragen</string>
+    <string name="demo_turn_off">Uitzetten</string>
+    <string name="battery_title">Batterijoptimalisatie</string>
+    <string name="battery_hint">Downloads die je start, lopen op de achtergrond door met een melding. Stopt je apparaat ze toch, dan kun je de batterijoptimalisatie voor NZB+ aanpassen in de systeeminstellingen.</string>
+    <string name="battery_open">Instellingen openen</string>
+    <string name="about_entry_hint">Versie, licenties en broncode</string>
+    <string name="privacy_policy">Privacybeleid</string>
+    <string name="privacy_policy_url">https://milzor.github.io/nzbplus/privacy/nl/</string>
+    <string name="link_no_browser">Geen app gevonden om deze link te openen</string>
+
+    <!-- Over en licenties -->
+    <string name="about_title">Over NZB+</string>
+    <string name="about_back">Terug</string>
+    <string name="about_version">Versie %1$s</string>
+    <string name="about_app_heading">NZB+ (Apache License 2.0)</string>
+    <string name="about_app_text">NZB+ is een downloadprogramma voor Usenet. Het downloadt bestanden van de nieuwsserver die je zelf instelt; het levert zelf geen inhoud, zoekfunctie of Usenet-toegang. NZB+ is open source onder de Apache License 2.0.</string>
+    <string name="about_source_code">Broncode</string>
+    <string name="about_license_text">Licentietekst</string>
+    <string name="about_par2_heading">par2cmdline-turbo %1$s (GPL-2.0-or-later)</string>
+    <string name="about_par2_text">NZB+ bevat par2cmdline-turbo als apart programma om downloads te controleren en te repareren. Het is vrije software onder de GNU General Public License, versie 2 of (naar keuze) een latere versie, en wordt geleverd zonder enige garantie.</string>
+    <string name="about_par2_offer">Schriftelijk aanbod: de volledige bijbehorende broncode van de meegeleverde par2cmdline-turbo, inclusief de scripts waarmee hij gebouwd is, staat op %2$s. Tot ten minste drie jaar nadat je deze versie van NZB+ hebt ontvangen, kan iedereen ook per e-mail een kopie aanvragen via %1$s, zonder andere kosten dan die van het leveren.</string>
+    <string name="about_upstream_source">Oorspronkelijke broncode</string>
+    <string name="about_build_script">Ons buildscript</string>
+    <string name="about_unrar_heading">UnRAR %1$s (freeware UnRAR-licentie)</string>
+    <string name="about_unrar_text">NZB+ bevat UnRAR van RARLAB om RAR-archieven uit te pakken. UnRAR is freeware van Alexander Roshal: het mag vrij verspreid worden, ook binnen andere software, en wordt alleen gebruikt om archieven uit te pakken, nooit om ze te maken. Het wordt geleverd zonder enige garantie.</string>
+    <string name="about_third_party_heading">Andere opensourceonderdelen</string>
+    <string name="about_third_party_text">NZB+ is gebouwd met de volgende bibliotheken; per regel staat de licentie.</string>
+    <string name="about_website">Website</string>
+
+    <!-- Demo-simulatie -->
+    <string name="demo_server_test_no_host">Vul een hostnaam in</string>
+    <string name="demo_server_test_ok">Demo-modus: verbinding met %1$s gesimuleerd, er is geen echte verbinding gemaakt</string>
+    <string name="demo_stage_download">Download</string>
+    <string name="demo_stage_verify">Controleren</string>
+    <string name="demo_stage_repair">Repareren</string>
+    <string name="demo_stage_extract">Uitpakken</string>
+    <string name="demo_stage_move">Verplaatsen</string>
+    <string name="demo_log_downloaded">Gedownload in %1$d s (gesimuleerd)</string>
+    <string name="demo_log_verify_ok">Alle bestanden zijn in orde</string>
+    <string name="demo_log_verify_damaged">Beschadigde bestanden gevonden</string>
+    <string name="demo_log_repaired">%1$d blokken hersteld</string>
+    <string name="demo_log_repair_failed">Reparatie mislukt: niet genoeg herstelblokken</string>
+    <string name="demo_log_extracted">Archief uitgepakt</string>
+    <string name="demo_log_moved">Verplaatst naar %1$s</string>
+</resources>

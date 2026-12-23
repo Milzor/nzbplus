@@ -31,6 +31,20 @@ object DownloadState {
     return queue.any { it.status in working || it.status == JobStatus.QUEUED }
   }
 
+  /**
+   * Whether the background transfer (UIDT job or dataSync service) should keep running: something
+   * is downloading, queued or post-processing, or the queue waits for Wi-Fi and resumes by itself.
+   * A queue paused by the user does not keep it alive; then a notification offers Resume.
+   */
+  fun keepRunning(queue: List<QueueItem>, status: GlobalStatus, waitingForWifi: Boolean): Boolean =
+    isBusy(queue, status) || (waitingForWifi && hasPendingWork(queue))
+
+  /** Downloaded and total bytes of the unfinished jobs, for JobScheduler's transfer estimate. */
+  fun bytes(queue: List<QueueItem>): Pair<Long, Long> {
+    val pending = queue.filter { it.status != JobStatus.COMPLETED && it.status != JobStatus.FAILED }
+    return pending.sumOf { it.downloadedBytes.coerceAtMost(it.totalBytes) } to pending.sumOf { it.totalBytes }
+  }
+
   data class Snapshot(
     val title: String,
     val text: String,

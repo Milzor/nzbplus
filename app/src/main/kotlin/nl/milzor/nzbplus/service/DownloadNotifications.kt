@@ -24,6 +24,9 @@ object DownloadNotifications {
   const val CHANNEL_RESULTS = "results"
   const val PROGRESS_ID = 1
 
+  /** Paused/stopped notices; never collides with the watched folder (2) or results (bit 0x1000). */
+  private const val NOTICE_ID = 3
+
   fun createChannels(context: Context) {
     val nm = NotificationManagerCompat.from(context)
     nm.createNotificationChannelsCompat(
@@ -46,13 +49,13 @@ object DownloadNotifications {
       NotificationCompat.Action(
         R.drawable.ic_stat_resume,
         context.getString(R.string.action_resume),
-        servicePendingIntent(context, DownloadService.ACTION_RESUME),
+        actionPendingIntent(context, DownloadActionReceiver.ACTION_RESUME),
       )
     } else {
       NotificationCompat.Action(
         R.drawable.ic_stat_pause,
         context.getString(R.string.action_pause),
-        servicePendingIntent(context, DownloadService.ACTION_PAUSE),
+        actionPendingIntent(context, DownloadActionReceiver.ACTION_PAUSE),
       )
     }
     return NotificationCompat.Builder(context, CHANNEL_PROGRESS)
@@ -113,8 +116,42 @@ object DownloadNotifications {
     return PendingIntent.getActivity(context, 0, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
   }
 
-  private fun servicePendingIntent(context: Context, action: String): PendingIntent {
-    val intent = Intent(context, DownloadService::class.java).setAction(action)
-    return PendingIntent.getService(context, action.hashCode(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+  /** The queue is paused and the background transfer ended; offers a Resume button. */
+  fun notifyPaused(context: Context) = notice(context, R.string.notice_paused_title, R.string.notice_paused_text, withResume = true)
+
+  /** Android ended the background transfer early (time limit, task manager); the queue was paused. */
+  fun notifyStopped(context: Context) = notice(context, R.string.notice_stopped_title, R.string.notice_stopped_text, withResume = true)
+
+  /** Resuming from the notification was not allowed in the background. */
+  fun notifyOpenApp(context: Context) = notice(context, R.string.notice_open_app_title, R.string.notice_open_app_text, withResume = false)
+
+  fun cancelNotice(context: Context) {
+    NotificationManagerCompat.from(context).cancel(NOTICE_ID)
+  }
+
+  private fun notice(context: Context, title: Int, text: Int, withResume: Boolean) {
+    val body = context.getString(text)
+    val builder = NotificationCompat.Builder(context, CHANNEL_PROGRESS)
+      .setSmallIcon(R.drawable.ic_stat_pause)
+      .setContentTitle(context.getString(title))
+      .setContentText(body)
+      .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+      .setCategory(NotificationCompat.CATEGORY_STATUS)
+      .setAutoCancel(true)
+      .setContentIntent(openAppIntent(context))
+    if (withResume) {
+      builder.addAction(
+        R.drawable.ic_stat_resume,
+        context.getString(R.string.action_resume),
+        actionPendingIntent(context, DownloadActionReceiver.ACTION_RESUME),
+      )
+    }
+    notifySafely(context, NOTICE_ID, builder.build())
+  }
+
+  /** Explicit, immutable broadcast to our own non-exported receiver. */
+  private fun actionPendingIntent(context: Context, action: String): PendingIntent {
+    val intent = Intent(context, DownloadActionReceiver::class.java).setAction(action)
+    return PendingIntent.getBroadcast(context, action.hashCode(), intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
   }
 }
