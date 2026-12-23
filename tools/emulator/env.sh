@@ -1,0 +1,13 @@
+# Shared settings for the emulator scripts (sourced, not executed).
+SDK="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/opt/homebrew/share/android-commandlinetools}}"
+AVD="${AVD:-nzbplus_tablet}"
+EMU_PORT="${EMU_PORT:-5554}"
+SERIAL="emulator-$EMU_PORT"
+SYSTEM_IMAGE="${SYSTEM_IMAGE:-system-images;android-36;google_apis;arm64-v8a}"
+DEVICE="${DEVICE:-pixel_tablet}"
+EMULATOR="$SDK/emulator/emulator"
+ADB="$SDK/platform-tools/adb"
+[ -x "$ADB" ] || ADB="$(command -v adb)"
+EMU_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+EMU_LOG="$EMU_DIR/emulator.log"
+export ANDROID_SDK_ROOT="$SDK" ANDROID_HOME="$SDK"
