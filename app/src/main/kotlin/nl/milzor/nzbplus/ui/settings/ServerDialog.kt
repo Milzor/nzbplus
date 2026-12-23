@@ -40,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -105,6 +106,8 @@ fun ServerDialogContent(
   var showPassword by rememberSaveable { mutableStateOf(false) }
   var triedSave by rememberSaveable { mutableStateOf(false) }
   val errors = if (triedSave || form.host.isNotEmpty()) form.errors else emptySet()
+  // Hide the keyboard on "Test verbinding" so the result below the fields is visible.
+  val focusManager = LocalFocusManager.current
 
   DialogCard(
     title = stringResource(if (initial == null) R.string.server_add_title else R.string.server_edit_title),
@@ -114,6 +117,7 @@ fun ServerDialogContent(
       OutlinedButton(
         onClick = {
           triedSave = true
+          focusManager.clearFocus()
           if (form.isValid) onTest(form.toConfig())
         },
         enabled = testState != ServerTestState.Running,
