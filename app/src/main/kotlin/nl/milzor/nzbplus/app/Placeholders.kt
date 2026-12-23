@@ -139,7 +139,11 @@ class PlaceholderDownloadManager(private val scope: CoroutineScope) : DownloadMa
 
   override suspend fun setSpeedLimit(bytesPerSecond: Long) = _status.update { it.copy(speedLimit = bytesPerSecond) }
 
-  override suspend fun retry(historyId: String) = Unit
+  override suspend fun setPassword(id: String, password: String?) = mutex.withLock {
+    _queue.update { list -> list.map { if (it.id == id) it.copy(password = password?.ifEmpty { null }) else it } }
+  }
+
+  override suspend fun retry(historyId: String, password: String?) = Unit
 
   override suspend fun removeHistory(id: String, deleteFiles: Boolean) = _history.update { list -> list.filterNot { it.id == id } }
 

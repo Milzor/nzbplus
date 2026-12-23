@@ -57,7 +57,8 @@ class SwitchingDownloadManager(
   override suspend fun move(id: String, toIndex: Int) = dm.move(id, toIndex)
   override suspend fun setPriority(id: String, priority: Priority) = dm.setPriority(id, priority)
   override suspend fun setSpeedLimit(bytesPerSecond: Long) = dm.setSpeedLimit(bytesPerSecond)
-  override suspend fun retry(historyId: String) = dm.retry(historyId)
+  override suspend fun setPassword(id: String, password: String?) = dm.setPassword(id, password)
+  override suspend fun retry(historyId: String, password: String?) = dm.retry(historyId, password)
   override suspend fun removeHistory(id: String, deleteFiles: Boolean) = dm.removeHistory(id, deleteFiles)
   override suspend fun clearHistory() = dm.clearHistory()
 }

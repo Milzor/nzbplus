@@ -30,6 +30,12 @@ class HistoryViewModel(private val downloadManager: DownloadManager) : ViewModel
     _events.send(HistoryEvent.Retried(item.name))
   }
 
+  /** Retries a job that failed on its archive password, with a new password. */
+  fun retryWithPassword(item: HistoryItem, password: String) = run {
+    downloadManager.retry(item.id, password)
+    _events.send(HistoryEvent.Retried(item.name))
+  }
+
   fun remove(id: String, deleteFiles: Boolean) = run { downloadManager.removeHistory(id, deleteFiles) }
 
   fun clearAll() = run { downloadManager.clearHistory() }

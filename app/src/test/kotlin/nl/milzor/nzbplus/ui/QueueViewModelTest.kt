@@ -8,7 +8,11 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
+import nl.milzor.nzbplus.core.api.HistoryItem
+import nl.milzor.nzbplus.core.api.JobStatus
 import nl.milzor.nzbplus.core.api.Priority
+import nl.milzor.nzbplus.ui.history.HistoryEvent
+import nl.milzor.nzbplus.ui.history.HistoryViewModel
 import nl.milzor.nzbplus.ui.preview.FakeDownloadManager
 import nl.milzor.nzbplus.ui.preview.FakeSettingsRepository
 import nl.milzor.nzbplus.ui.queue.AddNzbOptions
@@ -70,6 +74,38 @@ class QueueViewModelTest {
     viewModel.onAction(QueueAction.SetPriority(id, Priority.LOW))
     viewModel.onAction(QueueAction.Delete(id, deleteFiles = false))
     assertEquals(listOf("addNzb:A", "pause:$id", "priority:$id:LOW", "remove:$id:false"), dm.calls)
+  }
+
+  @Test
+  fun setPasswordActionSetsAndClearsThePassword() = runTest {
+    val id = dm.addNzb("Versleuteld", ByteArray(1))
+    viewModel.onAction(QueueAction.SetPassword(id, "geheim"))
+    assertEquals("geheim", viewModel.queue.value.single().password)
+
+    viewModel.onAction(QueueAction.SetPassword(id, ""))
+    assertEquals(null, viewModel.queue.value.single().password)
+    assertEquals(listOf("addNzb:Versleuteld", "password:$id:geheim", "password:$id:null"), dm.calls)
+  }
+
+  @Test
+  fun historyRetryWithPasswordPassesThePassword() = runTest {
+    val failed = HistoryItem(
+      id = "h1",
+      name = "Versleuteld",
+      status = JobStatus.FAILED,
+      totalBytes = 10,
+      completedAt = 0,
+      failMessage = "Wachtwoord onjuist of ontbreekt",
+      wrongPassword = true,
+    )
+    val history = FakeDownloadManager(initialQueue = emptyList(), initialHistory = listOf(failed))
+    val historyViewModel = HistoryViewModel(history)
+
+    historyViewModel.retryWithPassword(failed, "geheim")
+
+    assertEquals(listOf("retry:h1:geheim"), history.calls)
+    assertEquals("geheim", history.queue.value.single().password)
+    assertEquals(HistoryEvent.Retried("Versleuteld"), historyViewModel.events.first())
   }
 
   @Test

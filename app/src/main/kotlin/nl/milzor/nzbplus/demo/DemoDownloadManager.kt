@@ -254,7 +254,12 @@ class DemoDownloadManager(
     _status.update { it.copy(speedLimit = bytesPerSecond.coerceAtLeast(0)) }
   }
 
-  override suspend fun retry(historyId: String) {
+  override suspend fun setPassword(id: String, password: String?) {
+    val value = password?.takeIf { it.isNotEmpty() }
+    _queue.update { items -> items.map { if (it.id == id) it.copy(password = value) else it } }
+  }
+
+  override suspend fun retry(historyId: String, password: String?) {
     val item = _history.value.firstOrNull { it.id == historyId } ?: return
     _history.update { list -> list.filterNot { it.id == historyId } }
     _queue.update {
@@ -268,6 +273,7 @@ class DemoDownloadManager(
         downloadedBytes = 0,
         fileCount = 10,
         addedAt = System.currentTimeMillis(),
+        password = password?.takeIf { it.isNotEmpty() },
       )
     }
     refreshStatus()

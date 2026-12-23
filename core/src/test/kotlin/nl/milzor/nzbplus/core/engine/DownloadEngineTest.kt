@@ -9,15 +9,19 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import nl.milzor.nzbplus.core.api.AppSettings
+import nl.milzor.nzbplus.core.api.ArchiveExtractor
 import nl.milzor.nzbplus.core.api.Category
+import nl.milzor.nzbplus.core.api.ExtractResult
 import nl.milzor.nzbplus.core.api.JobStatus
 import nl.milzor.nzbplus.core.api.Par2Result
 import nl.milzor.nzbplus.core.api.Priority
+import nl.milzor.nzbplus.core.api.ProgressListener
 import org.junit.After
 import org.junit.Rule
 import org.junit.Test
@@ -292,9 +296,127 @@ class DownloadEngineTest {
     val id = engine.addNzb("Secret", nzbBytes(archive, meta = mapOf("password" to "fout")))
     val item = engine.awaitHistory(id)
     assertEquals(JobStatus.FAILED, item.status)
-    assertEquals(MessageKey.EXTRACT_FAILED_FILE, item.failure?.key)
-    assertTrue(item.failure.toString().contains("WRONG_PASSWORD"), item.failure.toString())
+    assertTrue(item.wrongPassword)
+    assertEquals(MessageKey.PASSWORD_WRONG_OR_MISSING_FILE, item.failure?.key)
+    assertEquals("payload.fakearc", item.failure?.args?.single()?.text)
+    assertTrue(item.stages.any { it.step == Step.EXTRACT && !it.ok && it.detail.toString().contains("WRONG_PASSWORD") })
   }
+
+  @Test fun setPasswordIsSavedAndSurvivesRestart() = runBlocking {
+    val archive = post("payload.fakearc", randomBytes(10_000, 20), 5_000)
+    val h = harness()
+    val first = h.engine()
+    first.pauseAll()
+    val id = first.addNzb("Locked", nzbBytes(archive))
+    assertEquals(null, first.queue.value.single().password)
+
+    first.setPassword(id, "geheim")
+    assertEquals("geheim", first.queue.value.single().password)
+    first.stop()
+
+    val second = h.engine()
+    second.awaitReady()
+    assertEquals("geheim", second.queue.value.single().password)
+    second.setPassword(id, "")
+    assertEquals(null, second.queue.value.single().password, "an empty password clears it")
+    second.stop()
+
+    val third = h.engine()
+    third.awaitReady()
+    assertEquals(null, third.queue.value.single().password)
+  }
+
+  @Test fun passwordSetWhileQueuedIsUsedForExtraction() = runBlocking {
+    val archive = post("payload.fakearc", randomBytes(20_000, 21), 5_000)
+    val extractor = FakeExtractor(password = "geheim")
+    val h = harness(extractors = listOf(extractor))
+    h.nntp.serve("main", archive)
+    val engine = h.engine()
+    engine.pauseAll()
+    val id = engine.addNzb("Locked", nzbBytes(archive))
+
+    engine.setPassword(id, "geheim")
+    engine.resumeAll()
+    val item = engine.awaitHistory(id)
+
+    assertEquals(JobStatus.COMPLETED, item.status, item.failure.toString())
+    assertEquals(listOf<String?>("geheim"), extractor.passwords.toList())
+    assertContentEquals(archive.data, File(item.path, "payload.out").readBytes())
+  }
+
+  @Test fun retryWithPasswordExtractsWithoutDownloadingAgain() = runBlocking {
+    val archive = post("payload.fakearc", randomBytes(30_000, 22), 5_000)
+    val extractor = FakeExtractor(password = "geheim")
+    val h = harness(extractors = listOf(extractor))
+    h.nntp.serve("main", archive)
+    val engine = h.engine()
+    val id = engine.addNzb("Locked", nzbBytes(archive))
+    val failed = engine.awaitHistory(id)
+    assertEquals(JobStatus.FAILED, failed.status)
+    assertTrue(failed.wrongPassword, failed.failure.toString())
+    val fetched = h.nntp.fetches.size
+    assertEquals(archive.messageIds.size, fetched)
+
+    engine.retry(id, "geheim")
+    val done = awaitStatus(engine, id, JobStatus.COMPLETED)
+
+    assertEquals(fetched, h.nntp.fetches.size, "nothing is downloaded again")
+    assertEquals(listOf(null, "geheim"), extractor.passwords.toList())
+    assertFalse(done.wrongPassword)
+    assertContentEquals(archive.data, File(done.path, "payload.out").readBytes())
+    assertTrue(done.stages.any { it.step == Step.DOWNLOAD }, "the download step stays in the log")
+  }
+
+  @Test fun retryDownloadsAgainWhenTheFilesAreGone() = runBlocking {
+    val archive = post("payload.fakearc", randomBytes(20_000, 23), 5_000)
+    val extractor = FakeExtractor(password = "geheim")
+    val h = harness(extractors = listOf(extractor))
+    h.nntp.serve("main", archive)
+    val engine = h.engine()
+    val id = engine.addNzb("Locked", nzbBytes(archive))
+    assertTrue(engine.awaitHistory(id).wrongPassword)
+    assertTrue(File(h.workDir, "$id/incomplete/payload.fakearc").delete())
+
+    engine.retry(id, "geheim")
+    val done = awaitStatus(engine, id, JobStatus.COMPLETED)
+
+    assertEquals(archive.messageIds.size * 2, h.nntp.fetches.size)
+    assertContentEquals(archive.data, File(done.path, "payload.out").readBytes())
+  }
+
+  @Test fun passwordChangedDuringExtractionIsUsedForTheNextAttempt() = runBlocking {
+    val archive = post("payload.fakearc", randomBytes(10_000, 24), 5_000)
+    val inner = FakeExtractor(password = "geheim")
+    val entered = CompletableDeferred<Unit>()
+    val gate = CompletableDeferred<Unit>()
+    val gated = object : ArchiveExtractor by inner {
+      override suspend fun extract(firstVolume: File, destination: File, password: String?, progress: ProgressListener): ExtractResult {
+        if (!entered.isCompleted) {
+          entered.complete(Unit)
+          gate.await()
+        }
+        return inner.extract(firstVolume, destination, password, progress)
+      }
+    }
+    val h = Harness(tmp.root, AppSettings(servers = listOf(server("main", 0))), extractors = listOf(gated)).also { harnesses += it }
+    h.nntp.serve("main", archive)
+    val engine = h.engine()
+    val id = engine.addNzb("Locked", nzbBytes(archive))
+    withTimeout(10_000) { entered.await() }
+    assertEquals(JobStatus.EXTRACTING, engine.queue.value.single().status)
+
+    engine.setPassword(id, "geheim")
+    gate.complete(Unit)
+    val item = engine.awaitHistory(id)
+
+    assertEquals(JobStatus.COMPLETED, item.status, item.failure.toString())
+    assertEquals(listOf(null, "geheim"), inner.passwords.toList())
+  }
+
+  private suspend fun awaitStatus(engine: DownloadEngine, id: String, status: JobStatus) =
+    withTimeout(10_000) {
+      engine.history.first { list -> list.any { it.id == id && it.status == status } }
+    }.first { it.id == id }
 
   @Test fun forcedJobDownloadsWhilePaused() = runBlocking {
     val normal = post("normal.bin", randomBytes(10_000, 18), 5_000)
