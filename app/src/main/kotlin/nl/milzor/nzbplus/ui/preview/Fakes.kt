@@ -18,6 +18,7 @@ import nl.milzor.nzbplus.core.api.DownloadManager
 import nl.milzor.nzbplus.core.api.GlobalStatus
 import nl.milzor.nzbplus.core.api.HistoryItem
 import nl.milzor.nzbplus.core.api.JobStatus
+import nl.milzor.nzbplus.core.api.MessageKey
 import nl.milzor.nzbplus.core.api.Priority
 import nl.milzor.nzbplus.core.api.QueueItem
 import nl.milzor.nzbplus.core.api.ServerConfig
@@ -25,6 +26,8 @@ import nl.milzor.nzbplus.core.api.ServerTestResult
 import nl.milzor.nzbplus.core.api.ServerTester
 import nl.milzor.nzbplus.core.api.SettingsRepository
 import nl.milzor.nzbplus.core.api.StageLog
+import nl.milzor.nzbplus.core.api.Step
+import nl.milzor.nzbplus.core.api.UserMessage
 
 private const val MiB = 1024L * 1024L
 private const val GiB = 1024L * MiB
@@ -60,7 +63,7 @@ object SampleData {
         filesDone = 151,
         addedAt = Now - 3_600_000,
         stageProgress = 0.62f,
-        stageDetail = "Uitpakken: bbb.part07.rar",
+        stageDetail = UserMessage.of(MessageKey.EXTRACTING_FILE, "bbb.part07.rar"),
       ),
       QueueItem(
         id = "q3",
@@ -74,7 +77,7 @@ object SampleData {
         missingArticles = 37,
         addedAt = Now - 4_000_000,
         stageProgress = 0.28f,
-        stageDetail = "Repareren met 12 herstelblokken",
+        stageDetail = UserMessage.of(MessageKey.PAR2_REPAIRING),
       ),
       QueueItem(
         id = "q4",
@@ -113,10 +116,10 @@ object SampleData {
         path = "Download/NZB+/films/Elephants.Dream.2006.1080p.Open.Movie",
         stages =
           listOf(
-            StageLog("Download", true, "2,77 GB gedownload in 4m 12s (11,3 MB/s)", 252),
-            StageLog("Controleren", true, "Alle 32 bestanden zijn in orde", 18),
-            StageLog("Uitpakken", true, "1 archief uitgepakt (3 bestanden)", 41),
-            StageLog("Verplaatsen", true, "Verplaatst naar Download/NZB+/films", 6),
+            StageLog(Step.DOWNLOAD, true, UserMessage.of(MessageKey.DOWNLOAD_COMPLETE), 252),
+            StageLog(Step.VERIFY, true, UserMessage.of(MessageKey.ALL_FILES_OK), 18),
+            StageLog(Step.EXTRACT, true, UserMessage.of(MessageKey.FILES_EXTRACTED, 3), 41),
+            StageLog(Step.MOVE, true, UserMessage.of(MessageKey.MOVED_TO, "Download/NZB+/films"), 6),
           ),
       ),
       HistoryItem(
@@ -128,12 +131,12 @@ object SampleData {
         completedAt = Now - 86_400_000 - 3_000_000,
         downloadSeconds = 131,
         path = "",
-        failMessage = "Reparatie mislukt: 214 blokken nodig, 120 beschikbaar",
+        failure = UserMessage.of(MessageKey.REPAIR_NOT_POSSIBLE_BLOCKS, 94),
         stages =
           listOf(
-            StageLog("Download", true, "1,40 GB gedownload in 2m 11s, 1.832 artikelen ontbreken", 131),
-            StageLog("Controleren", false, "6 bestanden beschadigd, 2 ontbreken", 22),
-            StageLog("Repareren", false, "Niet genoeg herstelblokken: 214 nodig, 120 beschikbaar", 9),
+            StageLog(Step.DOWNLOAD, true, UserMessage.of(MessageKey.DOWNLOAD_COMPLETE_MISSING, 1832), 131),
+            StageLog(Step.VERIFY, false, UserMessage.of(MessageKey.REPAIR_NEEDS_MORE_BLOCKS), 22),
+            StageLog(Step.REPAIR, false, UserMessage.of(MessageKey.REPAIR_NOT_POSSIBLE_BLOCKS, 94), 9),
           ),
       ),
       HistoryItem(
@@ -147,9 +150,9 @@ object SampleData {
         path = "Download/NZB+/software/LibreOffice.25.8.Linux.x86-64.deb",
         stages =
           listOf(
-            StageLog("Download", true, "356 MB gedownload in 29s", 29),
-            StageLog("Controleren", true, "Alle 9 bestanden zijn in orde", 3),
-            StageLog("Verplaatsen", true, "Verplaatst naar Download/NZB+/software", 1),
+            StageLog(Step.DOWNLOAD, true, UserMessage.of(MessageKey.DOWNLOAD_COMPLETE), 29),
+            StageLog(Step.VERIFY, true, UserMessage.of(MessageKey.ALL_FILES_OK), 3),
+            StageLog(Step.MOVE, true, UserMessage.of(MessageKey.MOVED_TO, "Download/NZB+/software"), 1),
           ),
       ),
     )
@@ -250,8 +253,8 @@ class FakeDownloadManager(
               val done = min(item.totalBytes, item.downloadedBytes + (speed * seconds).toLong())
               val files = if (item.totalBytes == 0L) item.fileCount else (item.fileCount * done / item.totalBytes).toInt()
               if (done >= item.totalBytes) {
-                log(item.id, StageLog("Download", true, "Gedownload in ${(item.totalBytes / speed)}s", item.totalBytes / speed))
-                item.copy(status = JobStatus.VERIFYING, downloadedBytes = done, filesDone = item.fileCount, speed = 0, etaSeconds = null, stageProgress = 0f, stageDetail = "Controleren met par2")
+                log(item.id, StageLog(Step.DOWNLOAD, true, UserMessage.of(MessageKey.DOWNLOAD_COMPLETE), item.totalBytes / speed))
+                item.copy(status = JobStatus.VERIFYING, downloadedBytes = done, filesDone = item.fileCount, speed = 0, etaSeconds = null, stageProgress = 0f, stageDetail = UserMessage.of(MessageKey.PAR2_VERIFYING))
               } else {
                 item.copy(status = JobStatus.DOWNLOADING, downloadedBytes = done, filesDone = files, speed = speed, etaSeconds = (item.totalBytes - done) / speed.coerceAtLeast(1))
               }
@@ -284,7 +287,7 @@ class FakeDownloadManager(
             completedAt = System.currentTimeMillis(),
             downloadSeconds = stageLogs[item.id]?.firstOrNull()?.seconds ?: 0,
             path = if (failed) "" else "Download/NZB+/" + (if (item.category.isNotEmpty()) item.category + "/" else "") + item.name,
-            failMessage = if (failed) "Reparatie mislukt: niet genoeg herstelblokken" else null,
+            failure = if (failed) UserMessage.of(MessageKey.REPAIR_FAILED, UserMessage.of(MessageKey.TOO_FEW_PAR2_BLOCKS)) else null,
             stages = stageLogs.remove(item.id).orEmpty(),
           )
         } + history
@@ -298,39 +301,37 @@ class FakeDownloadManager(
     return when (name) {
       JobStatus.VERIFYING -> {
         val damaged = item.missingArticles > 0 || item.name.contains("kapot", ignoreCase = true)
-        log(item.id, StageLog("Controleren", !damaged, if (damaged) "Beschadigde bestanden gevonden" else "Alle bestanden zijn in orde", 4))
+        log(item.id, StageLog(Step.VERIFY, !damaged, UserMessage.of(if (damaged) MessageKey.REPAIR_NEEDS_MORE_BLOCKS else MessageKey.ALL_FILES_OK), 4))
         if (damaged) JobStatus.REPAIRING else JobStatus.EXTRACTING
       }
       JobStatus.REPAIRING ->
         if (item.name.contains("kapot", ignoreCase = true)) {
-          log(item.id, StageLog("Repareren", false, "Niet genoeg herstelblokken", 4))
+          log(item.id, StageLog(Step.REPAIR, false, UserMessage.of(MessageKey.REPAIR_NOT_POSSIBLE), 4))
           JobStatus.FAILED
         } else {
-          log(item.id, StageLog("Repareren", true, "${item.missingArticles} blokken hersteld", 4))
+          log(item.id, StageLog(Step.REPAIR, true, UserMessage.of(MessageKey.REPAIRED), 4))
           JobStatus.EXTRACTING
         }
       JobStatus.EXTRACTING -> {
-        log(item.id, StageLog("Uitpakken", true, "Archief uitgepakt", 4))
+        log(item.id, StageLog(Step.EXTRACT, true, UserMessage.of(MessageKey.FILES_EXTRACTED, 1), 4))
         JobStatus.MOVING
       }
       JobStatus.MOVING -> {
-        log(item.id, StageLog("Verplaatsen", true, "Verplaatst naar Download/NZB+", 4))
+        log(item.id, StageLog(Step.MOVE, true, UserMessage.of(MessageKey.MOVED_TO, "Download/NZB+"), 4))
         null
       }
       else -> null
     }
   }
 
-  private fun stageDetail(status: JobStatus, progress: Float): String {
-    val pct = (progress * 100).toInt()
-    return when (status) {
-      JobStatus.VERIFYING -> "Controleren met par2 ($pct%)"
-      JobStatus.REPAIRING -> "Repareren met herstelblokken ($pct%)"
-      JobStatus.EXTRACTING -> "Uitpakken: archief.part0${1 + (progress * 8).toInt()}.rar"
-      JobStatus.MOVING -> "Verplaatsen naar Download/NZB+"
-      else -> ""
+  private fun stageDetail(status: JobStatus, progress: Float): UserMessage? =
+    when (status) {
+      JobStatus.VERIFYING -> UserMessage.of(MessageKey.PAR2_VERIFYING)
+      JobStatus.REPAIRING -> UserMessage.of(MessageKey.PAR2_REPAIRING)
+      JobStatus.EXTRACTING -> UserMessage.of(MessageKey.EXTRACTING_FILE, "archive.part0${1 + (progress * 8).toInt()}.rar")
+      JobStatus.MOVING -> UserMessage.of(MessageKey.MOVING_TO_FINAL)
+      else -> null
     }
-  }
 
   private fun log(id: String, entry: StageLog) {
     stageLogs.getOrPut(id) { mutableListOf() } += entry
@@ -455,7 +456,7 @@ class FakeDownloadManager(
   }
 
   /** Lets previews and tests show an error banner. */
-  fun setError(message: String?) {
+  fun setError(message: UserMessage?) {
     _status.update { it.copy(lastError = message) }
   }
 }
@@ -476,10 +477,11 @@ class FakeServerTester(private val delayMillis: Long = 1_200) : ServerTester {
   override suspend fun test(server: ServerConfig): ServerTestResult {
     delay(delayMillis)
     return when {
-      server.host.isBlank() -> ServerTestResult(false, "Geen host ingevuld")
-      server.host.contains("fout", ignoreCase = true) -> ServerTestResult(false, "Verbinding geweigerd door ${server.host}:${server.port}")
-      server.username.isBlank() -> ServerTestResult(true, "Verbonden met ${server.host} (zonder inloggen)")
-      else -> ServerTestResult(true, "Verbonden en ingelogd op ${server.host}, ${server.connections} verbindingen toegestaan")
+      server.host.isBlank() -> ServerTestResult(false, UserMessage.of(MessageKey.NO_SERVER_SET))
+      server.host.contains("fout", ignoreCase = true) ->
+        ServerTestResult(false, UserMessage.of(MessageKey.CANNOT_CONNECT, "${server.host}:${server.port}", UserMessage.of(MessageKey.CONNECTION_REFUSED)))
+      server.username.isBlank() -> ServerTestResult(true, UserMessage.of(MessageKey.CONNECTED))
+      else -> ServerTestResult(true, UserMessage.of(MessageKey.CONNECTED_LOGGED_IN))
     }
   }
 }

@@ -1,5 +1,7 @@
 package nl.milzor.nzbplus.core.nzb
 
+import nl.milzor.nzbplus.core.api.UserMessage
+import nl.milzor.nzbplus.core.api.MessageKey
 import java.io.IOException
 import java.io.InputStream
 import java.io.StringReader
@@ -35,14 +37,14 @@ class SaxNzbParser : NzbParser {
     } catch (e: NzbParseException) {
       throw e
     } catch (e: SAXException) {
-      throw NzbParseException("Ongeldig NZB-bestand: ${e.message}", e)
+      throw NzbParseException(UserMessage.of(MessageKey.NZB_INVALID, e.message.orEmpty()), e)
     } catch (e: IOException) {
-      throw NzbParseException("NZB-bestand kon niet worden gelezen: ${e.message}", e)
+      throw NzbParseException(UserMessage.of(MessageKey.NZB_READ_FAILED, e.message.orEmpty()), e)
     } catch (e: RuntimeException) {
-      throw NzbParseException("Ongeldig NZB-bestand: ${e.message}", e)
+      throw NzbParseException(UserMessage.of(MessageKey.NZB_INVALID, e.message.orEmpty()), e)
     }
-    if (!handler.sawRoot) throw NzbParseException("Ongeldig NZB-bestand: geen <nzb>-element")
-    if (handler.files.isEmpty()) throw NzbParseException("NZB-bestand bevat geen bestanden")
+    if (!handler.sawRoot) throw NzbParseException(UserMessage.of(MessageKey.NZB_INVALID_NO_ROOT))
+    if (handler.files.isEmpty()) throw NzbParseException(UserMessage.of(MessageKey.NZB_NO_FILES))
     return NzbDocument(meta = handler.meta, files = handler.files)
   }
 
@@ -90,7 +92,7 @@ class SaxNzbParser : NzbParser {
       val name = elementName(localName, qName)
       depth++
       if (depth == 1) {
-        if (name != "nzb") throw NzbParseException("Ongeldig NZB-bestand: root-element is <$name>")
+        if (name != "nzb") throw NzbParseException(UserMessage.of(MessageKey.NZB_INVALID_ROOT, name))
         sawRoot = true
         return
       }

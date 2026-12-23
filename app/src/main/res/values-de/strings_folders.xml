@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="folder_root_blocked_hint">Android erlaubt den Ordner „Download“ selbst nicht. Wähle einen Unterordner wie Download/NZB+ oder erstelle einen über ⋮ › Neuer Ordner.</string>
+</resources>

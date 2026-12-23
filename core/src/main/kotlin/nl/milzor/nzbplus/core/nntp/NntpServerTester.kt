@@ -1,5 +1,7 @@
 package nl.milzor.nzbplus.core.nntp
 
+import nl.milzor.nzbplus.core.api.UserMessage
+import nl.milzor.nzbplus.core.api.MessageKey
 import java.io.EOFException
 import java.net.ConnectException
 import java.net.SocketTimeoutException
@@ -13,17 +15,17 @@ import nl.milzor.nzbplus.core.api.ServerConfig
 import nl.milzor.nzbplus.core.api.ServerTestResult
 import nl.milzor.nzbplus.core.api.ServerTester
 
-/** Connects and logs in once, and reports the outcome as a Dutch message for the settings screen. */
+/** Connects and logs in once, and reports the outcome as a [UserMessage] for the settings screen. */
 class NntpServerTester(
   private val factory: NntpConnectionFactory = DefaultNntpConnectionFactory(),
 ) : ServerTester {
 
   override suspend fun test(server: ServerConfig): ServerTestResult {
-    if (server.host.isBlank()) return ServerTestResult(false, "Geen server ingesteld")
+    if (server.host.isBlank()) return ServerTestResult(false, UserMessage.of(MessageKey.NO_SERVER_SET))
     val connection = factory.create(server)
     return try {
       connection.connect()
-      val message = if (server.username.isEmpty()) "Verbonden (zonder inloggen)" else "Verbonden en ingelogd"
+      val message = UserMessage.of(if (server.username.isEmpty()) MessageKey.CONNECTED else MessageKey.CONNECTED_LOGGED_IN)
       ServerTestResult(true, message)
     } catch (e: CancellationException) {
       throw e
@@ -37,18 +39,21 @@ class NntpServerTester(
     }
   }
 
-  private fun describe(e: Exception, server: ServerConfig): String {
-    if (e is NntpAuthException) return "Inloggen mislukt: ${e.message}"
+  private fun describe(e: Exception, server: ServerConfig): UserMessage {
+    if (e is NntpAuthException) return e.userMessage ?: UserMessage.of(MessageKey.LOGIN_FAILED, e.message.orEmpty())
     val address = "${server.host}:${server.port}"
     return when (val cause = rootIoCause(e)) {
-      is UnknownHostException -> "Server niet gevonden: ${server.host}"
-      is ConnectException -> "Kan niet verbinden met $address (${cause.message ?: "verbinding geweigerd"})"
-      is SocketTimeoutException -> "Time-out bij verbinden met $address"
+      is UnknownHostException -> UserMessage.of(MessageKey.SERVER_NOT_FOUND, server.host)
+      is ConnectException ->
+        UserMessage.of(MessageKey.CANNOT_CONNECT, address, cause.message ?: UserMessage.of(MessageKey.CONNECTION_REFUSED))
+      is SocketTimeoutException -> UserMessage.of(MessageKey.CONNECT_TIMEOUT, address)
       is SSLException ->
-        "TLS-fout: ${cause.message}" +
-          if (server.trustAllCertificates) "" else ". Controleer poort en SSL, of zet 'Certificaten altijd vertrouwen' aan."
-      is EOFException -> "Server sloot de verbinding" + if (server.ssl) "" else ". Staat SSL goed ingesteld?"
-      else -> if (e is NntpException) e.message ?: "Onbekende fout" else "Fout: ${e.message ?: e.javaClass.simpleName}"
+        UserMessage.of(if (server.trustAllCertificates) MessageKey.TLS_ERROR else MessageKey.TLS_ERROR_HINT, cause.message.orEmpty())
+      is EOFException -> UserMessage.of(if (server.ssl) MessageKey.SERVER_CLOSED else MessageKey.SERVER_CLOSED_SSL_HINT)
+      else -> when {
+        e is NntpException -> e.userMessage ?: e.message?.let(UserMessage::text) ?: UserMessage.of(MessageKey.UNKNOWN_ERROR)
+        else -> UserMessage.of(MessageKey.ERROR, e.message ?: e.javaClass.simpleName)
+      }
     }
   }
 

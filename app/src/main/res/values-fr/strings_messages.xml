@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="msg_unknown_error">erreur inconnue</string>
+    <string name="msg_detail">%1$s : %2$s</string>
+    <string name="msg_done">Terminé</string>
+
+    <!-- NZB files -->
+    <string name="msg_nzb_no_files">Le fichier NZB ne contient aucun fichier</string>
+    <string name="msg_nzb_invalid">Fichier NZB non valide : %1$s</string>
+    <string name="msg_nzb_invalid_no_root">Fichier NZB non valide : aucun élément &lt;nzb&gt;</string>
+    <string name="msg_nzb_invalid_root">Fichier NZB non valide : l\'élément racine est &lt;%1$s&gt;</string>
+    <string name="msg_nzb_read_failed">Impossible de lire le fichier NZB : %1$s</string>
+    <string name="msg_job_data_missing">Les données de téléchargement de cette tâche ne sont plus disponibles</string>
+
+    <!-- Downloading -->
+    <string name="msg_no_servers">Aucun serveur de news configuré ou activé</string>
+    <string name="msg_no_server_reachable">Aucun serveur de news joignable ; le téléchargement attend</string>
+    <string name="msg_login_failed_at">Échec de l\'authentification sur %1$s : %2$s</string>
+    <string name="msg_connection_failed_at">Échec de la connexion à %1$s : %2$s</string>
+    <string name="msg_disk_write_failed">Échec de l\'écriture sur le stockage (%1$s) ; les téléchargements sont en pause</string>
+
+    <!-- NNTP -->
+    <string name="msg_connection_closed">Connexion fermée</string>
+    <string name="msg_not_connected">Non connecté</string>
+    <string name="msg_server_refused">Le serveur a refusé la connexion : %1$s</string>
+    <string name="msg_server_reauth">Le serveur demande une nouvelle authentification : %1$s</string>
+    <string name="msg_unexpected_reply">Réponse inattendue à %1$s : %2$s</string>
+    <string name="msg_invalid_reply">Réponse non valide du serveur : %1$s</string>
+    <string name="msg_login_required_no_user">Le serveur exige une authentification, mais aucun nom d\'utilisateur n\'est défini</string>
+    <string name="msg_login_failed">Échec de l\'authentification : %1$s</string>
+    <string name="msg_timeout_at">Délai dépassé avec %1$s</string>
+    <string name="msg_connection_error_at">Erreur de connexion avec %1$s : %2$s</string>
+
+    <!-- Server test -->
+    <string name="msg_no_server_set">Aucun serveur indiqué</string>
+    <string name="msg_connected">Connecté (sans authentification)</string>
+    <string name="msg_connected_logged_in">Connecté et authentifié</string>
+    <string name="msg_server_not_found">Serveur introuvable : %1$s</string>
+    <string name="msg_cannot_connect">Impossible de se connecter à %1$s (%2$s)</string>
+    <string name="msg_connection_refused">connexion refusée</string>
+    <string name="msg_connect_timeout">Délai dépassé lors de la connexion à %1$s</string>
+    <string name="msg_tls_error">Erreur TLS : %1$s</string>
+    <string name="msg_tls_error_hint">Erreur TLS : %1$s. Vérifiez le port et SSL, ou activez « Faire confiance à tous les certificats ».</string>
+    <string name="msg_server_closed">Le serveur a fermé la connexion</string>
+    <string name="msg_server_closed_ssl_hint">Le serveur a fermé la connexion. SSL est-il correctement configuré ?</string>
+    <string name="msg_error">Erreur : %1$s</string>
+
+    <!-- Download stage -->
+    <string name="msg_download_complete">Téléchargement terminé</string>
+    <plurals name="msg_download_complete_missing">
+        <item quantity="one">Téléchargement terminé ; %1$s article manquant</item>
+        <item quantity="many">Téléchargement terminé ; %1$s articles manquants</item>
+        <item quantity="other">Téléchargement terminé ; %1$s articles manquants</item>
+    </plurals>
+    <string name="msg_extra_par2_downloaded">Blocs par2 supplémentaires téléchargés</string>
+    <plurals name="msg_extra_par2_downloaded_missing">
+        <item quantity="one">Blocs par2 supplémentaires téléchargés ; %1$s article manquant</item>
+        <item quantity="many">Blocs par2 supplémentaires téléchargés ; %1$s articles manquants</item>
+        <item quantity="other">Blocs par2 supplémentaires téléchargés ; %1$s articles manquants</item>
+    </plurals>
+    <string name="msg_waiting_for_postprocess">En attente du post-traitement</string>
+    <string name="msg_postprocess_failed">Échec du post-traitement : %1$s</string>
+
+    <!-- par2 -->
+    <plurals name="msg_incomplete_no_par2">
+        <item quantity="one">Téléchargement incomplet : %1$s article manquant et aucun fichier par2 pour le réparer</item>
+        <item quantity="many">Téléchargement incomplet : %1$s articles manquants et aucun fichier par2 pour les réparer</item>
+        <item quantity="other">Téléchargement incomplet : %1$s articles manquants et aucun fichier par2 pour les réparer</item>
+    </plurals>
+    <plurals name="msg_incomplete_no_par2_tool">
+        <item quantity="one">Téléchargement incomplet : %1$s article manquant et la réparation par2 n\'est pas disponible</item>
+        <item quantity="many">Téléchargement incomplet : %1$s articles manquants et la réparation par2 n\'est pas disponible</item>
+        <item quantity="other">Téléchargement incomplet : %1$s articles manquants et la réparation par2 n\'est pas disponible</item>
+    </plurals>
+    <string name="msg_repair_no_par2_file">Réparation impossible : le fichier par2 de %1$s est manquant</string>
+    <string name="msg_verifying_with">Vérification avec %1$s</string>
+    <string name="msg_all_files_ok">Tous les fichiers sont corrects</string>
+    <string name="msg_repaired">Réparé</string>
+    <string name="msg_repaired_details">Réparé (endommagés : %1$s, manquants : %2$s, renommés : %3$s)</string>
+    <string name="msg_repair_needs_more_blocks">La réparation nécessite davantage de blocs par2 ; ils sont en cours de téléchargement</string>
+    <string name="msg_repair_failed">Échec de la réparation : %1$s</string>
+    <string name="msg_too_few_par2_blocks">pas assez de blocs par2</string>
+    <string name="msg_repair_not_possible">Réparation impossible</string>
+    <plurals name="msg_repair_not_possible_blocks">
+        <item quantity="one">Réparation impossible : %1$s bloc de récupération supplémentaire nécessaire</item>
+        <item quantity="many">Réparation impossible : %1$s blocs de récupération supplémentaires nécessaires</item>
+        <item quantity="other">Réparation impossible : %1$s blocs de récupération supplémentaires nécessaires</item>
+    </plurals>
+    <string name="msg_par2_start_failed">Impossible de lancer par2 : %1$s</string>
+    <string name="msg_par2_failed">Échec de par2 (%1$s) : %2$s</string>
+    <string name="msg_par2_loading">Chargement de par2</string>
+    <string name="msg_par2_verifying">Vérification</string>
+    <string name="msg_par2_repairing">Réparation</string>
+    <string name="msg_par2_verifying_repair">Vérification de la réparation</string>
+    <string name="msg_no_output">aucune sortie</string>
+    <string name="msg_exit_code">code de sortie %1$s</string>
+    <string name="msg_exit_code_detail">code de sortie %1$s, %2$s</string>
+    <string name="msg_par2_exit_repair_possible">réparation possible</string>
+    <string name="msg_par2_exit_repair_not_possible">réparation impossible</string>
+    <string name="msg_par2_exit_insufficient_data">données par2 insuffisantes</string>
+    <string name="msg_par2_exit_repair_failed">échec de la réparation</string>
+    <string name="msg_par2_exit_io_error">erreur de lecture/écriture</string>
+    <string name="msg_par2_exit_internal_error">erreur interne</string>
+    <string name="msg_exit_invalid_command">commande non valide</string>
+    <string name="msg_exit_out_of_memory">mémoire insuffisante</string>
+
+    <!-- Unpacking -->
+    <string name="msg_extracting_file">Extraction : %1$s</string>
+    <string name="msg_password_required">mot de passe requis</string>
+    <string name="msg_wrong_password">mot de passe incorrect</string>
+    <string name="msg_password_missing_or_wrong">Mot de passe manquant ou incorrect</string>
+    <string name="msg_extract_failed_file">Échec de l\'extraction de %1$s : %2$s</string>
+    <string name="msg_extract_failed">Échec de l\'extraction : %1$s</string>
+    <plurals name="msg_files_extracted">
+        <item quantity="one">%1$s fichier extrait</item>
+        <item quantity="many">%1$s fichiers extraits</item>
+        <item quantity="other">%1$s fichiers extraits</item>
+    </plurals>
+    <plurals name="msg_files_extracted_warning">
+        <item quantity="one">%1$s fichier extrait avec un avertissement : %2$s</item>
+        <item quantity="many">%1$s fichiers extraits avec un avertissement : %2$s</item>
+        <item quantity="other">%1$s fichiers extraits avec un avertissement : %2$s</item>
+    </plurals>
+    <string name="msg_volume_missing">Volume manquant : %1$s</string>
+    <string name="msg_crc_error">Erreur CRC dans l\'archive : %1$s</string>
+    <string name="msg_unrar_start_failed">Impossible de lancer unrar : %1$s</string>
+    <string name="msg_unrar_failed">Échec d\'unrar (%1$s) : %2$s</string>
+    <string name="msg_unrar_exit_fatal">erreur fatale</string>
+    <string name="msg_unrar_exit_locked">archive verrouillée</string>
+    <string name="msg_unrar_exit_write_error">erreur d\'écriture</string>
+    <string name="msg_unrar_exit_open_failed">impossible d\'ouvrir un fichier</string>
+    <string name="msg_unrar_exit_create_failed">impossible de créer un fichier</string>
+    <string name="msg_unrar_exit_no_files">aucun fichier à extraire</string>
+    <string name="msg_unrar_exit_read_error">erreur de lecture</string>
+    <string name="msg_zip_encrypted">Les fichiers zip chiffrés ne sont pas pris en charge</string>
+    <string name="msg_zip_invalid">Fichier zip non valide : %1$s</string>
+    <string name="msg_zip_unsafe_path">Chemin dangereux dans le zip : %1$s</string>
+
+    <!-- Cleanup and moving -->
+    <plurals name="msg_files_deleted">
+        <item quantity="one">%1$s fichier supprimé</item>
+        <item quantity="many">%1$s fichiers supprimés</item>
+        <item quantity="other">%1$s fichiers supprimés</item>
+    </plurals>
+    <string name="msg_moving_to_final">Déplacement vers le dossier de destination</string>
+    <string name="msg_moving_file">Déplacement : %1$s</string>
+    <string name="msg_move_failed">Échec du déplacement : %1$s</string>
+    <string name="msg_moved_to">Déplacé vers %1$s</string>
+    <string name="msg_move_invalid_folder">Dossier de destination non valide : %1$s</string>
+    <string name="msg_move_no_write_access">Pas d\'accès en écriture au dossier choisi ; choisissez à nouveau le dossier dans les paramètres</string>
+    <string name="msg_move_cannot_create_folder">Impossible de créer le dossier %1$s</string>
+    <string name="msg_move_cannot_create_file">Impossible de créer %1$s dans le dossier de destination</string>
+    <string name="msg_move_cannot_create_in_downloads">Impossible de créer %1$s dans Téléchargements</string>
+    <string name="msg_move_cannot_open">Impossible d\'ouvrir %1$s en écriture</string>
+    <string name="msg_move_size_mismatch">Taille incorrecte après la copie de %1$s (%2$s au lieu de %3$s octets)</string>
+    <string name="msg_move_copy_incomplete">Copie de %1$s incomplète (%2$s sur %3$s octets)</string>
+    <string name="msg_move_cannot_delete_source">Impossible de supprimer le fichier source %1$s</string>
+
+    <!-- Importing and the watched folder -->
+    <string name="msg_import_cannot_open">Impossible d\'ouvrir ce fichier</string>
+    <string name="msg_import_no_access">Pas d\'accès au fichier</string>
+    <string name="msg_import_too_large">Le fichier est trop volumineux pour un NZB</string>
+    <string name="msg_import_not_nzb">%1$s n\'est pas un fichier NZB valide</string>
+    <string name="msg_import_not_gzip">%1$s n\'est pas un fichier gzip valide</string>
+    <string name="msg_import_incomplete">%1$s est incomplet</string>
+    <string name="msg_file_unreadable">illisible</string>
+    <string name="msg_watch_no_access">plus d\'accès au dossier ; choisissez-le à nouveau</string>
+    <string name="msg_watch_folder_not_found">dossier introuvable</string>
+    <string name="msg_watch_scan_failed">échec de l\'analyse</string>
+    <string name="msg_server_test_unavailable">Le test du serveur n\'est pas disponible</string>
+</resources>

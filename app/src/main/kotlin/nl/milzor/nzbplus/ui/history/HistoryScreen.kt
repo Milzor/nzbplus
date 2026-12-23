@@ -86,11 +86,14 @@ import nl.milzor.nzbplus.ui.components.StatusTag
 import nl.milzor.nzbplus.ui.components.Tag
 import nl.milzor.nzbplus.ui.components.tableRowShape
 import nl.milzor.nzbplus.ui.format.displayFolder
-import nl.milzor.nzbplus.ui.format.formatBytes
-import nl.milzor.nzbplus.ui.format.formatDuration
-import nl.milzor.nzbplus.ui.format.formatRelativeDateTime
 import nl.milzor.nzbplus.ui.queue.DeleteJobDialog
 import nl.milzor.nzbplus.ui.queue.PasswordDialog
+import nl.milzor.nzbplus.ui.format.rememberFormats
+import nl.milzor.nzbplus.ui.text.failureText
+import nl.milzor.nzbplus.ui.text.message
+import nl.milzor.nzbplus.ui.text.rememberStrings
+import nl.milzor.nzbplus.ui.text.stageText
+import nl.milzor.nzbplus.ui.text.stepLabel
 import nl.milzor.nzbplus.ui.theme.MonoStyle
 import nl.milzor.nzbplus.ui.theme.NumberStyle
 import nl.milzor.nzbplus.ui.theme.NzbTheme
@@ -103,13 +106,14 @@ fun HistoryRoute(deps: UiDependencies, modifier: Modifier = Modifier) {
   val history by viewModel.history.collectAsStateWithLifecycle()
   val snackbarHostState = remember { SnackbarHostState() }
   val resources = LocalResources.current
+  val strings = rememberStrings()
 
   LaunchedEffect(viewModel) {
     viewModel.events.collect { event ->
       val text =
         when (event) {
           is HistoryEvent.Retried -> resources.getString(R.string.history_retried, event.name)
-          is HistoryEvent.Failed -> resources.getString(R.string.action_failed, event.message)
+          is HistoryEvent.Failed -> resources.getString(R.string.action_failed, strings.message(event.error))
         }
       snackbarHostState.showSnackbar(text)
     }
@@ -138,6 +142,7 @@ fun HistoryScreen(
   initiallyExpanded: Set<String> = emptySet(),
   onRetryWithPassword: (HistoryItem, String) -> Unit = { _, _ -> },
 ) {
+  val fmt = rememberFormats()
   var expanded by rememberSaveable { mutableStateOf(initiallyExpanded.toList()) }
   var pendingDelete by rememberSaveable { mutableStateOf<String?>(null) }
   var passwordRetry by rememberSaveable { mutableStateOf<String?>(null) }
@@ -175,7 +180,7 @@ fun HistoryScreen(
               stringResource(
                 R.string.history_summary,
                 pluralStringResource(R.plurals.jobs, history.size, history.size),
-                formatBytes(history.sumOf { it.totalBytes }),
+                fmt.bytes(history.sumOf { it.totalBytes }),
                 completed,
                 failed,
               ),
@@ -267,6 +272,8 @@ private fun HistoryRow(
   onPasswordRetry: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
+  val fmt = rememberFormats()
+  val strings = rememberStrings()
   val failed = item.status == JobStatus.FAILED
   val accent = if (failed) NzbTheme.statusColors.failed else NzbTheme.statusColors.completed
   Column(modifier) {
@@ -291,9 +298,9 @@ private fun HistoryRow(
             Spacer(Modifier.height(6.dp))
             val meta =
               listOfNotNull(
-                formatRelativeDateTime(item.completedAt, nowMillis),
-                if (item.downloadSeconds > 0) stringResource(R.string.history_downloaded_in, formatDuration(item.downloadSeconds)) else null,
-                if (!wide) formatBytes(item.totalBytes) else null,
+                fmt.relativeDateTime(item.completedAt, nowMillis),
+                if (item.downloadSeconds > 0) stringResource(R.string.history_downloaded_in, fmt.duration(item.downloadSeconds)) else null,
+                if (!wide) fmt.bytes(item.totalBytes) else null,
               )
             MetaText(meta.joinToString("  ·  "))
             if (item.path.isNotEmpty()) {
@@ -310,7 +317,7 @@ private fun HistoryRow(
                 )
               }
             }
-            val failMessage = if (item.wrongPassword) stringResource(R.string.job_password_wrong) else item.failMessage
+            val failMessage = strings.failureText(item)
             if (failMessage != null) {
               Spacer(Modifier.height(8.dp))
               Text(failMessage, style = MaterialTheme.typography.bodyMedium, color = NzbTheme.statusColors.failed)
@@ -327,7 +334,7 @@ private fun HistoryRow(
           if (wide) {
             Spacer(Modifier.width(16.dp))
             Text(
-              formatBytes(item.totalBytes),
+              fmt.bytes(item.totalBytes),
               modifier = Modifier.width(88.dp).padding(top = 10.dp),
               style = MaterialTheme.typography.bodyMedium.merge(NumberStyle),
               textAlign = TextAlign.End,
@@ -389,6 +396,8 @@ private fun MetaText(text: String) {
 
 @Composable
 private fun StageLogList(stages: List<StageLog>, compact: Boolean, modifier: Modifier = Modifier) {
+  val fmt = rememberFormats()
+  val strings = rememberStrings()
   Surface(modifier = modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainerLowest, shape = RoundedCornerShape(12.dp)) {
     Column(Modifier.padding(vertical = 6.dp)) {
       if (stages.isEmpty()) {
@@ -401,22 +410,22 @@ private fun StageLogList(stages: List<StageLog>, compact: Boolean, modifier: Mod
       }
       stages.forEach { stage ->
         val color = if (stage.ok) NzbTheme.statusColors.completed else NzbTheme.statusColors.failed
-        val duration = if (stage.seconds > 0) formatDuration(stage.seconds) else null
+        val duration = if (stage.seconds > 0) fmt.duration(stage.seconds) else null
         Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 7.dp), verticalAlignment = Alignment.Top) {
           Icon(if (stage.ok) Icons.Outlined.Done else Icons.Outlined.Close, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
           Spacer(Modifier.width(10.dp))
           if (compact) {
             Column(Modifier.weight(1f)) {
               Row {
-                Text(stage.stage, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                Text(strings.stepLabel(stage), style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
                 if (duration != null) StageDuration(duration)
               }
-              Text(stage.message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+              Text(strings.stageText(stage), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
           } else {
-            Text(stage.stage, style = MaterialTheme.typography.labelLarge, modifier = Modifier.widthIn(min = 104.dp))
+            Text(strings.stepLabel(stage), style = MaterialTheme.typography.labelLarge, modifier = Modifier.widthIn(min = 104.dp))
             Spacer(Modifier.width(12.dp))
-            Text(stage.message, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(strings.stageText(stage), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (duration != null) {
               Spacer(Modifier.width(12.dp))
               StageDuration(duration)

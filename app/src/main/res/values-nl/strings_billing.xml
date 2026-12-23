@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Chip in de statusbalk -->
+    <string name="billing_chip_premium">Premium</string>
+    <string name="billing_chip_trial">Premium-proef</string>
+    <plurals name="billing_chip_free">
+        <item quantity="one">Gratis: %d over vandaag</item>
+        <item quantity="other">Gratis: %d over vandaag</item>
+    </plurals>
+
+    <!-- Paywall -->
+    <string name="billing_paywall_title">Onbeperkt downloaden met Premium</string>
+    <plurals name="billing_paywall_limit_body">
+        <item quantity="one">Je hebt de gratis NZB van vandaag gebruikt. De gratis versie voegt %d NZB per dag toe; de teller begint om middernacht opnieuw.</item>
+        <item quantity="other">Je hebt de gratis NZB\'s van vandaag gebruikt. De gratis versie voegt %d NZB\'s per dag toe; de teller begint om middernacht opnieuw.</item>
+    </plurals>
+    <plurals name="billing_paywall_intro">
+        <item quantity="one">De gratis versie voegt %d NZB per dag toe. Met Premium is er geen limiet.</item>
+        <item quantity="other">De gratis versie voegt %d NZB\'s per dag toe. Met Premium is er geen limiet.</item>
+    </plurals>
+    <string name="billing_benefit_unlimited">Elke dag onbeperkt NZB\'s</string>
+    <string name="billing_benefit_watch">De bewaakte map importeert elk bestand meteen</string>
+    <string name="billing_benefit_queue">Downloads die al in de wachtrij staan, gaan altijd door</string>
+    <string name="billing_price_per_month">%1$s per maand</string>
+    <plurals name="billing_trial_free">
+        <item quantity="one">%d dag gratis</item>
+        <item quantity="other">%d dagen gratis</item>
+    </plurals>
+    <plurals name="billing_trial_terms">
+        <item quantity="one">%1$d dag gratis, daarna %2$s per maand. Het abonnement wordt automatisch verlengd tot je het opzegt. Opzeggen kan altijd in Google Play.</item>
+        <item quantity="other">%1$d dagen gratis, daarna %2$s per maand. Het abonnement wordt automatisch verlengd tot je het opzegt. Opzeggen kan altijd in Google Play.</item>
+    </plurals>
+    <string name="billing_terms">%1$s per maand. Het abonnement wordt automatisch verlengd tot je het opzegt. Opzeggen kan altijd in Google Play.</string>
+    <plurals name="billing_free_still_usable">
+        <item quantity="one">Zonder abonnement blijf je NZB+ gebruiken met %d gratis NZB per dag.</item>
+        <item quantity="other">Zonder abonnement blijf je NZB+ gebruiken met %d gratis NZB\'s per dag.</item>
+    </plurals>
+    <string name="billing_subscribe">Abonneren</string>
+    <string name="billing_start_trial">Gratis proef starten</string>
+    <string name="billing_restore">Herstel aankopen</string>
+    <string name="billing_manage">Abonnement beheren</string>
+    <string name="billing_not_now">Niet nu</string>
+    <string name="billing_loading">Verbinden met Google Play…</string>
+    <string name="billing_unavailable">Abonnementen via Google Play niet beschikbaar</string>
+    <string name="billing_unavailable_hint">Dit apparaat of deze installatie heeft geen betalingen via Google Play. De gratis versie en cadeaucodes blijven werken.</string>
+    <string name="billing_product_missing">Het abonnement kon niet worden geladen uit Google Play. Probeer het later opnieuw.</string>
+
+    <!-- Cadeaucode -->
+    <string name="billing_gift_have_code">Heb je een cadeaucode?</string>
+    <string name="billing_gift_field">Cadeaucode</string>
+    <string name="billing_gift_redeem">Inwisselen</string>
+    <string name="billing_gift_checking">Controleren…</string>
+    <string name="billing_gift_success">Cadeaucode geaccepteerd. Veel plezier met Premium!</string>
+    <plurals name="billing_gift_wrong">
+        <item quantity="one">Deze code is niet geldig. Nog %d poging.</item>
+        <item quantity="other">Deze code is niet geldig. Nog %d pogingen.</item>
+    </plurals>
+    <plurals name="billing_gift_locked">
+        <item quantity="one">Te veel pogingen. Probeer het over %d seconde opnieuw.</item>
+        <item quantity="other">Te veel pogingen. Probeer het over %d seconden opnieuw.</item>
+    </plurals>
+    <string name="billing_gift_disabled">Cadeaucodes zijn in deze versie niet beschikbaar.</string>
+
+    <!-- Instellingen → Abonnement -->
+    <string name="billing_settings_title">Abonnement</string>
+    <string name="billing_settings_hint">Premium haalt de daglimiet weg</string>
+    <plurals name="billing_status_free">
+        <item quantity="one">Gratis versie: %1$d NZB per dag, vandaag nog %2$d over</item>
+        <item quantity="other">Gratis versie: %1$d NZB\'s per dag, vandaag nog %2$d over</item>
+    </plurals>
+    <string name="billing_status_trial">Premium-proefperiode actief</string>
+    <string name="billing_status_subscribed">Premium-abonnement actief</string>
+    <string name="billing_status_gift">Premium ontgrendeld met een cadeaucode</string>
+    <string name="billing_status_pending">Je aankoop wacht op betaling. Premium start zodra Google Play de betaling bevestigt.</string>
+    <string name="billing_status_suspended">Je abonnement staat in de wacht omdat een betaling mislukt is. Werk je betaalmethode bij in Google Play om door te gaan.</string>
+    <string name="billing_upgrade">Premium nemen</string>
+
+    <!-- Resultaten -->
+    <string name="billing_purchase_success">Welkom bij Premium!</string>
+    <string name="billing_purchase_cancelled">Aankoop geannuleerd</string>
+    <string name="billing_purchase_pending">Aankoop in behandeling. Premium start zodra de betaling bevestigd is.</string>
+    <string name="billing_purchase_failed">Aankoop mislukt (code %1$d)</string>
+    <string name="billing_restore_found">Abonnement hersteld</string>
+    <string name="billing_restore_nothing">Geen actief abonnement gevonden voor dit Google-account</string>
+    <string name="billing_restore_failed">Google Play is niet bereikbaar</string>
+
+    <!-- Toevoegen boven de gratis limiet -->
+    <string name="billing_limit_reached">Gratis daglimiet bereikt</string>
+    <string name="billing_watch_limit_reached">gratis daglimiet bereikt, bestanden wachten in de map</string>
+</resources>

@@ -107,10 +107,11 @@ import nl.milzor.nzbplus.ui.components.priorityLabel
 import nl.milzor.nzbplus.ui.components.statusColor
 import nl.milzor.nzbplus.ui.components.statusLabel
 import nl.milzor.nzbplus.ui.components.tableRowShape
-import nl.milzor.nzbplus.ui.format.formatBytes
-import nl.milzor.nzbplus.ui.format.formatEta
-import nl.milzor.nzbplus.ui.format.formatPercent
-import nl.milzor.nzbplus.ui.format.formatSpeed
+import nl.milzor.nzbplus.ui.format.Formats
+import nl.milzor.nzbplus.ui.format.rememberFormats
+import nl.milzor.nzbplus.ui.text.message
+import nl.milzor.nzbplus.ui.text.rememberStrings
+import nl.milzor.nzbplus.ui.text.text
 import nl.milzor.nzbplus.ui.theme.NumberStyle
 import nl.milzor.nzbplus.ui.theme.NzbTheme
 
@@ -127,6 +128,7 @@ fun QueueRoute(deps: UiDependencies, modifier: Modifier = Modifier) {
   val categories by viewModel.categories.collectAsStateWithLifecycle()
   val context = LocalContext.current
   val resources = LocalResources.current
+  val strings = rememberStrings()
   val scope = rememberCoroutineScope()
   val snackbarHostState = remember { SnackbarHostState() }
 
@@ -141,11 +143,16 @@ fun QueueRoute(deps: UiDependencies, modifier: Modifier = Modifier) {
 
   LaunchedEffect(viewModel) {
     viewModel.events.collect { event ->
+      if (event is QueueEvent.LimitReached) {
+        deps.billing.showPaywall()
+        return@collect
+      }
       val text =
         when (event) {
           is QueueEvent.Added -> resources.getQuantityString(R.plurals.nzb_added, event.count, event.count)
-          is QueueEvent.AddFailed -> resources.getString(R.string.nzb_add_failed, event.name, event.message)
-          is QueueEvent.ActionFailed -> resources.getString(R.string.action_failed, event.message)
+          is QueueEvent.AddFailed -> resources.getString(R.string.nzb_add_failed, event.name, strings.message(event.error))
+          is QueueEvent.ActionFailed -> resources.getString(R.string.action_failed, strings.message(event.error))
+          is QueueEvent.LimitReached -> resources.getString(R.string.billing_limit_reached)
         }
       snackbarHostState.showSnackbar(text)
     }
@@ -195,6 +202,7 @@ fun QueueScreen(
   modifier: Modifier = Modifier,
   snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
 ) {
+  val fmt = rememberFormats()
   var pendingDelete by rememberSaveable { mutableStateOf<String?>(null) }
   var editPassword by rememberSaveable { mutableStateOf<String?>(null) }
   Scaffold(
@@ -235,7 +243,7 @@ fun QueueScreen(
             ScreenTitle(
               title = stringResource(R.string.nav_queue),
               summary =
-                pluralStringResource(R.plurals.queue_summary, queue.size, queue.size, formatBytes(remaining)),
+                pluralStringResource(R.plurals.queue_summary, queue.size, queue.size, fmt.bytes(remaining)),
               modifier = Modifier.padding(start = 4.dp, bottom = 16.dp),
             )
           }
@@ -370,6 +378,7 @@ private fun CompactQueueRow(
   onDelete: () -> Unit,
   onPassword: () -> Unit,
 ) {
+  val fmt = rememberFormats()
   Column(Modifier.fillMaxWidth().padding(start = 8.dp, end = 4.dp, top = 8.dp, bottom = 14.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically) {
       JobLeadingButton(item, onAction)
@@ -384,10 +393,10 @@ private fun CompactQueueRow(
       if (item.status == JobStatus.DOWNLOADING) {
         Spacer(Modifier.height(6.dp))
         Row {
-          Text(formatSpeed(item.speed), style = MaterialTheme.typography.bodySmall.merge(NumberStyle), color = MaterialTheme.colorScheme.primary)
+          Text(fmt.speed(item.speed), style = MaterialTheme.typography.bodySmall.merge(NumberStyle), color = MaterialTheme.colorScheme.primary)
           Spacer(Modifier.weight(1f))
           Text(
-            stringResource(R.string.eta_left, formatEta(item.etaSeconds)),
+            stringResource(R.string.eta_left, fmt.eta(item.etaSeconds)),
             style = MaterialTheme.typography.bodySmall.merge(NumberStyle),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -463,20 +472,22 @@ private fun JobTags(item: QueueItem) {
 
 @Composable
 private fun JobProgress(item: QueueItem, modifier: Modifier = Modifier) {
+  val fmt = rememberFormats()
   val color = statusColor(item.status)
   Column(modifier) {
     if (item.status.isPostProcessing) {
       Row(verticalAlignment = Alignment.Bottom) {
         Text(stringResource(statusLabel(item.status)), style = MaterialTheme.typography.labelLarge, color = color)
         Spacer(Modifier.weight(1f))
-        Text(formatPercent(item.stageProgress), style = MaterialTheme.typography.labelLarge.merge(NumberStyle), color = color)
+        Text(fmt.percent(item.stageProgress), style = MaterialTheme.typography.labelLarge.merge(NumberStyle), color = color)
       }
       Spacer(Modifier.height(6.dp))
       NzbProgressBar(progress = { item.stageProgress }, color = color)
-      if (item.stageDetail.isNotEmpty()) {
+      val stageDetail = item.stageDetail?.text().orEmpty()
+      if (stageDetail.isNotEmpty()) {
         Spacer(Modifier.height(4.dp))
         Text(
-          item.stageDetail,
+          stageDetail,
           style = MaterialTheme.typography.bodySmall,
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           maxLines = 1,
@@ -486,14 +497,14 @@ private fun JobProgress(item: QueueItem, modifier: Modifier = Modifier) {
     } else {
       Row(verticalAlignment = Alignment.Bottom) {
         Text(
-          formatPercent(item.progress),
+          fmt.percent(item.progress),
           style = MaterialTheme.typography.labelLarge.merge(NumberStyle),
           fontWeight = FontWeight.Bold,
           color = if (item.status == JobStatus.DOWNLOADING) color else MaterialTheme.colorScheme.onSurface,
         )
         Spacer(Modifier.weight(1f))
         Text(
-          stringResource(R.string.size_of, formatBytes(item.downloadedBytes), formatBytes(item.totalBytes)),
+          stringResource(R.string.size_of, fmt.bytes(item.downloadedBytes), fmt.bytes(item.totalBytes)),
           style = MaterialTheme.typography.bodySmall.merge(NumberStyle),
           color = MaterialTheme.colorScheme.onSurfaceVariant,
           maxLines = 1,
@@ -507,11 +518,12 @@ private fun JobProgress(item: QueueItem, modifier: Modifier = Modifier) {
 
 @Composable
 private fun SpeedEta(item: QueueItem) {
+  val fmt = rememberFormats()
   if (item.status == JobStatus.DOWNLOADING) {
-    Text(formatSpeed(item.speed), style = MaterialTheme.typography.bodyMedium.merge(NumberStyle), color = MaterialTheme.colorScheme.primary, maxLines = 1)
-    Text(formatEta(item.etaSeconds), style = MaterialTheme.typography.bodySmall.merge(NumberStyle), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    Text(fmt.speed(item.speed), style = MaterialTheme.typography.bodyMedium.merge(NumberStyle), color = MaterialTheme.colorScheme.primary, maxLines = 1)
+    Text(fmt.eta(item.etaSeconds), style = MaterialTheme.typography.bodySmall.merge(NumberStyle), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
   } else {
-    Text("—", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(Formats.NONE, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
   }
 }
 

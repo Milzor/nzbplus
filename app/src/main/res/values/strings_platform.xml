@@ -1,21 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="channel_progress_name">Downloads</string>
-    <string name="channel_progress_description">Voortgang van lopende downloads</string>
-    <string name="channel_results_name">Afgeronde downloads</string>
-    <string name="channel_results_description">Melding wanneer een download klaar of mislukt is</string>
-    <string name="action_continue">Doorgaan</string>
-    <string name="action_not_now">Niet nu</string>
-    <string name="action_open_settings">Instellingen openen</string>
-    <string name="notification_completed">Klaar: %1$s</string>
-    <string name="notification_failed">Mislukt: %1$s</string>
-    <string name="notification_completed_text">Download is voltooid</string>
-    <string name="notification_failed_text">Download is mislukt</string>
-    <string name="notification_permission_title">Meldingen</string>
-    <string name="notification_permission_rationale">NZB+ toont de voortgang van downloads en meldt wanneer een download klaar of mislukt is.</string>
-    <string name="notification_permission_denied">Meldingen staan uit. Zet ze aan in de instellingen om voortgang en afgeronde downloads te zien.</string>
-    <string name="import_added_one">%1$s toegevoegd aan de wachtrij</string>
-    <string name="import_added_many">%1$d NZB-bestanden toegevoegd aan de wachtrij</string>
-    <string name="import_failed_generic">NZB-bestand kon niet worden toegevoegd</string>
-    <string name="fgs_special_use_reason">Downloadt door de gebruiker gestarte Usenet-downloads (NZB) die uren kunnen duren, inclusief controle, reparatie en uitpakken.</string>
+    <string name="channel_progress_description">Progress of running downloads</string>
+    <string name="channel_results_name">Finished downloads</string>
+    <string name="channel_results_description">Lets you know when a download has finished or failed</string>
+    <string name="action_continue">Continue</string>
+    <string name="action_not_now">Not now</string>
+    <string name="action_open_settings">Open settings</string>
+    <string name="notification_completed">Done: %1$s</string>
+    <string name="notification_failed">Failed: %1$s</string>
+    <string name="notification_completed_text">Download completed</string>
+    <string name="notification_failed_text">Download failed</string>
+    <string name="notification_permission_title">Notifications</string>
+    <string name="notification_permission_rationale">NZB+ shows the progress of downloads and lets you know when a download has finished or failed.</string>
+    <string name="notification_permission_denied">Notifications are off. Turn them on in Settings to see progress and finished downloads.</string>
+    <string name="import_added_one">%1$s added to the queue</string>
+    <string name="import_added_many">%1$d NZB files added to the queue</string>
+    <string name="import_failed_generic">The NZB file could not be added</string>
+    <string name="fgs_special_use_reason" translatable="false">Runs Usenet (NZB) downloads started by the user, which can take hours, including verification, repair and unpacking.</string>
+    <plurals name="notif_queue_count">
+        <item quantity="one">%1$d in queue</item>
+        <item quantity="other">%1$d in queue</item>
+    </plurals>
+    <string name="notif_queue_empty">Queue is empty</string>
+    <string name="notif_waiting_wifi">Waiting for Wi-Fi · %1$s</string>
+    <string name="notif_paused">Paused · %1$s</string>
+    <string name="notif_job_paused">Job paused · %1$s</string>
+    <string name="notif_fetching">Fetching · %1$s</string>
+    <string name="notif_stage" translatable="false">%1$s · %2$s</string>
+    <string name="storage_internal">Internal storage</string>
 </resources>

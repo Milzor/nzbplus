@@ -44,7 +44,7 @@ class Par2CmdProcessorTest {
   fun intactSetIsOk() = runBlocking {
     val (fractions, listener) = recorder()
     val result = Par2CmdProcessor(par2).verifyAndRepair(job, File(job, "test.par2"), listener)
-    assertTrue(result.ok, result.message)
+    assertTrue(result.ok, result.message.toString())
     assertFalse(result.repaired)
     assertTrue(result.damagedFiles.isEmpty() && result.missingFiles.isEmpty())
     assertEquals(1f, fractions.last())
@@ -59,7 +59,7 @@ class Par2CmdProcessorTest {
 
     val result = Par2CmdProcessor(par2).verifyAndRepair(job, File(job, "test.par2"), listener)
 
-    assertTrue(result.ok, result.message)
+    assertTrue(result.ok, result.message.toString())
     assertTrue(result.repaired)
     assertEquals(listOf("test.part2.rar"), result.damagedFiles)
     assertEquals(emptyList(), result.missingFiles)
@@ -71,7 +71,7 @@ class Par2CmdProcessorTest {
     // And the repaired set extracts.
     val out = tmp.newFolder("out")
     val extract = UnrarExtractor(unrar).extract(File(job, "test.part1.rar"), out, null) { _, _ -> }
-    assertTrue(extract.ok, extract.message)
+    assertTrue(extract.ok, extract.message.toString())
     assertContentEquals(data, File(out, "movie.mkv").readBytes())
   }
 
@@ -79,7 +79,7 @@ class Par2CmdProcessorTest {
   fun restoresMissingVolumeFromRecoveryBlocks() = runBlocking {
     File(job, "test.part4.rar").delete()
     val result = Par2CmdProcessor(par2).verifyAndRepair(job, File(job, "test.par2")) { _, _ -> }
-    assertTrue(result.ok, result.message)
+    assertTrue(result.ok, result.message.toString())
     assertTrue(result.repaired)
     assertEquals(listOf("test.part4.rar"), result.missingFiles)
     assertContentEquals(volumes["test.part4.rar"], File(job, "test.part4.rar").readBytes())
@@ -96,7 +96,7 @@ class Par2CmdProcessorTest {
     assertFalse(result.repaired)
     assertEquals(listOf("test.part3.rar"), result.missingFiles)
     val needed = Par2CmdProcessor.neededBlocks(result)
-    assertTrue(needed != null && needed > 0, result.message)
+    assertTrue(needed != null && needed > 0, result.message.toString())
   }
 
   @Test
@@ -106,7 +106,7 @@ class Par2CmdProcessorTest {
     }
     File(job, "test.part4.rar").delete()
     val result = Par2CmdProcessor(par2).verifyAndRepair(job, File(job, "test.par2")) { _, _ -> }
-    assertTrue(result.ok, result.message)
+    assertTrue(result.ok, result.message.toString())
     assertContentEquals(volumes["test.part4.rar"], File(job, "test.part4.rar").readBytes())
   }
 

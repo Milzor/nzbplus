@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_progress_name">Downloads</string>
+    <string name="channel_progress_description">Fortschritt laufender Downloads</string>
+    <string name="channel_results_name">Abgeschlossene Downloads</string>
+    <string name="channel_results_description">Benachrichtigt, wenn ein Download fertig oder fehlgeschlagen ist</string>
+    <string name="action_continue">Weiter</string>
+    <string name="action_not_now">Nicht jetzt</string>
+    <string name="action_open_settings">Einstellungen öffnen</string>
+    <string name="notification_completed">Fertig: %1$s</string>
+    <string name="notification_failed">Fehlgeschlagen: %1$s</string>
+    <string name="notification_completed_text">Download abgeschlossen</string>
+    <string name="notification_failed_text">Download fehlgeschlagen</string>
+    <string name="notification_permission_title">Benachrichtigungen</string>
+    <string name="notification_permission_rationale">NZB+ zeigt den Fortschritt von Downloads und meldet, wenn ein Download fertig oder fehlgeschlagen ist.</string>
+    <string name="notification_permission_denied">Benachrichtigungen sind deaktiviert. Aktiviere sie in den Einstellungen, um Fortschritt und fertige Downloads zu sehen.</string>
+    <string name="import_added_one">%1$s zur Warteschlange hinzugefügt</string>
+    <string name="import_added_many">%1$d NZB-Dateien zur Warteschlange hinzugefügt</string>
+    <string name="import_failed_generic">Die NZB-Datei konnte nicht hinzugefügt werden</string>
+    <plurals name="notif_queue_count">
+        <item quantity="one">%1$d in der Warteschlange</item>
+        <item quantity="other">%1$d in der Warteschlange</item>
+    </plurals>
+    <string name="notif_queue_empty">Warteschlange ist leer</string>
+    <string name="notif_waiting_wifi">Wartet auf WLAN · %1$s</string>
+    <string name="notif_paused">Pausiert · %1$s</string>
+    <string name="notif_job_paused">Auftrag pausiert · %1$s</string>
+    <string name="notif_fetching">Abrufen · %1$s</string>
+    <string name="storage_internal">Interner Speicher</string>
+</resources>

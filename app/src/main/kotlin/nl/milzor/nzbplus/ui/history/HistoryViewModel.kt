@@ -1,5 +1,7 @@
 package nl.milzor.nzbplus.ui.history
 
+import nl.milzor.nzbplus.core.api.toUserMessage
+import nl.milzor.nzbplus.core.api.UserMessage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
@@ -14,7 +16,7 @@ import nl.milzor.nzbplus.core.api.HistoryItem
 sealed interface HistoryEvent {
   data class Retried(val name: String) : HistoryEvent
 
-  data class Failed(val message: String) : HistoryEvent
+  data class Failed(val error: UserMessage) : HistoryEvent
 }
 
 class HistoryViewModel(private val downloadManager: DownloadManager) : ViewModel() {
@@ -45,7 +47,7 @@ class HistoryViewModel(private val downloadManager: DownloadManager) : ViewModel
       } catch (e: CancellationException) {
         throw e
       } catch (e: Exception) {
-        _events.send(HistoryEvent.Failed(e.message ?: e.javaClass.simpleName))
+        _events.send(HistoryEvent.Failed(e.toUserMessage()))
       }
     }
   }

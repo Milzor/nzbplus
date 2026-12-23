@@ -15,6 +15,8 @@ import nl.milzor.nzbplus.core.api.DownloadManager
 import nl.milzor.nzbplus.core.api.GlobalStatus
 import nl.milzor.nzbplus.core.api.HistoryItem
 import nl.milzor.nzbplus.core.api.JobStatus
+import nl.milzor.nzbplus.core.api.MessageKey
+import nl.milzor.nzbplus.core.api.UserMessage
 import nl.milzor.nzbplus.core.api.Priority
 import nl.milzor.nzbplus.core.api.QueueItem
 import nl.milzor.nzbplus.core.api.ServerConfig
@@ -24,7 +26,7 @@ import nl.milzor.nzbplus.core.api.ServerTester
 /** Stand-in until the coordinator wires the real NNTP server tester. */
 object PlaceholderServerTester : ServerTester {
   override suspend fun test(server: ServerConfig): ServerTestResult =
-    ServerTestResult(false, "Servertest is nog niet gekoppeld")
+    ServerTestResult(false, UserMessage.of(MessageKey.SERVER_TEST_UNAVAILABLE))
 }
 
 /**

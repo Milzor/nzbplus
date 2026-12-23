@@ -1,5 +1,8 @@
 package nl.milzor.nzbplus.core.engine
 
+import nl.milzor.nzbplus.core.api.UserMessage
+import nl.milzor.nzbplus.core.api.Step
+import nl.milzor.nzbplus.core.api.MessageKey
 import java.io.File
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -55,7 +58,7 @@ class DownloadEngineTest {
     val id = engine.addNzb("Movie.2024.nzb", nzbBytes(movie, nfo), category = "films")
     val item = engine.awaitHistory(id)
 
-    assertEquals(JobStatus.COMPLETED, item.status, item.failMessage)
+    assertEquals(JobStatus.COMPLETED, item.status, item.failure.toString())
     assertEquals("Movie.2024", item.name)
     val out = File(item.path)
     assertContentEquals(movie.data, File(out, "movie.mkv").readBytes())
@@ -64,7 +67,7 @@ class DownloadEngineTest {
     assertEquals(onlyOnBackup, fromBackup)
     assertEquals(2, h.nntp.fetches.count { it == "main" to movie.messageIds[0] }, "transient error is retried")
     assertEquals("films", h.mover.moved.single().second?.name)
-    assertTrue(item.stages.any { it.stage == "Verplaatsen" && it.ok })
+    assertTrue(item.stages.any { it.step == Step.MOVE && it.ok })
     assertTrue(engine.queue.value.isEmpty())
     assertFalse(File(h.workDir, id).exists(), "work folder is cleaned up")
   }
@@ -78,9 +81,9 @@ class DownloadEngineTest {
       assertEquals("data.par2", main.name)
       if (File(dir, vol1.name).isFile && File(dir, vol2.name).isFile) {
         File(dir, "data.bin").writeBytes(data.data)
-        Par2Result(ok = true, repaired = true, message = "Repair complete")
+        Par2Result(ok = true, repaired = true, message = UserMessage.text("Repair complete"))
       } else {
-        Par2Result(ok = false, repaired = false, message = "Repair is not possible, 1 more block needed")
+        Par2Result(ok = false, repaired = false, message = UserMessage.text("Repair is not possible, 1 more block needed"))
       }
     }
     val h = harness(par2 = par2)
@@ -92,14 +95,14 @@ class DownloadEngineTest {
     val id = engine.addNzb("Repair me", nzbBytes(data, vol2, index, vol1))
     val item = engine.awaitHistory(id)
 
-    assertEquals(JobStatus.COMPLETED, item.status, item.failMessage)
+    assertEquals(JobStatus.COMPLETED, item.status, item.failure.toString())
     assertEquals(2, par2.calls.size)
     assertFalse(par2.calls[0].any { it.contains(".vol") }, "volumes are held back until needed: ${par2.calls[0]}")
     assertTrue(par2.calls[1].containsAll(listOf(vol1.name, vol2.name)))
     val out = File(item.path)
     assertContentEquals(data.data, File(out, "data.bin").readBytes())
     assertFalse(out.listFiles()!!.any { it.name.endsWith(".par2") }, "par2 files are cleaned up")
-    assertTrue(item.stages.any { it.stage == "Repareren" && it.ok })
+    assertTrue(item.stages.any { it.step == Step.REPAIR && it.ok })
   }
 
   @Test fun failsWithoutPar2WhenArticlesAreMissingAndRetryRecovers() = runBlocking {
@@ -113,7 +116,7 @@ class DownloadEngineTest {
     val failed = engine.awaitHistory(id)
 
     assertEquals(JobStatus.FAILED, failed.status)
-    assertTrue(failed.failMessage!!.contains("1 artikelen ontbreken"), failed.failMessage)
+    assertEquals(UserMessage.of(MessageKey.INCOMPLETE_NO_PAR2, 1), failed.failure)
     assertEquals(2, h.nntp.fetches.count { it.second == lost }, "tried on both servers")
     assertTrue(h.mover.moved.isEmpty())
 
@@ -153,7 +156,7 @@ class DownloadEngineTest {
 
     engine.resume(id)
     val item = engine.awaitHistory(id)
-    assertEquals(JobStatus.COMPLETED, item.status, item.failMessage)
+    assertEquals(JobStatus.COMPLETED, item.status, item.failure.toString())
     assertContentEquals(data.data, File(item.path, "data.bin").readBytes())
   }
 
@@ -204,7 +207,7 @@ class DownloadEngineTest {
     assertEquals(id, resumed.id)
     assertTrue(resumed.downloadedBytes > 0, "progress survives the restart")
     val item = second.awaitHistory(id)
-    assertEquals(JobStatus.COMPLETED, item.status, item.failMessage)
+    assertEquals(JobStatus.COMPLETED, item.status, item.failure.toString())
     assertContentEquals(data.data, File(item.path, "big.bin").readBytes())
     assertTrue(h.nntp.fetches.size <= data.messageIds.size + 1, "fetched ${h.nntp.fetches.size} articles")
 
@@ -226,7 +229,7 @@ class DownloadEngineTest {
     val id = engine.addNzb("Limited", nzbBytes(data))
     val item = engine.awaitHistory(id)
     val elapsed = System.currentTimeMillis() - started
-    assertEquals(JobStatus.COMPLETED, item.status, item.failMessage)
+    assertEquals(JobStatus.COMPLETED, item.status, item.failure.toString())
     // ~306 kB with a one second burst at 100 kB/s takes at least two seconds.
     assertTrue(elapsed in 1_500..10_000, "took $elapsed ms")
     assertEquals(100_000L, engine.status.value.speedLimit)
@@ -253,7 +256,7 @@ class DownloadEngineTest {
     assertTrue(engine.history.value.isEmpty())
   }
 
-  @Test fun authErrorStopsServerAndReportsDutchError() = runBlocking {
+  @Test fun authErrorStopsServerAndReportsError() = runBlocking {
     val data = post("data.bin", randomBytes(30_000, 15), 5_000)
     val h = harness()
     h.nntp.serve("main", data)
@@ -262,10 +265,11 @@ class DownloadEngineTest {
     val engine = h.engine()
     val id = engine.addNzb("Auth", nzbBytes(data))
     val item = engine.awaitHistory(id)
-    assertEquals(JobStatus.COMPLETED, item.status, item.failMessage)
+    assertEquals(JobStatus.COMPLETED, item.status, item.failure.toString())
     assertTrue(h.nntp.fetches.all { it.first == "backup" })
     val error = assertNotNull(engine.status.value.lastError)
-    assertTrue(error.startsWith("Aanmelden bij Server main mislukt"), error)
+    assertEquals(MessageKey.LOGIN_FAILED_AT, error.key, error.toString())
+    assertEquals("Server main", error.args[0].text)
   }
 
   @Test fun extractsWithPasswordFromJobName() = runBlocking {
@@ -276,7 +280,7 @@ class DownloadEngineTest {
     val engine = h.engine()
     val id = engine.addNzb("Secret {{geheim}}", nzbBytes(archive))
     val item = engine.awaitHistory(id)
-    assertEquals(JobStatus.COMPLETED, item.status, item.failMessage)
+    assertEquals(JobStatus.COMPLETED, item.status, item.failure.toString())
     assertEquals("Secret", item.name)
     assertEquals(listOf<String?>("geheim"), extractor.passwords.toList())
     val out = File(item.path)
@@ -293,8 +297,9 @@ class DownloadEngineTest {
     val item = engine.awaitHistory(id)
     assertEquals(JobStatus.FAILED, item.status)
     assertTrue(item.wrongPassword)
-    assertTrue(item.failMessage!!.startsWith("Wachtwoord onjuist of ontbreekt"), item.failMessage)
-    assertTrue(item.stages.any { it.stage == "Uitpakken" && !it.ok && it.message.contains("verkeerd wachtwoord") })
+    assertEquals(MessageKey.PASSWORD_WRONG_OR_MISSING_FILE, item.failure?.key)
+    assertEquals("payload.fakearc", item.failure?.args?.single()?.text)
+    assertTrue(item.stages.any { it.step == Step.EXTRACT && !it.ok && it.detail.toString().contains("WRONG_PASSWORD") })
   }
 
   @Test fun setPasswordIsSavedAndSurvivesRestart() = runBlocking {
@@ -334,7 +339,7 @@ class DownloadEngineTest {
     engine.resumeAll()
     val item = engine.awaitHistory(id)
 
-    assertEquals(JobStatus.COMPLETED, item.status, item.failMessage)
+    assertEquals(JobStatus.COMPLETED, item.status, item.failure.toString())
     assertEquals(listOf<String?>("geheim"), extractor.passwords.toList())
     assertContentEquals(archive.data, File(item.path, "payload.out").readBytes())
   }
@@ -348,7 +353,7 @@ class DownloadEngineTest {
     val id = engine.addNzb("Locked", nzbBytes(archive))
     val failed = engine.awaitHistory(id)
     assertEquals(JobStatus.FAILED, failed.status)
-    assertTrue(failed.wrongPassword, failed.failMessage)
+    assertTrue(failed.wrongPassword, failed.failure.toString())
     val fetched = h.nntp.fetches.size
     assertEquals(archive.messageIds.size, fetched)
 
@@ -359,7 +364,7 @@ class DownloadEngineTest {
     assertEquals(listOf(null, "geheim"), extractor.passwords.toList())
     assertFalse(done.wrongPassword)
     assertContentEquals(archive.data, File(done.path, "payload.out").readBytes())
-    assertTrue(done.stages.any { it.stage == "Downloaden" }, "the download step stays in the log")
+    assertTrue(done.stages.any { it.step == Step.DOWNLOAD }, "the download step stays in the log")
   }
 
   @Test fun retryDownloadsAgainWhenTheFilesAreGone() = runBlocking {
@@ -404,7 +409,7 @@ class DownloadEngineTest {
     gate.complete(Unit)
     val item = engine.awaitHistory(id)
 
-    assertEquals(JobStatus.COMPLETED, item.status, item.failMessage)
+    assertEquals(JobStatus.COMPLETED, item.status, item.failure.toString())
     assertEquals(listOf(null, "geheim"), inner.passwords.toList())
   }
 

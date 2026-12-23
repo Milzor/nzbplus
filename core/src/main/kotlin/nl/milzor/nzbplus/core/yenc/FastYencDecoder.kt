@@ -20,7 +20,7 @@ class FastYencDecoder : YencDecoder {
 
   override fun decode(raw: ByteArray): YencPart {
     val n = raw.size
-    val beginLine = findLineStartingWith(raw, 0, YBEGIN) ?: throw YencException("Geen =ybegin gevonden")
+    val beginLine = findLineStartingWith(raw, 0, YBEGIN) ?: throw YencException("No =ybegin found")
     var lineEnd = endOfLine(raw, beginLine)
     val header = parseBeginLine(latin1(raw, beginLine, lineEnd))
     var pos = nextLine(raw, lineEnd)
@@ -32,14 +32,14 @@ class FastYencDecoder : YencDecoder {
       pos = nextLine(raw, lineEnd)
     }
 
-    val fileSize = header.values["size"]?.toLongOrNull() ?: throw YencException("=ybegin zonder size")
+    val fileSize = header.values["size"]?.toLongOrNull() ?: throw YencException("=ybegin without size")
     val partNumber = header.values["part"]?.toIntOrNull()
     val begin: Long
     val end: Long
     if (partHeader != null) {
-      val b = partHeader["begin"]?.toLongOrNull() ?: throw YencException("=ypart zonder begin")
-      val e = partHeader["end"]?.toLongOrNull() ?: throw YencException("=ypart zonder end")
-      if (b < 1 || e < b - 1) throw YencException("Ongeldig =ypart-bereik $b-$e")
+      val b = partHeader["begin"]?.toLongOrNull() ?: throw YencException("=ypart without begin")
+      val e = partHeader["end"]?.toLongOrNull() ?: throw YencException("=ypart without end")
+      if (b < 1 || e < b - 1) throw YencException("Invalid =ypart range $b-$e")
       begin = b - 1
       end = e
     } else {

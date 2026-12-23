@@ -182,7 +182,7 @@ Een organisatieaccount is verplicht voor onder meer financiële apps, gezondheid
 
 | Onderdeel | Voorstel | Regels |
 |---|---|---|
-| Product-ID | `nzbplus_unlimited` | Begint met een kleine letter of cijfer. Toegestaan zijn `_` en `.`, maximaal 40 tekens. Uniek, kan niet worden gewijzigd of hergebruikt. `android.test*` is verboden ([bron](https://support.google.com/googleplay/android-developer/answer/140504)) |
+| Product-ID | `nzbplus_premium` | Begint met een kleine letter of cijfer. Toegestaan zijn `_` en `.`, maximaal 40 tekens. Uniek, kan niet worden gewijzigd of hergebruikt. `android.test*` is verboden ([bron](https://support.google.com/googleplay/android-developer/answer/140504)) |
 | Base plan-ID | `monthly` | Kleine letters, cijfers en koppeltekens. Na activatie niet te wijzigen of te hergebruiken ([bron](https://support.google.com/googleplay/android-developer/answer/140504)) |
 | Base plan | Monthly, Auto-renewing, €3 | Mogelijke periodes: weekly, every 4 weeks, monthly, every 2, 3, 4, 6 of 8 months, yearly ([bron](https://support.google.com/googleplay/android-developer/answer/140504)) |
 | Offer | `trial-7d`: free trial 7 dagen | Een proefperiode kan 3 dagen tot 3 jaar duren ([bron](https://support.google.com/googleplay/android-developer/answer/12154973)) |
@@ -223,6 +223,31 @@ Een organisatieaccount is verplicht voor onder meer financiële apps, gezondheid
   - hoe je opzegt;
   - dat de app ook zonder proef bruikbaar is (de gratis 1-NZB-per-dag-modus).
   - Verplicht is ook "an easy-to-use, online method to cancel" in de app, bijvoorbeeld een link naar het Play-abonnementencentrum.
+
+### 3.5 In Play Console aanmaken
+
+De code is klaar, maar staat uit: `BillingConfig.ENABLED = false` in
+`app/src/main/kotlin/nl/milzor/nzbplus/billing/BillingConfig.kt`. Zolang dat zo is, is er geen
+daglimiet, geen paywall en geen abonnementsscherm, en maakt de app geen `BillingClient` aan.
+
+Aanmaken in Play Console (**Monetize with Play → Products → Subscriptions**). De ID's moeten exact
+zo heten, want de app zoekt ze op (`PremiumProduct` in `billing/Entitlement.kt`):
+
+| Wat | Waarde |
+|---|---|
+| Product-ID (subscription) | `nzbplus_premium` |
+| Base plan-ID | `monthly`, auto-renewing, maandelijks, €3,00 (inclusief btw, controleer de NL-prijs) |
+| Offer-ID | `trial-7d`, free trial 7 dagen, geschiktheid *New customer acquisition* |
+| Package name | `nl.milzor.nzbplus` |
+
+Daarna aanzetten:
+
+1. Activeer base plan en offer (een abonnement zonder actief base plan is niet te koop).
+2. Voeg testaccounts toe onder **Settings → License testing**; die betalen niet en krijgen versnelde verlengingen.
+3. Zet `NZBPLUS_UNLOCK_HASH` als repository-secret (en `unlockHash=` lokaal) als je cadeaucodes wilt (§9.4).
+4. Zet `BillingConfig.ENABLED = true`. Dat is de enige codewijziging.
+5. Upload een build naar een interne of gesloten testtrack (Play Billing werkt alleen met een app die via Play is geïnstalleerd) en test: 1 gratis NZB, paywall bij de tweede, proefperiode, opzeggen, account hold, herstellen en een cadeaucode.
+6. Vul het Data safety-formulier aan (aankoopgeschiedenis via Google Play) en vermeld de proefvoorwaarden in de store listing.
 
 ---
 
