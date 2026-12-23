@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Puce dans la barre d’état -->
+    <string name="billing_chip_premium">Premium</string>
+    <string name="billing_chip_trial">Essai Premium</string>
+    <plurals name="billing_chip_free">
+        <item quantity="one">Gratuit : %d restant aujourd\'hui</item>
+        <item quantity="many">Gratuit : %d restants aujourd\'hui</item>
+        <item quantity="other">Gratuit : %d restants aujourd\'hui</item>
+    </plurals>
+
+    <!-- Paywall -->
+    <string name="billing_paywall_title">Téléchargements illimités avec Premium</string>
+    <plurals name="billing_paywall_limit_body">
+        <item quantity="one">Vous avez utilisé le NZB gratuit d\'aujourd\'hui. La version gratuite ajoute %d NZB par jour ; le compteur repart à zéro à minuit.</item>
+        <item quantity="many">Vous avez utilisé les NZB gratuits d\'aujourd\'hui. La version gratuite ajoute %d NZB par jour ; le compteur repart à zéro à minuit.</item>
+        <item quantity="other">Vous avez utilisé les NZB gratuits d\'aujourd\'hui. La version gratuite ajoute %d NZB par jour ; le compteur repart à zéro à minuit.</item>
+    </plurals>
+    <plurals name="billing_paywall_intro">
+        <item quantity="one">La version gratuite ajoute %d NZB par jour. Premium supprime la limite.</item>
+        <item quantity="many">La version gratuite ajoute %d NZB par jour. Premium supprime la limite.</item>
+        <item quantity="other">La version gratuite ajoute %d NZB par jour. Premium supprime la limite.</item>
+    </plurals>
+    <string name="billing_benefit_unlimited">Des NZB en illimité chaque jour</string>
+    <string name="billing_benefit_watch">Le dossier surveillé importe chaque fichier immédiatement</string>
+    <string name="billing_benefit_queue">Les téléchargements déjà dans la file continuent toujours</string>
+    <string name="billing_price_per_month">%1$s par mois</string>
+    <plurals name="billing_trial_free">
+        <item quantity="one">%d jour gratuit</item>
+        <item quantity="many">%d jours gratuits</item>
+        <item quantity="other">%d jours gratuits</item>
+    </plurals>
+    <plurals name="billing_trial_terms">
+        <item quantity="one">Gratuit pendant %1$d jour, puis %2$s par mois. L\'abonnement est renouvelé automatiquement jusqu\'à sa résiliation. Résiliez à tout moment dans Google Play.</item>
+        <item quantity="many">Gratuit pendant %1$d jours, puis %2$s par mois. L\'abonnement est renouvelé automatiquement jusqu\'à sa résiliation. Résiliez à tout moment dans Google Play.</item>
+        <item quantity="other">Gratuit pendant %1$d jours, puis %2$s par mois. L\'abonnement est renouvelé automatiquement jusqu\'à sa résiliation. Résiliez à tout moment dans Google Play.</item>
+    </plurals>
+    <string name="billing_terms">%1$s par mois. L\'abonnement est renouvelé automatiquement jusqu\'à sa résiliation. Résiliez à tout moment dans Google Play.</string>
+    <plurals name="billing_free_still_usable">
+        <item quantity="one">Sans abonnement, vous pouvez continuer à utiliser NZB+ avec %d NZB gratuit par jour.</item>
+        <item quantity="many">Sans abonnement, vous pouvez continuer à utiliser NZB+ avec %d NZB gratuits par jour.</item>
+        <item quantity="other">Sans abonnement, vous pouvez continuer à utiliser NZB+ avec %d NZB gratuits par jour.</item>
+    </plurals>
+    <string name="billing_subscribe">S\'abonner</string>
+    <string name="billing_start_trial">Commencer l\'essai gratuit</string>
+    <string name="billing_restore">Restaurer les achats</string>
+    <string name="billing_manage">Gérer l\'abonnement</string>
+    <string name="billing_not_now">Plus tard</string>
+    <string name="billing_loading">Connexion à Google Play…</string>
+    <string name="billing_unavailable">Abonnements via Google Play non disponibles</string>
+    <string name="billing_unavailable_hint">Cet appareil ou cette installation ne prend pas en charge les paiements Google Play. La version gratuite et les codes cadeaux continuent de fonctionner.</string>
+    <string name="billing_product_missing">Impossible de charger l\'abonnement depuis Google Play. Réessayez plus tard.</string>
+
+    <!-- Code cadeau -->
+    <string name="billing_gift_have_code">Vous avez un code cadeau ?</string>
+    <string name="billing_gift_field">Code cadeau</string>
+    <string name="billing_gift_redeem">Utiliser</string>
+    <string name="billing_gift_checking">Vérification…</string>
+    <string name="billing_gift_success">Code cadeau accepté. Profitez de Premium !</string>
+    <plurals name="billing_gift_wrong">
+        <item quantity="one">Ce code n\'est pas valide. Encore %d tentative.</item>
+        <item quantity="many">Ce code n\'est pas valide. Encore %d tentatives.</item>
+        <item quantity="other">Ce code n\'est pas valide. Encore %d tentatives.</item>
+    </plurals>
+    <plurals name="billing_gift_locked">
+        <item quantity="one">Trop de tentatives. Réessayez dans %d seconde.</item>
+        <item quantity="many">Trop de tentatives. Réessayez dans %d secondes.</item>
+        <item quantity="other">Trop de tentatives. Réessayez dans %d secondes.</item>
+    </plurals>
+    <string name="billing_gift_disabled">Les codes cadeaux ne sont pas disponibles dans cette version.</string>
+
+    <!-- Paramètres → Abonnement -->
+    <string name="billing_settings_title">Abonnement</string>
+    <string name="billing_settings_hint">Premium supprime la limite quotidienne</string>
+    <plurals name="billing_status_free">
+        <item quantity="one">Version gratuite : %1$d NZB par jour, encore %2$d aujourd\'hui</item>
+        <item quantity="many">Version gratuite : %1$d NZB par jour, encore %2$d aujourd\'hui</item>
+        <item quantity="other">Version gratuite : %1$d NZB par jour, encore %2$d aujourd\'hui</item>
+    </plurals>
+    <string name="billing_status_trial">Essai Premium en cours</string>
+    <string name="billing_status_subscribed">Abonnement Premium actif</string>
+    <string name="billing_status_gift">Premium débloqué avec un code cadeau</string>
+    <string name="billing_status_pending">Votre achat est en attente de paiement. Premium démarre dès que Google Play le confirme.</string>
+    <string name="billing_status_suspended">Votre abonnement est suspendu car un paiement a échoué. Mettez à jour votre mode de paiement dans Google Play pour continuer.</string>
+    <string name="billing_upgrade">Passer à Premium</string>
+
+    <!-- Résultats -->
+    <string name="billing_purchase_success">Bienvenue dans Premium !</string>
+    <string name="billing_purchase_cancelled">Achat annulé</string>
+    <string name="billing_purchase_pending">Achat en attente. Premium démarre dès que le paiement est confirmé.</string>
+    <string name="billing_purchase_failed">Échec de l\'achat (code %1$d)</string>
+    <string name="billing_restore_found">Abonnement restauré</string>
+    <string name="billing_restore_nothing">Aucun abonnement actif trouvé pour ce compte Google</string>
+    <string name="billing_restore_failed">Impossible de joindre Google Play</string>
+
+    <!-- Ajout au-delà de la limite gratuite -->
+    <string name="billing_limit_reached">Limite gratuite quotidienne atteinte</string>
+    <string name="billing_watch_limit_reached">limite gratuite quotidienne atteinte, les fichiers attendent dans le dossier</string>
+</resources>

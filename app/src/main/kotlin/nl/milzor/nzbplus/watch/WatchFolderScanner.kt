@@ -19,7 +19,9 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import nl.milzor.nzbplus.R
 import nl.milzor.nzbplus.app.InvalidNzbException
+import nl.milzor.nzbplus.billing.FreeLimitReachedException
 import nl.milzor.nzbplus.app.NzbImporter
 import nl.milzor.nzbplus.core.api.Category
 import nl.milzor.nzbplus.core.api.SettingsRepository
@@ -41,6 +43,8 @@ class WatchFolderScanner(
   private val importer: NzbImporter,
   private val store: WatchFolderStore,
   private val clock: () -> Long = System::currentTimeMillis,
+  /** False when the free daily limit is used up: files then stay in the folder until it resets. */
+  private val canAdd: suspend () -> Boolean = { true },
 ) {
   private val context = context.applicationContext
   private val resolver: ContentResolver get() = context.contentResolver
@@ -111,7 +115,9 @@ class WatchFolderScanner(
     var added = 0
     var failed = 0
     var lastError: String? = null
+    var limitReached = ready.isNotEmpty() && !canAdd()
     for (entry in ready) {
+      if (limitReached) break
       currentCoroutineContext().ensureActive()
       val parentId = folderIds[entry.folder] ?: rootId
       val uri = DocumentsContract.buildDocumentUriUsingTree(tree, entry.documentId)
@@ -121,6 +127,9 @@ class WatchFolderScanner(
         if (!targets.moveAway(entry, parentId, PROCESSED_FOLDER, WatchFolderRules.IMPORTED_SUFFIX)) {
           newlyRemembered += WatchFolderRules.rememberKey(entry)
         }
+      } catch (e: FreeLimitReachedException) {
+        // Leave the file where it is; it is imported once the limit resets or Premium is active.
+        limitReached = true
       } catch (e: InvalidNzbException) {
         failed++
         lastError = e.message
@@ -136,6 +145,7 @@ class WatchFolderScanner(
 
     val keep = WatchFolderRules.pruneRemembered(remembered, all) + newlyRemembered
     if (keep != remembered) store.setRemembered(keep)
+    if (limitReached) lastError = context.getString(R.string.billing_watch_limit_reached)
     return WatchStatus(scannedAt = clock(), added = added, failed = failed, error = lastError)
   }
 

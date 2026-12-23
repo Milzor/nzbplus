@@ -17,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import nl.milzor.nzbplus.app.AppContainer
+import nl.milzor.nzbplus.billing.FreeLimitReachedException
 import nl.milzor.nzbplus.ui.NzbPlusApp
 import nl.milzor.nzbplus.ui.UiDependencies
 import nl.milzor.nzbplus.app.NzbImporter
@@ -49,7 +50,7 @@ class MainActivity : ComponentActivity() {
     enableEdgeToEdge()
     setContent {
       NzbTheme {
-        NzbPlusApp(UiDependencies(container.downloadManager, container.settings, container.serverTester, container.watchFolder))
+        NzbPlusApp(UiDependencies(container.downloadManager, container.settings, container.serverTester, container.watchFolder, container.billing.port))
       }
     }
 
@@ -102,9 +103,12 @@ class MainActivity : ComponentActivity() {
     container.appScope.launch {
       val added = mutableListOf<String>()
       val errors = mutableListOf<String>()
+      var refused = 0
       for (uri in uris) {
         try {
           added += importer.import(uri)
+        } catch (e: FreeLimitReachedException) {
+          refused++
         } catch (e: Exception) {
           errors += e.message ?: app.getString(R.string.import_failed_generic)
         }
@@ -117,7 +121,8 @@ class MainActivity : ComponentActivity() {
         }
         addAll(errors)
       }.joinToString("\n")
-      withContext(Dispatchers.Main) { Toast.makeText(app, message, Toast.LENGTH_LONG).show() }
+      if (refused > 0) container.billing.port.showPaywall()
+      if (message.isNotEmpty()) withContext(Dispatchers.Main) { Toast.makeText(app, message, Toast.LENGTH_LONG).show() }
     }
   }
 
