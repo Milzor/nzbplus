@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import nl.milzor.nzbplus.billing.FreeLimitReachedException
 import nl.milzor.nzbplus.core.api.Category
 import nl.milzor.nzbplus.core.api.DownloadManager
 import nl.milzor.nzbplus.core.api.Priority
@@ -53,6 +54,9 @@ sealed interface QueueEvent {
   data class AddFailed(val name: String, val message: String) : QueueEvent
 
   data class ActionFailed(val message: String) : QueueEvent
+
+  /** The free daily limit refused [count] files; the UI shows the paywall. */
+  data class LimitReached(val count: Int) : QueueEvent
 }
 
 class QueueViewModel(
@@ -102,6 +106,7 @@ class QueueViewModel(
     _pending.value = emptyList()
     viewModelScope.launch {
       var added = 0
+      var refused = 0
       for (file in files) {
         val name = if (files.size == 1 && options.name.isNotBlank()) options.name.trim() else nameFromFile(file.displayName)
         try {
@@ -116,11 +121,14 @@ class QueueViewModel(
           added++
         } catch (e: CancellationException) {
           throw e
+        } catch (e: FreeLimitReachedException) {
+          refused++
         } catch (e: Exception) {
           _events.send(QueueEvent.AddFailed(name, e.message ?: e.javaClass.simpleName))
         }
       }
       if (added > 0) _events.send(QueueEvent.Added(added))
+      if (refused > 0) _events.send(QueueEvent.LimitReached(refused))
     }
   }
 

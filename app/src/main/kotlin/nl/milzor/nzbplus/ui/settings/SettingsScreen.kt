@@ -39,6 +39,7 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
@@ -76,6 +77,7 @@ import nl.milzor.nzbplus.core.api.Category
 import nl.milzor.nzbplus.core.api.ServerConfig
 import nl.milzor.nzbplus.storage.StorageAccess
 import nl.milzor.nzbplus.ui.UiDependencies
+import nl.milzor.nzbplus.ui.billing.SubscriptionStatusContent
 import nl.milzor.nzbplus.ui.components.ScreenTitle
 import nl.milzor.nzbplus.ui.format.displayFolder
 import nl.milzor.nzbplus.ui.theme.MonoStyle
@@ -167,6 +169,7 @@ fun SettingsRoute(deps: UiDependencies, modifier: Modifier = Modifier) {
       actions = actions,
       modifier = modifier,
       watchStatus = WatchFolderRules.statusLine(watchStatus),
+      subscription = if (deps.billing.enabled) ({ SubscriptionStatusContent(deps.billing, Modifier.padding(horizontal = 20.dp)) }) else null,
     )
   }
 }
@@ -178,6 +181,7 @@ fun SettingsScreen(
   actions: SettingsActions,
   modifier: Modifier = Modifier,
   watchStatus: String? = null,
+  subscription: (@Composable () -> Unit)? = null,
 ) {
   // "" = new server, an id = edit, null = closed.
   var editingServer by rememberSaveable { mutableStateOf<String?>(null) }
@@ -200,6 +204,14 @@ fun SettingsScreen(
           summary = stringResource(R.string.settings_summary),
           modifier = Modifier.padding(start = 4.dp, bottom = 16.dp),
         )
+        if (subscription != null) {
+          Section(
+            title = stringResource(R.string.billing_settings_title),
+            subtitle = stringResource(R.string.billing_settings_hint),
+            icon = Icons.Outlined.WorkspacePremium,
+            modifier = Modifier.padding(bottom = 16.dp),
+          ) { subscription() }
+        }
         val servers: @Composable () -> Unit = {
           ServersSection(
             servers = settings.servers,

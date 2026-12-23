@@ -89,10 +89,48 @@ git tag v0.0.2 && git push origin v0.0.2
 
 CI then builds a release APK signed with the key from the repository secrets
 `NZBPLUS_KEYSTORE_BASE64`, `NZBPLUS_KEYSTORE_PASSWORD`, `NZBPLUS_KEY_ALIAS` and
-`NZBPLUS_KEY_PASSWORD`, and attaches it to a new GitHub release.
+`NZBPLUS_KEY_PASSWORD`, and attaches it to a new GitHub release. Every Gradle step also gets
+`NZBPLUS_UNLOCK_HASH` (see [Monetisation](#monetisation)).
 
 > The repository uses SHA-256 git object IDs, which `actions/checkout` cannot fetch, so the workflow
 > checks out with plain `git` commands.
+
+## Monetisation
+
+A subscription model is **prepared but switched off**. Everything hangs off one constant,
+`BillingConfig.ENABLED` in `app/src/main/kotlin/nl/milzor/nzbplus/billing/BillingConfig.kt`:
+
+| | `ENABLED = false` (current builds) | `ENABLED = true` |
+|---|---|---|
+| Adding NZBs | Unlimited | Free tier: `FREE_NZBS_PER_DAY = 1`, counter resets at local midnight |
+| Paywall, premium chip, Settings → Subscription | Not shown | Shown |
+| Google Play Billing | `BillingClient` is never created | Subscription `nzbplus_premium`, base plan `monthly` (€3/month), offer `trial-7d` |
+| Gift code | Not shown | Settings → Subscription, checked against `BuildConfig.UNLOCK_HASH` |
+
+How it fits together (package `billing/`):
+
+- `BillingFeature.create()` reads the switch. The app container always wraps the engine with
+  `BillingFeature.gate()` (`GatedDownloadManager`), so the picker, open/share intents and the
+  watched folder all pass the same add gate. With billing off that gate lets everything through.
+- `EntitlementManager` combines Play Billing (`PlayBillingSource`, Play Billing Library 9.2.1), the
+  gift-code flag, a 14-day offline cache and the daily counter. `EntitlementResolver` holds the
+  pure rules. Jobs already in the queue are never blocked.
+- Purchases are acknowledged, pending and on-hold subscriptions do not unlock Premium, and builds
+  without Google Play (sideloaded, GitHub releases) show "not available" while the free tier and
+  gift codes keep working. Verification is client-side only (`queryPurchasesAsync()`).
+- Gift codes: only a PBKDF2-SHA256 hash is built in, never the code. The input is trimmed,
+  compared in constant time off the main thread, and limited to 5 tries per minute.
+
+The hash comes from the environment variable `NZBPLUS_UNLOCK_HASH` (CI secret of the same name) or
+from `unlockHash=` in `~/.android/nzbplus-release.properties`; without either, gift codes are off.
+Generate one without the code ending up in your shell history:
+
+```sh
+python3 -c 'import base64,getpass,hashlib,os; c=getpass.getpass("Code: ").strip().encode(); s=os.urandom(16); n=600000; print("pbkdf2-sha256$%d$%s$%s" % (n, base64.b64encode(s).decode(), base64.b64encode(hashlib.pbkdf2_hmac("sha256", c, s, n, 32)).decode()))'
+```
+
+To switch it on: create the product in Play Console (see "In Play Console aanmaken" in
+[docs/PLAY_STORE.md](docs/PLAY_STORE.md)), set `ENABLED = true`, and ship through a Play test track.
 
 ## Project layout
 

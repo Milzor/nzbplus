@@ -139,11 +139,16 @@ fun QueueRoute(deps: UiDependencies, modifier: Modifier = Modifier) {
 
   LaunchedEffect(viewModel) {
     viewModel.events.collect { event ->
+      if (event is QueueEvent.LimitReached) {
+        deps.billing.showPaywall()
+        return@collect
+      }
       val text =
         when (event) {
           is QueueEvent.Added -> resources.getQuantityString(R.plurals.nzb_added, event.count, event.count)
           is QueueEvent.AddFailed -> resources.getString(R.string.nzb_add_failed, event.name, event.message)
           is QueueEvent.ActionFailed -> resources.getString(R.string.action_failed, event.message)
+          is QueueEvent.LimitReached -> resources.getString(R.string.billing_limit_reached)
         }
       snackbarHostState.showSnackbar(text)
     }

@@ -81,6 +81,8 @@ fun StatusHeader(
   actionError: String? = null,
   onDismissError: () -> Unit = {},
   nowMillis: () -> Long = System::currentTimeMillis,
+  /** Optional chip next to the controls (the premium chip when billing is on). */
+  badge: (@Composable () -> Unit)? = null,
 ) {
   Surface(modifier = modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainerLow) {
     Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
@@ -109,6 +111,10 @@ fun StatusHeader(
             Column {
               Row(verticalAlignment = Alignment.CenterVertically) {
                 Brand(paused = status.paused, modifier = Modifier.weight(1f))
+                if (badge != null) {
+                  badge()
+                  Spacer(Modifier.width(12.dp))
+                }
                 PauseResumeButton(paused = status.paused, onPauseAll = onPauseAll, onResumeAll = onResumeAll, compact = false)
               }
               Spacer(Modifier.height(12.dp))
@@ -124,6 +130,10 @@ fun StatusHeader(
               PauseResumeButton(paused = status.paused, onPauseAll = onPauseAll, onResumeAll = onResumeAll, compact = !wide)
               Spacer(Modifier.width(28.dp))
               Box(Modifier.weight(1f)) { stats() }
+              if (badge != null) {
+                Spacer(Modifier.width(16.dp))
+                badge()
+              }
             }
           }
         }
