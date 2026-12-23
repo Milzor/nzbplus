@@ -1,5 +1,6 @@
 package nl.milzor.nzbplus.ui.settings
 
+import android.app.Activity
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -8,6 +9,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -28,21 +31,25 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Dns
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Label
+import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -65,20 +72,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import nl.milzor.nzbplus.R
+import nl.milzor.nzbplus.app.AppLanguage
 import nl.milzor.nzbplus.core.api.AppSettings
 import nl.milzor.nzbplus.core.api.Category
 import nl.milzor.nzbplus.core.api.ServerConfig
+import nl.milzor.nzbplus.storage.MovePaths
 import nl.milzor.nzbplus.storage.StorageAccess
 import nl.milzor.nzbplus.ui.UiDependencies
+import nl.milzor.nzbplus.ui.billing.SubscriptionStatusContent
 import nl.milzor.nzbplus.ui.components.ScreenTitle
 import nl.milzor.nzbplus.ui.format.displayFolder
 import nl.milzor.nzbplus.ui.play.PlaySettingsSection
+import nl.milzor.nzbplus.ui.text.rememberStrings
 import nl.milzor.nzbplus.ui.theme.MonoStyle
 import nl.milzor.nzbplus.ui.theme.NumberStyle
 import nl.milzor.nzbplus.ui.theme.NzbTheme
@@ -103,7 +115,13 @@ interface SettingsActions {
   fun clearWatchFolder()
   fun setWatchInterval(seconds: Int)
   fun scanWatchFolder()
+
+  /** Language tag ("en", "nl", ...) or "" for the system language. */
+  fun setLanguage(tag: String) {}
 }
+
+/** Folder the watched-folder picker opens in; Android does not allow picking Download itself. */
+private const val WATCH_FOLDER_SUGGESTION = "NZB-watch"
 
 @Composable
 fun SettingsRoute(deps: UiDependencies, modifier: Modifier = Modifier, onOpenAbout: () -> Unit = {}) {
@@ -138,13 +156,13 @@ fun SettingsRoute(deps: UiDependencies, modifier: Modifier = Modifier, onOpenAbo
       override fun resetServerTest() = viewModel.resetServerTest()
       override fun addCategory(name: String, folder: String) = viewModel.addCategory(name, folder)
       override fun removeCategory(name: String) = viewModel.removeCategory(name)
-      override fun pickFolder() = folderPicker.launch(null)
+      override fun pickFolder() = folderPicker.launch(StorageAccess.downloadSubfolder(MovePaths.ROOT_FOLDER))
       override fun resetFolder() = viewModel.setCompleteFolder("")
       override fun setDeleteArchives(value: Boolean) = viewModel.setDeleteArchives(value)
       override fun setDeletePar2(value: Boolean) = viewModel.setDeletePar2(value)
       override fun setWifiOnly(value: Boolean) = viewModel.setWifiOnly(value)
       override fun setMaxRetries(value: Int) = viewModel.setMaxRetries(value)
-      override fun pickWatchFolder() = watchPicker.launch(null)
+      override fun pickWatchFolder() = watchPicker.launch(StorageAccess.downloadSubfolder(WATCH_FOLDER_SUGGESTION))
       override fun clearWatchFolder() {
         val current = viewModel.settings.value ?: return
         val uri = current.watchFolderUri
@@ -156,6 +174,9 @@ fun SettingsRoute(deps: UiDependencies, modifier: Modifier = Modifier, onOpenAbo
       }
       override fun setWatchInterval(seconds: Int) = viewModel.setWatchInterval(seconds)
       override fun scanWatchFolder() = deps.watchFolder.scanNow()
+      override fun setLanguage(tag: String) {
+        (context as? Activity)?.let { AppLanguage.set(it, tag) }
+      }
     }
     }
   val current = settings
@@ -167,8 +188,10 @@ fun SettingsRoute(deps: UiDependencies, modifier: Modifier = Modifier, onOpenAbo
       serverTest = serverTest,
       actions = actions,
       modifier = modifier,
-      watchStatus = WatchFolderRules.statusLine(watchStatus),
+      watchStatus = WatchFolderRules.statusLine(watchStatus, rememberStrings()),
+      language = remember(context) { AppLanguage.current(context) },
       extra = { PlaySettingsSection(deps.play, onOpenAbout) },
+      subscription = if (deps.billing.enabled) ({ SubscriptionStatusContent(deps.billing, Modifier.padding(horizontal = 20.dp)) }) else null,
     )
   }
 }
@@ -180,6 +203,8 @@ fun SettingsScreen(
   actions: SettingsActions,
   modifier: Modifier = Modifier,
   watchStatus: String? = null,
+  subscription: (@Composable () -> Unit)? = null,
+  language: String = "",
   extra: @Composable () -> Unit = {},
 ) {
   // "" = new server, an id = edit, null = closed.
@@ -203,6 +228,14 @@ fun SettingsScreen(
           summary = stringResource(R.string.settings_summary),
           modifier = Modifier.padding(start = 4.dp, bottom = 16.dp),
         )
+        if (subscription != null) {
+          Section(
+            title = stringResource(R.string.billing_settings_title),
+            subtitle = stringResource(R.string.billing_settings_hint),
+            icon = Icons.Outlined.WorkspacePremium,
+            modifier = Modifier.padding(bottom = 16.dp),
+          ) { subscription() }
+        }
         val servers: @Composable () -> Unit = {
           ServersSection(
             servers = settings.servers,
@@ -226,6 +259,7 @@ fun SettingsScreen(
         }
         val watch: @Composable () -> Unit = { WatchFolderSection(settings, watchStatus, actions) }
         val processing: @Composable () -> Unit = { ProcessingSection(settings, actions) }
+        val languageSection: @Composable () -> Unit = { LanguageSection(language, actions::setLanguage) }
         if (twoColumns) {
           Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -236,6 +270,7 @@ fun SettingsScreen(
               folder()
               watch()
               processing()
+              languageSection()
               extra()
             }
           }
@@ -246,6 +281,7 @@ fun SettingsScreen(
             watch()
             categories()
             processing()
+            languageSection()
             extra()
           }
         }
@@ -368,8 +404,8 @@ private fun ServersSection(
           }
           Text("${server.host}:${server.port}", style = MonoStyle, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
           Text(
-            stringResource(R.string.server_summary, server.connections, server.priority) +
-              if (server.retentionDays > 0) " · " + stringResource(R.string.server_retention, server.retentionDays) else "",
+            pluralStringResource(R.plurals.server_summary, server.connections, server.connections, server.priority) +
+              if (server.retentionDays > 0) " · " + pluralStringResource(R.plurals.server_retention, server.retentionDays, server.retentionDays) else "",
             style = MaterialTheme.typography.bodySmall.merge(NumberStyle),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
@@ -461,6 +497,12 @@ private fun FolderSection(uri: String, onPick: () -> Unit, onReset: () -> Unit) 
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
+          Text(
+            stringResource(R.string.folder_root_blocked_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 4.dp),
+          )
         }
       }
     }
@@ -495,6 +537,12 @@ private fun WatchFolderSection(settings: AppSettings, status: String?, actions: 
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
+          Text(
+            stringResource(R.string.folder_root_blocked_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 4.dp),
+          )
         }
       }
     }
@@ -526,16 +574,52 @@ private fun WatchFolderSection(settings: AppSettings, status: String?, actions: 
         }
         Spacer(Modifier.width(12.dp))
         val choices = WatchFolderRules.INTERVAL_CHOICES
+        val strings = rememberStrings()
         SingleChoiceSegmentedButtonRow {
           choices.forEachIndexed { index, seconds ->
             SegmentedButton(
               selected = settings.watchFolderIntervalSeconds == seconds,
               onClick = { actions.setWatchInterval(seconds) },
               shape = SegmentedButtonDefaults.itemShape(index, choices.size),
-              label = { Text(WatchFolderRules.intervalLabel(seconds), maxLines = 1) },
+              label = { Text(WatchFolderRules.intervalLabel(seconds, strings), maxLines = 1) },
             )
           }
         }
+      }
+    }
+  }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun LanguageSection(language: String, onSelect: (String) -> Unit) {
+  Section(
+    title = stringResource(R.string.settings_language),
+    icon = Icons.Outlined.Language,
+    subtitle = stringResource(R.string.settings_language_hint),
+  ) {
+    val options = listOf(
+      "" to R.string.language_system,
+      "en" to R.string.language_en,
+      "nl" to R.string.language_nl,
+      "de" to R.string.language_de,
+      "fr" to R.string.language_fr,
+    )
+    FlowRow(
+      Modifier.padding(horizontal = 20.dp),
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+      options.forEach { (tag, label) ->
+        FilterChip(
+          selected = language == tag,
+          onClick = { if (language != tag) onSelect(tag) },
+          label = { Text(stringResource(label)) },
+          leadingIcon = if (language == tag) {
+            { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(18.dp)) }
+          } else {
+            null
+          },
+        )
       }
     }
   }

@@ -3,6 +3,8 @@ package nl.milzor.nzbplus.ui.preview
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
+import nl.milzor.nzbplus.core.api.MessageKey
+import nl.milzor.nzbplus.core.api.UserMessage
 import nl.milzor.nzbplus.HistoryKey
 import nl.milzor.nzbplus.QueueKey
 import nl.milzor.nzbplus.SettingsKey
@@ -103,7 +105,7 @@ fun PausedWithErrorPreview() {
       paused = true,
       speed = 0,
       speedLimit = 10L * 1024 * 1024,
-      lastError = "Inloggen op news.example-usenet.nl mislukt: 481 Authentication failed",
+      lastError = UserMessage.of(MessageKey.LOGIN_FAILED_AT, "news.example-usenet.nl", "481 Authentication failed"),
     )
   PreviewShell(QueueKey, status = status) {
     QueueScreen(queue = SampleData.queue.map { if (it.speed > 0) it.copy(speed = 0, etaSeconds = null) else it }, onAction = {}, onAddNzb = {})
@@ -147,7 +149,7 @@ fun ServerDialogPreview() {
   NzbTheme {
     ServerDialogContent(
       initial = SampleData.settings.servers.first(),
-      testState = ServerTestState.Done(ServerTestResult(true, "Verbonden en ingelogd op news.example-usenet.nl, 20 verbindingen toegestaan")),
+      testState = ServerTestState.Done(ServerTestResult(true, UserMessage.of(MessageKey.CONNECTED_LOGGED_IN))),
       onTest = {},
       onDismiss = {},
       onSave = {},

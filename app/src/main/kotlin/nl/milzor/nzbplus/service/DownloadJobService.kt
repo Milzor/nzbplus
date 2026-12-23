@@ -1,5 +1,6 @@
 package nl.milzor.nzbplus.service
 
+import android.content.Context
 import android.app.job.JobParameters
 import android.app.job.JobService
 import android.util.Log
@@ -9,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import nl.milzor.nzbplus.app.AppLanguage
 import nl.milzor.nzbplus.app.NzbPlusApplication
 
 /**
@@ -19,6 +21,11 @@ import nl.milzor.nzbplus.app.NzbPlusApplication
  */
 @RequiresApi(34)
 class DownloadJobService : JobService() {
+
+  /** Notifications in the in-app language below Android 13 (see [AppLanguage]). */
+  override fun attachBaseContext(newBase: Context) {
+    super.attachBaseContext(AppLanguage.wrap(newBase))
+  }
 
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
   private var session: TransferSession? = null

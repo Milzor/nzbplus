@@ -1,5 +1,7 @@
 package nl.milzor.nzbplus.ui.queue
 
+import nl.milzor.nzbplus.core.api.toUserMessage
+import nl.milzor.nzbplus.core.api.UserMessage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
@@ -13,6 +15,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import nl.milzor.nzbplus.billing.FreeLimitReachedException
 import nl.milzor.nzbplus.core.api.Category
 import nl.milzor.nzbplus.core.api.DownloadManager
 import nl.milzor.nzbplus.core.api.Priority
@@ -50,9 +53,12 @@ fun interface NzbReader {
 sealed interface QueueEvent {
   data class Added(val count: Int) : QueueEvent
 
-  data class AddFailed(val name: String, val message: String) : QueueEvent
+  data class AddFailed(val name: String, val error: UserMessage) : QueueEvent
 
-  data class ActionFailed(val message: String) : QueueEvent
+  data class ActionFailed(val error: UserMessage) : QueueEvent
+
+  /** The free daily limit refused [count] files; the UI shows the paywall. */
+  data class LimitReached(val count: Int) : QueueEvent
 }
 
 class QueueViewModel(
@@ -83,7 +89,7 @@ class QueueViewModel(
       } catch (e: CancellationException) {
         throw e
       } catch (e: Exception) {
-        _events.send(QueueEvent.ActionFailed(e.message ?: e.javaClass.simpleName))
+        _events.send(QueueEvent.ActionFailed(e.toUserMessage()))
       }
     }
   }
@@ -102,6 +108,7 @@ class QueueViewModel(
     _pending.value = emptyList()
     viewModelScope.launch {
       var added = 0
+      var refused = 0
       for (file in files) {
         val name = if (files.size == 1 && options.name.isNotBlank()) options.name.trim() else nameFromFile(file.displayName)
         try {
@@ -116,16 +123,19 @@ class QueueViewModel(
           added++
         } catch (e: CancellationException) {
           throw e
+        } catch (e: FreeLimitReachedException) {
+          refused++
         } catch (e: Exception) {
-          _events.send(QueueEvent.AddFailed(name, e.message ?: e.javaClass.simpleName))
+          _events.send(QueueEvent.AddFailed(name, e.toUserMessage()))
         }
       }
       if (added > 0) _events.send(QueueEvent.Added(added))
+      if (refused > 0) _events.send(QueueEvent.LimitReached(refused))
     }
   }
 
   companion object {
-    /** "Mijn.Film.2024.nzb" -> "Mijn.Film.2024" */
+    /** "My.Movie.2024.nzb" -> "My.Movie.2024" */
     fun nameFromFile(displayName: String): String = displayName.trim().removeSuffix(".nzb").removeSuffix(".NZB").ifBlank { "NZB" }
   }
 }

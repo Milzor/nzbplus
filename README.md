@@ -23,7 +23,9 @@ device with an `arm64-v8a` or `x86_64` CPU.
   data transfer job on Android 14+, a `dataSync` foreground service on Android 10–13)
 - Demo mode with simulated downloads (Settings → About and help), for trying the app without a server
 - Open or share `.nzb` files from any app, file manager or browser
-- Tablet-first Material 3 UI in Dutch, with navy and amber styling
+- Available in English, Dutch, German and French; follows the device language, or pick one in
+  Settings › Language (also under the per-app language in Android 13+ system settings)
+- Tablet-first Material 3 UI with navy and amber styling
 
 ## Install
 
@@ -35,7 +37,7 @@ computer:
 adb install -r nzbplus-v0.0.1.apk
 ```
 
-Then open **Instellingen**, add your news server and press **Test verbinding**.
+Then open **Settings**, add your news server and press **Test connection**.
 
 ## Build
 
@@ -91,8 +93,9 @@ git tag v0.0.2 && git push origin v0.0.2
 
 CI then builds a release APK and an Android App Bundle (`.aab`, for Google Play), signed with the
 key from the repository secrets `NZBPLUS_KEYSTORE_BASE64`, `NZBPLUS_KEYSTORE_PASSWORD`,
-`NZBPLUS_KEY_ALIAS` and `NZBPLUS_KEY_PASSWORD`, and attaches both to a new GitHub release.
-Release builds are minified with R8 (keep rules in `app/proguard-rules.pro`).
+`NZBPLUS_KEY_ALIAS` and `NZBPLUS_KEY_PASSWORD`, and attaches both to a new GitHub release. Every
+Gradle step also gets `NZBPLUS_UNLOCK_HASH` (see [Monetisation](#monetisation)). Release builds are
+minified with R8 (keep rules in `app/proguard-rules.pro`).
 
 ## Google Play
 
@@ -105,15 +108,62 @@ sources are in [`docs/PLAY_STORE.md`](docs/PLAY_STORE.md). The privacy policy is
 > The repository uses SHA-256 git object IDs, which `actions/checkout` cannot fetch, so the workflow
 > checks out with plain `git` commands.
 
+## Monetisation
+
+A subscription model is **prepared but switched off**. Everything hangs off one constant,
+`BillingConfig.ENABLED` in `app/src/main/kotlin/nl/milzor/nzbplus/billing/BillingConfig.kt`:
+
+| | `ENABLED = false` (current builds) | `ENABLED = true` |
+|---|---|---|
+| Adding NZBs | Unlimited | Free tier: `FREE_NZBS_PER_DAY = 1`, counter resets at local midnight |
+| Paywall, premium chip, Settings → Subscription | Not shown | Shown |
+| Google Play Billing | `BillingClient` is never created | Subscription `nzbplus_premium`, base plan `monthly` (€3/month), offer `trial-7d` |
+| Gift code | Not shown | Settings → Subscription, checked against `BuildConfig.UNLOCK_HASH` |
+
+How it fits together (package `billing/`):
+
+- `BillingFeature.create()` reads the switch. The app container always wraps the engine with
+  `BillingFeature.gate()` (`GatedDownloadManager`), so the picker, open/share intents and the
+  watched folder all pass the same add gate. With billing off that gate lets everything through.
+- `EntitlementManager` combines Play Billing (`PlayBillingSource`, Play Billing Library 9.2.1), the
+  gift-code flag, a 14-day offline cache and the daily counter. `EntitlementResolver` holds the
+  pure rules. Jobs already in the queue are never blocked.
+- Purchases are acknowledged, pending and on-hold subscriptions do not unlock Premium, and builds
+  without Google Play (sideloaded, GitHub releases) show "not available" while the free tier and
+  gift codes keep working. Verification is client-side only (`queryPurchasesAsync()`).
+- Gift codes: only a PBKDF2-SHA256 hash is built in, never the code. The input is trimmed,
+  compared in constant time off the main thread, and limited to 5 tries per minute.
+
+The hash comes from the environment variable `NZBPLUS_UNLOCK_HASH` (CI secret of the same name) or
+from `unlockHash=` in `~/.android/nzbplus-release.properties`; without either, gift codes are off.
+Generate one without the code ending up in your shell history:
+
+```sh
+python3 -c 'import base64,getpass,hashlib,os; c=getpass.getpass("Code: ").strip().encode(); s=os.urandom(16); n=600000; print("pbkdf2-sha256$%d$%s$%s" % (n, base64.b64encode(s).decode(), base64.b64encode(hashlib.pbkdf2_hmac("sha256", c, s, n, 32)).decode()))'
+```
+
+To switch it on: create the product in Play Console (see "In Play Console aanmaken" in
+[docs/PLAY_STORE.md](docs/PLAY_STORE.md)), set `ENABLED = true`, and ship through a Play test track.
+
 ## Project layout
 
 | Path | What |
 |---|---|
 | `core/` | Pure Kotlin/JVM: NZB parser, yEnc decoder, NNTP client, download engine, par2/unrar wrappers. Shared contracts are in `core/api/Contracts.kt`. |
 | `app/` | Android app: Compose UI (`ui/`), foreground service, settings (DataStore), storage, `.nzb` import |
+| `app/src/main/res/values*/` | Strings: English in `values/`, translations in `values-nl/`, `values-de/` and `values-fr/` |
 | `app/src/main/jniLibs/` | `par2` (par2cmdline-turbo) and `unrar` built for Android, packaged as `lib*.so` |
 | `tools/native/` | Script that rebuilds those binaries with the Android NDK |
 | `docs/` | Build plan and icon sources |
+
+### Translations
+
+All user-facing text lives in string resources (`strings.xml`, `strings_platform.xml` and
+`strings_messages.xml`). `:core` has no Android resources, so it reports messages as a
+`UserMessage` (a `MessageKey` plus arguments, see `core/api/UserMessage.kt`) and the app turns
+them into text in `ui/text/Messages.kt`. To add a message, add a key at the end of `MessageKey`,
+map it in `Messages.kt` and add the string to all four `values*` folders; `MessagesTest` fails when
+one is missing. Lint (`./gradlew :app:lintDebug`) reports missing or extra translations.
 
 Post-processing works the way SABnzbd does it: NZB+ starts the bundled `par2` and `unrar`
 executables from the app's native library folder.

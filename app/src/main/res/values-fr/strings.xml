@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome">Bienvenue dans NZB+</string>
+
+    <!-- Navigation -->
+    <string name="nav_queue">File d\'attente</string>
+    <string name="nav_history">Historique</string>
+    <string name="nav_settings">Paramètres</string>
+
+    <!-- Status bar -->
+    <string name="status_speed">Vitesse</string>
+    <string name="status_remaining">Restant</string>
+    <string name="status_eta">Temps restant</string>
+    <string name="status_eta_clock">fin à %1$s</string>
+    <string name="status_connections">Connexions</string>
+    <string name="status_free_space">Espace libre</string>
+    <string name="status_paused_all">En pause</string>
+    <string name="speed_unlimited">illimitée</string>
+    <string name="speed_limit_label">Limite : %1$s</string>
+    <string name="speed_custom">Personnalisée…</string>
+    <string name="speed_custom_title">Limite de vitesse</string>
+    <string name="speed_custom_body">Vitesse de téléchargement maximale en %1$s. Indiquez 0 pour ne pas limiter.</string>
+    <string name="speed_custom_field">Limite</string>
+
+    <!-- General actions -->
+    <string name="action_pause_all">Tout mettre en pause</string>
+    <string name="action_resume_all">Reprendre</string>
+    <string name="action_pause">Mettre en pause</string>
+    <string name="action_resume">Reprendre</string>
+    <string name="action_delete">Supprimer</string>
+    <string name="action_edit">Modifier</string>
+    <string name="action_cancel">Annuler</string>
+    <string name="action_save">Enregistrer</string>
+    <string name="action_apply">Appliquer</string>
+    <string name="action_add">Ajouter</string>
+    <string name="action_close">Fermer</string>
+    <string name="action_retry">Réessayer</string>
+    <string name="action_more">Actions pour %1$s</string>
+    <string name="action_increase">Augmenter</string>
+    <string name="action_decrease">Diminuer</string>
+    <string name="action_failed">Échec de l\'action : %1$s</string>
+    <string name="action_add_nzb">Ajouter un NZB</string>
+
+    <!-- Job status -->
+    <string name="status_queued">En attente</string>
+    <string name="status_fetching">Récupération</string>
+    <string name="status_downloading">Téléchargement</string>
+    <string name="status_paused">En pause</string>
+    <string name="status_verifying">Vérification</string>
+    <string name="status_repairing">Réparation</string>
+    <string name="status_extracting">Extraction</string>
+    <string name="status_moving">Déplacement</string>
+    <string name="status_completed">Terminé</string>
+    <string name="status_failed">Échec</string>
+
+    <!-- Priority -->
+    <string name="priority">Priorité</string>
+    <string name="priority_force">Forcée</string>
+    <string name="priority_high">Haute</string>
+    <string name="priority_normal">Normale</string>
+    <string name="priority_low">Basse</string>
+
+    <!-- Queue -->
+    <plurals name="queue_summary">
+        <item quantity="one">%1$d tâche · %2$s restant</item>
+        <item quantity="many">%1$d tâches · %2$s restants</item>
+        <item quantity="other">%1$d tâches · %2$s restants</item>
+    </plurals>
+    <string name="queue_empty_hint">La file d\'attente est vide. Ajoutez un fichier NZB et NZB+ le récupérera pour vous sur Usenet.</string>
+    <string name="column_name">Nom</string>
+    <string name="column_progress">Progression</string>
+    <string name="column_speed_eta">Vitesse · durée</string>
+    <string name="eta_left">encore %1$s</string>
+    <plurals name="files_done">
+        <item quantity="one">%1$d/%2$d fichier</item>
+        <item quantity="many">%1$d/%2$d fichiers</item>
+        <item quantity="other">%1$d/%2$d fichiers</item>
+    </plurals>
+    <plurals name="missing_articles">
+        <item quantity="one">%1$d article manquant</item>
+        <item quantity="many">%1$d articles manquants</item>
+        <item quantity="other">%1$d articles manquants</item>
+    </plurals>
+    <string name="move_top">Placer en haut</string>
+    <string name="move_up">Monter</string>
+    <string name="move_down">Descendre</string>
+    <string name="move_bottom">Placer en bas</string>
+    <string name="delete_job_title">Supprimer la tâche ?</string>
+    <string name="delete_history_title">Retirer de l\'historique ?</string>
+    <string name="delete_files_too">Supprimer aussi les fichiers téléchargés</string>
+
+    <!-- Add NZB -->
+    <plurals name="add_nzb_title">
+        <item quantity="one">Ajouter %1$d NZB</item>
+        <item quantity="many">Ajouter %1$d NZB</item>
+        <item quantity="other">Ajouter %1$d NZB</item>
+    </plurals>
+    <string name="add_nzb_files">Fichiers</string>
+    <string name="add_nzb_more">et %1$d de plus</string>
+    <string name="field_name">Nom</string>
+    <string name="field_category">Catégorie</string>
+    <string name="category_none">Aucune catégorie</string>
+    <string name="field_archive_password">Mot de passe de l\'archive (facultatif)</string>
+    <string name="field_archive_password_hint">Pour les archives RAR ou 7z chiffrées</string>
+    <string name="password_show">Afficher le mot de passe</string>
+    <string name="password_hide">Masquer le mot de passe</string>
+    <plurals name="nzb_added">
+        <item quantity="one">%1$d NZB ajouté à la file d\'attente</item>
+        <item quantity="many">%1$d NZB ajoutés à la file d\'attente</item>
+        <item quantity="other">%1$d NZB ajoutés à la file d\'attente</item>
+    </plurals>
+    <string name="nzb_add_failed">Impossible d\'ajouter %1$s : %2$s</string>
+    <string name="nzb_read_failed">Impossible de lire le fichier</string>
+
+    <!-- History -->
+    <plurals name="jobs">
+        <item quantity="one">%1$d tâche</item>
+        <item quantity="many">%1$d tâches</item>
+        <item quantity="other">%1$d tâches</item>
+    </plurals>
+    <string name="history_summary">%1$s · %2$s · %3$d terminées, %4$d en échec</string>
+    <string name="history_clear_all">Tout effacer</string>
+    <string name="history_clear_title">Effacer l\'historique ?</string>
+    <string name="history_clear_body">Toutes les tâches sont retirées de l\'historique. Les fichiers téléchargés sont conservés.</string>
+    <string name="history_downloaded_in">téléchargé en %1$s</string>
+    <string name="history_show_log">Afficher le journal de traitement</string>
+    <string name="history_hide_log">Masquer le journal de traitement</string>
+    <string name="history_no_log">Aucune étape de traitement enregistrée.</string>
+    <string name="history_retried">%1$s est de nouveau dans la file d\'attente</string>
+    <string name="history_empty">Rien de téléchargé pour l\'instant</string>
+    <string name="history_empty_hint">Les téléchargements terminés ou en échec apparaissent ici, avec le journal de vérification, de réparation et d\'extraction.</string>
+    <string name="step_download">Téléchargement</string>
+    <string name="step_verify">Vérification</string>
+    <string name="step_repair">Réparation</string>
+    <string name="step_extract">Extraction</string>
+    <string name="step_cleanup">Nettoyage</string>
+    <string name="step_move">Déplacement</string>
+
+    <!-- Settings -->
+    <string name="settings_summary">Serveurs, dossiers et traitement</string>
+    <string name="settings_servers">Serveurs</string>
+    <string name="settings_servers_hint">Fournisseurs Usenet, plus petit numéro de priorité en premier</string>
+    <string name="settings_servers_empty">Aucun serveur pour l\'instant. Ajoutez votre fournisseur Usenet pour pouvoir télécharger.</string>
+    <string name="server_add">Serveur</string>
+    <string name="server_add_title">Ajouter un serveur</string>
+    <string name="server_edit_title">Modifier le serveur</string>
+    <plurals name="server_summary">
+        <item quantity="one">%1$d connexion · priorité %2$d</item>
+        <item quantity="many">%1$d connexions · priorité %2$d</item>
+        <item quantity="other">%1$d connexions · priorité %2$d</item>
+    </plurals>
+    <plurals name="server_retention">
+        <item quantity="one">%1$d jour de rétention</item>
+        <item quantity="many">%1$d jours de rétention</item>
+        <item quantity="other">%1$d jours de rétention</item>
+    </plurals>
+    <string name="server_remove_title">Supprimer le serveur ?</string>
+    <string name="server_remove_body">%1$s sera supprimé de NZB+.</string>
+    <string name="server_test">Tester la connexion</string>
+    <string name="server_testing">Test de la connexion…</string>
+    <string name="server_test_ok">Connexion réussie</string>
+    <string name="server_test_failed">Échec de la connexion</string>
+    <string name="field_server_name">Nom</string>
+    <string name="field_server_name_hint">Mon fournisseur</string>
+    <string name="field_host">Hôte</string>
+    <string name="field_port">Port</string>
+    <string name="field_username">Nom d\'utilisateur</string>
+    <string name="field_password">Mot de passe</string>
+    <string name="field_connections">Connexions</string>
+    <string name="field_priority">Priorité</string>
+    <string name="field_priority_hint">La priorité 0 est utilisée en premier ; les numéros plus élevés sont des serveurs de secours. Rétention en jours, 0 signifie inconnue.</string>
+    <string name="field_retention">Rétention</string>
+    <string name="field_enabled">Activé</string>
+    <string name="field_trust_all">Faire confiance à tous les certificats</string>
+    <string name="field_trust_all_hint">Uniquement pour les serveurs avec un certificat auto-signé ou expiré. Moins sûr.</string>
+    <string name="settings_categories">Catégories</string>
+    <string name="settings_categories_hint">Chaque catégorie a son propre sous-dossier</string>
+    <string name="field_category_name">Catégorie</string>
+    <string name="field_category_folder">Dossier</string>
+    <string name="field_category_folder_hint">identique au nom</string>
+    <string name="category_add">Ajouter une catégorie</string>
+    <string name="settings_folder">Dossier de destination</string>
+    <string name="settings_folder_hint">Emplacement des téléchargements terminés</string>
+    <string name="folder_default_hint">Dossier par défaut dans Téléchargements</string>
+    <string name="folder_custom_hint">Dossier choisi</string>
+    <string name="folder_pick">Choisir un dossier</string>
+    <string name="folder_reset">Utiliser le dossier par défaut</string>
+    <string name="settings_processing">Traitement et réseau</string>
+    <string name="setting_delete_archives">Supprimer les archives après l\'extraction</string>
+    <string name="setting_delete_archives_hint">Supprime les fichiers RAR, 7z et zip une fois l\'extraction réussie</string>
+    <string name="setting_delete_par2">Supprimer les fichiers par2</string>
+    <string name="setting_delete_par2_hint">Après une vérification ou une réparation réussie</string>
+    <string name="setting_wifi_only">Télécharger uniquement en Wi-Fi</string>
+    <string name="setting_wifi_only_hint">Se met en pause automatiquement sur les données mobiles</string>
+    <string name="setting_max_retries">Nombre maximal de tentatives</string>
+    <string name="setting_max_retries_hint">Par article, avant d\'essayer un autre serveur</string>
+    <string name="settings_watch">Dossier surveillé</string>
+    <string name="settings_watch_hint">Les fichiers NZB de ce dossier sont ajoutés automatiquement</string>
+    <string name="watch_none">Aucun dossier choisi</string>
+    <string name="watch_none_hint">Par exemple Download/NZB-watch</string>
+    <string name="watch_custom_hint">Les fichiers ajoutés vont dans le sous-dossier « %1$s », les fichiers non valides dans « %2$s ». Un sous-dossier portant le nom d\'une catégorie reçoit cette catégorie.</string>
+    <string name="watch_pick">Choisir un dossier</string>
+    <string name="watch_clear">Effacer</string>
+    <string name="watch_scan_now">Analyser maintenant</string>
+    <string name="watch_interval">Intervalle d\'analyse</string>
+    <string name="watch_interval_hint">Tant que l\'appli est ouverte ; sinon toutes les 15 minutes</string>
+    <string name="watch_permission_failed">Impossible d\'obtenir un accès permanent à ce dossier</string>
+    <plurals name="watch_added_notification">
+        <item quantity="one">%d NZB ajouté depuis le dossier surveillé</item>
+        <item quantity="many">%d NZB ajoutés depuis le dossier surveillé</item>
+        <item quantity="other">%d NZB ajoutés depuis le dossier surveillé</item>
+    </plurals>
+    <string name="watch_added_notification_text">Ouvrez NZB+ pour lancer le téléchargement</string>
+    <string name="watch_status_scanning">Analyse en cours…</string>
+    <plurals name="watch_status_added">
+        <item quantity="one">%1$d ajouté</item>
+        <item quantity="many">%1$d ajoutés</item>
+        <item quantity="other">%1$d ajoutés</item>
+    </plurals>
+    <plurals name="watch_status_failed">
+        <item quantity="one">%1$d en échec</item>
+        <item quantity="many">%1$d en échec</item>
+        <item quantity="other">%1$d en échec</item>
+    </plurals>
+    <string name="watch_status_none">aucun nouveau fichier</string>
+    <string name="watch_status_line">Dernière analyse %1$s – %2$s</string>
+    <string name="settings_language">Langue</string>
+    <string name="settings_language_hint">La langue de NZB+. Système suit la langue de votre appareil.</string>
+    <string name="language_system">Système</string>
+
+    <!-- Formatting: units, durations and dates -->
+    <string name="unit_b">o</string>
+    <string name="unit_kb">Ko</string>
+    <string name="unit_mb">Mo</string>
+    <string name="unit_gb">Go</string>
+    <string name="unit_tb">To</string>
+    <string name="unit_pb">Po</string>
+    <string name="duration_days_hours">%1$dj %2$02dh</string>
+    <string name="duration_hours_minutes">%1$dh %2$02dmin</string>
+    <string name="duration_minutes_seconds">%1$dmin %2$02ds</string>
+    <string name="duration_seconds">%1$ds</string>
+    <string name="date_today">aujourd\'hui %1$s</string>
+    <string name="date_yesterday">hier %1$s</string>
+</resources>

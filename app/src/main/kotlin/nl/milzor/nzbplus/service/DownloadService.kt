@@ -1,5 +1,6 @@
 package nl.milzor.nzbplus.service
 
+import android.content.Context
 import android.app.ForegroundServiceStartNotAllowedException
 import android.app.Service
 import android.content.Intent
@@ -13,6 +14,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import nl.milzor.nzbplus.app.AppLanguage
 import nl.milzor.nzbplus.app.NzbPlusApplication
 
 /**
@@ -25,6 +27,11 @@ import nl.milzor.nzbplus.app.NzbPlusApplication
  * tells the user and stops the service in time.
  */
 class DownloadService : Service() {
+
+  /** Notifications in the in-app language below Android 13 (see [AppLanguage]). */
+  override fun attachBaseContext(newBase: Context) {
+    super.attachBaseContext(AppLanguage.wrap(newBase))
+  }
 
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
   private lateinit var session: TransferSession

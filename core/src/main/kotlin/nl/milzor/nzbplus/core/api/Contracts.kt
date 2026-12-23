@@ -18,7 +18,13 @@ interface NzbParser {
   fun parse(input: InputStream): NzbDocument
 }
 
-class NzbParseException(message: String, cause: Throwable? = null) : Exception(message, cause)
+class NzbParseException(
+  message: String,
+  cause: Throwable? = null,
+  override val userMessage: UserMessage? = null,
+) : Exception(message, cause), HasUserMessage {
+  constructor(userMessage: UserMessage, cause: Throwable? = null) : this(userMessage.toString(), cause, userMessage)
+}
 
 /** One decoded yEnc part. Offsets are 0-based and [end] is exclusive. */
 class YencPart(
@@ -75,26 +81,36 @@ interface NntpConnectionFactory {
   fun create(server: ServerConfig): NntpConnection
 }
 
-open class NntpException(message: String, cause: Throwable? = null) : Exception(message, cause)
+open class NntpException(
+  message: String,
+  cause: Throwable? = null,
+  override val userMessage: UserMessage? = null,
+) : Exception(message, cause), HasUserMessage {
+  constructor(userMessage: UserMessage, cause: Throwable? = null) : this(userMessage.toString(), cause, userMessage)
+}
 
 class ArticleNotFoundException(val messageId: String) : NntpException("Article not found: <$messageId>")
 
-class NntpAuthException(message: String) : NntpException(message)
+class NntpAuthException(message: String, userMessage: UserMessage? = null) : NntpException(message, null, userMessage) {
+  constructor(userMessage: UserMessage) : this(userMessage.toString(), userMessage)
+}
 
 // ---------------------------------------------------------------- post-processing
 
 /** Reports progress of a long running step, as fraction 0..1 plus an optional detail line. */
 fun interface ProgressListener {
-  fun onProgress(fraction: Float, detail: String)
+  fun onProgress(fraction: Float, detail: UserMessage?)
 }
 
 data class Par2Result(
   val ok: Boolean,
   /** True when files were damaged and repair succeeded. */
   val repaired: Boolean,
-  val message: String,
+  val message: UserMessage? = null,
   val damagedFiles: List<String> = emptyList(),
   val missingFiles: List<String> = emptyList(),
+  /** Extra recovery blocks par2 asked for when repair was not possible. */
+  val neededBlocks: Int? = null,
 )
 
 interface Par2Processor {
@@ -104,7 +120,7 @@ interface Par2Processor {
 
 data class ExtractResult(
   val ok: Boolean,
-  val message: String,
+  val message: UserMessage? = null,
   val extractedFiles: List<File> = emptyList(),
   val wrongPassword: Boolean = false,
 )
@@ -162,13 +178,28 @@ data class QueueItem(
   val password: String? = null,
   /** Progress of the current post-processing step, 0..1. */
   val stageProgress: Float = 0f,
-  val stageDetail: String = "",
+  val stageDetail: UserMessage? = null,
 ) {
   val progress: Float get() = if (totalBytes == 0L) 0f else downloadedBytes.toFloat() / totalBytes
 }
 
+/**
+ * One line of a job's post-processing log. [step] and [detail] are set by this version; [stage] and
+ * [message] hold the (Dutch) text that history.json from versions before 0.0.3 contains, and are
+ * only shown when [step] or [detail] is missing.
+ */
 @Serializable
-data class StageLog(val stage: String, val ok: Boolean, val message: String, val seconds: Long = 0)
+data class StageLog(
+  val stage: String = "",
+  val ok: Boolean,
+  val message: String = "",
+  val seconds: Long = 0,
+  val step: Step? = null,
+  val detail: UserMessage? = null,
+) {
+  constructor(step: Step, ok: Boolean, detail: UserMessage, seconds: Long = 0) :
+    this("", ok, "", seconds, step, detail)
+}
 
 @Serializable
 data class HistoryItem(
@@ -181,8 +212,10 @@ data class HistoryItem(
   val downloadSeconds: Long = 0,
   /** Final location of the files; may be a content:// URI on Android. */
   val path: String = "",
+  /** Failure text written by versions before 0.0.3; shown when [failure] is null. */
   val failMessage: String? = null,
   val stages: List<StageLog> = emptyList(),
+  val failure: UserMessage? = null,
 )
 
 data class GlobalStatus(
@@ -194,7 +227,7 @@ data class GlobalStatus(
   val etaSeconds: Long? = null,
   val activeConnections: Int = 0,
   val freeSpaceBytes: Long? = null,
-  val lastError: String? = null,
+  val lastError: UserMessage? = null,
 )
 
 interface DownloadManager {
@@ -252,7 +285,7 @@ interface SettingsRepository {
   suspend fun update(transform: (AppSettings) -> AppSettings)
 }
 
-data class ServerTestResult(val ok: Boolean, val message: String)
+data class ServerTestResult(val ok: Boolean, val message: UserMessage)
 
 interface ServerTester {
   suspend fun test(server: ServerConfig): ServerTestResult

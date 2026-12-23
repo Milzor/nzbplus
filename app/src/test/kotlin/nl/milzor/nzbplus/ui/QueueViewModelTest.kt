@@ -1,5 +1,6 @@
 package nl.milzor.nzbplus.ui
 
+import nl.milzor.nzbplus.core.api.UserMessage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -58,7 +59,7 @@ class QueueViewModelTest {
 
     assertEquals(listOf("Een", "Twee"), dm.queue.value.map { it.name })
     assertEquals(null, dm.queue.value.first().password)
-    assertEquals(QueueEvent.AddFailed("Kapot", "weg"), viewModel.events.first())
+    assertEquals(QueueEvent.AddFailed("Kapot", UserMessage.text("weg")), viewModel.events.first())
     assertEquals(QueueEvent.Added(2), viewModel.events.first())
   }
 

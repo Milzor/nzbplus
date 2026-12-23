@@ -1,5 +1,6 @@
 package nl.milzor.nzbplus.ui.settings
 
+import nl.milzor.nzbplus.core.api.toUserMessage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import java.util.UUID
@@ -84,7 +85,7 @@ class SettingsViewModel(
           } catch (e: CancellationException) {
             throw e
           } catch (e: Exception) {
-            ServerTestState.Done(ServerTestResult(false, e.message ?: e.javaClass.simpleName))
+            ServerTestState.Done(ServerTestResult(false, e.toUserMessage()))
           }
       }
   }

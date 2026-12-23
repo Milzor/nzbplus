@@ -1,5 +1,7 @@
 package nl.milzor.nzbplus.service
 
+import nl.milzor.nzbplus.ui.text.failureText
+import nl.milzor.nzbplus.ui.text.strings
 import android.Manifest
 import android.app.Notification
 import android.app.PendingIntent
@@ -77,7 +79,7 @@ object DownloadNotifications {
     val ok = item.status == JobStatus.COMPLETED
     val title = context.getString(if (ok) R.string.notification_completed else R.string.notification_failed, item.name)
     val text = if (ok) item.path.ifBlank { context.getString(R.string.notification_completed_text) }
-    else item.failMessage ?: context.getString(R.string.notification_failed_text)
+    else context.strings().failureText(item) ?: context.getString(R.string.notification_failed_text)
     val notification = NotificationCompat.Builder(context, CHANNEL_RESULTS)
       .setSmallIcon(R.drawable.ic_stat_download)
       .setContentTitle(title)

@@ -32,12 +32,16 @@ import nl.milzor.nzbplus.QueueKey
 import nl.milzor.nzbplus.R
 import nl.milzor.nzbplus.SettingsKey
 import nl.milzor.nzbplus.TopLevelKey
+import nl.milzor.nzbplus.billing.BillingPort
 import nl.milzor.nzbplus.core.api.DownloadManager
 import nl.milzor.nzbplus.core.api.ServerTester
 import nl.milzor.nzbplus.core.api.SettingsRepository
 import nl.milzor.nzbplus.selectTopLevel
 import nl.milzor.nzbplus.ui.play.DemoBanner
 import nl.milzor.nzbplus.ui.play.PlayPort
+import nl.milzor.nzbplus.ui.billing.BillingEventToasts
+import nl.milzor.nzbplus.ui.billing.PaywallSheet
+import nl.milzor.nzbplus.ui.billing.PremiumChip
 import nl.milzor.nzbplus.ui.status.StatusHeader
 import nl.milzor.nzbplus.ui.status.StatusViewModel
 import nl.milzor.nzbplus.watch.WatchFolderPort
@@ -48,6 +52,7 @@ data class UiDependencies(
   val settings: SettingsRepository,
   val serverTester: ServerTester,
   val watchFolder: WatchFolderPort = WatchFolderPort.None,
+  val billing: BillingPort = BillingPort.None,
   val play: PlayPort = PlayPort.None,
 )
 
@@ -75,11 +80,26 @@ fun NzbPlusApp(deps: UiDependencies, modifier: Modifier = Modifier) {
         onResumeAll = statusViewModel::resumeAll,
         onSetSpeedLimit = statusViewModel::setSpeedLimit,
         onDismissError = statusViewModel::dismissError,
+        badge =
+          if (deps.billing.enabled) {
+            {
+              val entitlement by deps.billing.entitlement.collectAsStateWithLifecycle()
+              PremiumChip(entitlement, onClick = deps.billing::showPaywall)
+            }
+          } else {
+            null
+          },
       )
       DemoBanner(deps.play)
     },
   ) {
     MainNavigation(backStack = backStack, deps = deps)
+  }
+
+  if (deps.billing.enabled) {
+    val paywall by deps.billing.paywallVisible.collectAsStateWithLifecycle()
+    if (paywall) PaywallSheet(deps.billing, onDismiss = deps.billing::dismissPaywall)
+    BillingEventToasts(deps.billing)
   }
 }
 

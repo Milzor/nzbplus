@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_progress_name">Téléchargements</string>
+    <string name="channel_progress_description">Progression des téléchargements en cours</string>
+    <string name="channel_results_name">Téléchargements terminés</string>
+    <string name="channel_results_description">Vous prévient quand un téléchargement est terminé ou a échoué</string>
+    <string name="action_continue">Continuer</string>
+    <string name="action_not_now">Pas maintenant</string>
+    <string name="action_open_settings">Ouvrir les paramètres</string>
+    <string name="notification_completed">Terminé : %1$s</string>
+    <string name="notification_failed">Échec : %1$s</string>
+    <string name="notification_completed_text">Téléchargement terminé</string>
+    <string name="notification_failed_text">Échec du téléchargement</string>
+    <string name="notification_permission_title">Notifications</string>
+    <string name="notification_permission_rationale">NZB+ affiche la progression des téléchargements et vous prévient quand un téléchargement est terminé ou a échoué.</string>
+    <string name="notification_permission_denied">Les notifications sont désactivées. Activez-les dans les paramètres pour voir la progression et les téléchargements terminés.</string>
+    <string name="import_added_one">%1$s ajouté à la file d\'attente</string>
+    <string name="import_added_many">%1$d fichiers NZB ajoutés à la file d\'attente</string>
+    <string name="import_failed_generic">Impossible d\'ajouter le fichier NZB</string>
+    <plurals name="notif_queue_count">
+        <item quantity="one">%1$d en attente</item>
+        <item quantity="many">%1$d en attente</item>
+        <item quantity="other">%1$d en attente</item>
+    </plurals>
+    <string name="notif_queue_empty">La file d\'attente est vide</string>
+    <string name="notif_waiting_wifi">En attente du Wi-Fi · %1$s</string>
+    <string name="notif_paused">En pause · %1$s</string>
+    <string name="notif_job_paused">Tâche en pause · %1$s</string>
+    <string name="notif_fetching">Récupération · %1$s</string>
+    <string name="storage_internal">Stockage interne</string>
+</resources>

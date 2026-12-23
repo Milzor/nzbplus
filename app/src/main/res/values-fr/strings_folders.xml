@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="folder_root_blocked_hint">Android n\'autorise pas le dossier Download lui-même. Choisissez un sous-dossier, comme Download/NZB+, ou créez-en un via ⋮ › Nouveau dossier.</string>
+</resources>

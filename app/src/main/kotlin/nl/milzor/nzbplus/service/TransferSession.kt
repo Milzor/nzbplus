@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import nl.milzor.nzbplus.app.AppContainer
+import nl.milzor.nzbplus.ui.text.strings
 
 /**
  * What the UIDT job and the dataSync service have in common: while the queue needs a transfer it
@@ -36,7 +37,7 @@ internal class TransferSession(
     val dm = container.engineManager
     return DownloadNotifications.progress(
       context,
-      DownloadState.snapshot(dm.queue.value, dm.status.value, container.wifiOnlyPolicy.waitingForWifi.value),
+      DownloadState.snapshot(dm.queue.value, dm.status.value, container.wifiOnlyPolicy.waitingForWifi.value, context.strings()),
     )
   }
 
@@ -44,11 +45,12 @@ internal class TransferSession(
   fun launchIn(scope: CoroutineScope): Job = scope.launch {
     val dm = container.engineManager
     val waiting = container.wifiOnlyPolicy.waitingForWifi
+    val strings = context.strings()
     DownloadNotifications.cancelNotice(context)
 
     // Notification: at most one update per second.
     launch {
-      combine(dm.queue, dm.status, waiting) { q, s, w -> DownloadState.snapshot(q, s, w) }
+      combine(dm.queue, dm.status, waiting) { q, s, w -> DownloadState.snapshot(q, s, w, strings) }
         .distinctUntilChanged()
         .conflate()
         .collect { snapshot ->

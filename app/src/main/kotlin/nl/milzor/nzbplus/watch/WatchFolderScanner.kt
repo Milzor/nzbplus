@@ -19,7 +19,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import nl.milzor.nzbplus.R
+import nl.milzor.nzbplus.core.api.HasUserMessage
+import nl.milzor.nzbplus.core.api.MessageKey
+import nl.milzor.nzbplus.core.api.UserMessage
 import nl.milzor.nzbplus.app.InvalidNzbException
+import nl.milzor.nzbplus.billing.FreeLimitReachedException
 import nl.milzor.nzbplus.app.NzbImporter
 import nl.milzor.nzbplus.core.api.Category
 import nl.milzor.nzbplus.core.api.SettingsRepository
@@ -41,6 +46,8 @@ class WatchFolderScanner(
   private val importer: NzbImporter,
   private val store: WatchFolderStore,
   private val clock: () -> Long = System::currentTimeMillis,
+  /** False when the free daily limit is used up: files then stay in the folder until it resets. */
+  private val canAdd: suspend () -> Boolean = { true },
 ) {
   private val context = context.applicationContext
   private val resolver: ContentResolver get() = context.contentResolver
@@ -84,7 +91,7 @@ class WatchFolderScanner(
         throw e
       } catch (e: Exception) {
         Log.w(TAG, "Scanning the watched folder failed", e)
-        WatchStatus(scannedAt = clock(), error = describe(e))
+        WatchStatus(scannedAt = clock(), errorMessage = describe(e))
       }
       _status.value = result
       store.setLastStatus(result)
@@ -94,10 +101,10 @@ class WatchFolderScanner(
 
   private suspend fun scanTree(tree: Uri, categories: List<Category>): WatchStatus {
     if (!StorageAccess.hasTreePermission(context, tree)) {
-      return WatchStatus(scannedAt = clock(), error = "geen toegang meer tot de map, kies hem opnieuw")
+      return WatchStatus(scannedAt = clock(), errorMessage = UserMessage.of(MessageKey.WATCH_NO_ACCESS))
     }
     val rootId = DocumentsContract.getTreeDocumentId(tree)
-    val top = list(tree, rootId, folder = "") ?: throw FileNotFoundException("map niet gevonden")
+    val top = list(tree, rootId, folder = "") ?: throw FileNotFoundException("folder not found")
     val subfolders = WatchFolderRules.categoryFolders(top, categories)
     val all = top + subfolders.flatMap { list(tree, it.documentId, folder = it.name).orEmpty() }
     val folderIds = subfolders.associate { it.name to it.documentId } + ("" to rootId)
@@ -110,8 +117,10 @@ class WatchFolderScanner(
     val newlyRemembered = LinkedHashSet<String>()
     var added = 0
     var failed = 0
-    var lastError: String? = null
+    var lastError: UserMessage? = null
+    var limitReached = ready.isNotEmpty() && !canAdd()
     for (entry in ready) {
+      if (limitReached) break
       currentCoroutineContext().ensureActive()
       val parentId = folderIds[entry.folder] ?: rootId
       val uri = DocumentsContract.buildDocumentUriUsingTree(tree, entry.documentId)
@@ -121,22 +130,30 @@ class WatchFolderScanner(
         if (!targets.moveAway(entry, parentId, PROCESSED_FOLDER, WatchFolderRules.IMPORTED_SUFFIX)) {
           newlyRemembered += WatchFolderRules.rememberKey(entry)
         }
+      } catch (e: FreeLimitReachedException) {
+        // Leave the file where it is; it is imported once the limit resets or Premium is active.
+        limitReached = true
       } catch (e: InvalidNzbException) {
         failed++
-        lastError = e.message
+        lastError = e.userMessage
         if (!targets.moveAway(entry, parentId, FAILED_FOLDER, ".mislukt")) {
           newlyRemembered += WatchFolderRules.rememberKey(entry)
         }
       } catch (e: IOException) {
         // Read error: leave the file, the next scan tries again.
         failed++
-        lastError = "${entry.name}: ${e.message ?: "kan niet worden gelezen"}"
+        lastError = UserMessage.of(
+          MessageKey.DETAIL,
+          entry.name,
+          (e as? HasUserMessage)?.userMessage ?: UserMessage.of(MessageKey.FILE_UNREADABLE),
+        )
       }
     }
 
     val keep = WatchFolderRules.pruneRemembered(remembered, all) + newlyRemembered
     if (keep != remembered) store.setRemembered(keep)
-    return WatchStatus(scannedAt = clock(), added = added, failed = failed, error = lastError)
+    val limitError = if (limitReached) context.getString(R.string.billing_watch_limit_reached) else null
+    return WatchStatus(scannedAt = clock(), added = added, failed = failed, error = limitError, errorMessage = lastError)
   }
 
   /** Children of [parentId] in one query, or null when the provider returns no cursor. */
@@ -169,7 +186,7 @@ class WatchFolderScanner(
         DocumentsContract.buildDocumentUriUsingTree(tree, rootId),
         Document.MIME_TYPE_DIR,
         name,
-      ) ?: throw IOException("map $name kan niet worden gemaakt")
+      ) ?: throw IOException("cannot create folder $name")
       DocumentsContract.getDocumentId(created)
     }
 
@@ -186,7 +203,7 @@ class WatchFolderScanner(
         val existing = namesIn(targetId)
         val unique = WatchFolderRules.uniqueName(name, existing)
         if (unique != name) {
-          uri = DocumentsContract.renameDocument(resolver, uri, unique) ?: throw IOException("hernoemen mislukt")
+          uri = DocumentsContract.renameDocument(resolver, uri, unique) ?: throw IOException("rename failed")
           name = unique
         }
         DocumentsContract.moveDocument(
@@ -194,7 +211,7 @@ class WatchFolderScanner(
           uri,
           DocumentsContract.buildDocumentUriUsingTree(tree, parentId),
           DocumentsContract.buildDocumentUriUsingTree(tree, targetId),
-        ) ?: throw IOException("verplaatsen mislukt")
+        ) ?: throw IOException("move failed")
         existing += name
         return true
       } catch (e: Exception) {
@@ -209,10 +226,11 @@ class WatchFolderScanner(
     }
   }
 
-  private fun describe(e: Exception): String = when (e) {
-    is SecurityException -> "geen toegang meer tot de map, kies hem opnieuw"
-    is FileNotFoundException, is IllegalArgumentException -> "map niet gevonden"
-    else -> e.message ?: "scannen mislukt"
+  private fun describe(e: Exception): UserMessage = when (e) {
+    is SecurityException -> UserMessage.of(MessageKey.WATCH_NO_ACCESS)
+    is FileNotFoundException, is IllegalArgumentException -> UserMessage.of(MessageKey.WATCH_FOLDER_NOT_FOUND)
+    is HasUserMessage -> e.userMessage ?: UserMessage.of(MessageKey.WATCH_SCAN_FAILED)
+    else -> e.message?.let(UserMessage::text) ?: UserMessage.of(MessageKey.WATCH_SCAN_FAILED)
   }
 
   private companion object {

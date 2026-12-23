@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import nl.milzor.nzbplus.R
+import nl.milzor.nzbplus.ui.text.text
 import nl.milzor.nzbplus.core.api.ServerConfig
 import nl.milzor.nzbplus.ui.components.DialogCard
 import nl.milzor.nzbplus.ui.theme.NzbTheme
@@ -79,7 +80,7 @@ private val ServerFormSaver =
     },
   )
 
-/** Add or edit a news server, with "Test verbinding". [initial] null means a new server. */
+/** Add or edit a news server, with "Test connection". [initial] null means a new server. */
 @Composable
 fun ServerDialog(
   initial: ServerConfig?,
@@ -106,7 +107,7 @@ fun ServerDialogContent(
   var showPassword by rememberSaveable { mutableStateOf(false) }
   var triedSave by rememberSaveable { mutableStateOf(false) }
   val errors = if (triedSave || form.host.isNotEmpty()) form.errors else emptySet()
-  // Hide the keyboard on "Test verbinding" so the result below the fields is visible.
+  // Hide the keyboard on "Test connection" so the result below the fields is visible.
   val focusManager = LocalFocusManager.current
 
   DialogCard(
@@ -249,7 +250,7 @@ private fun TestResult(state: ServerTestState) {
               stringResource(if (state.result.ok) R.string.server_test_ok else R.string.server_test_failed),
               style = MaterialTheme.typography.labelLarge,
             )
-            Text(state.result.message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
+            Text(state.result.message.text(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface)
           }
         }
       }

@@ -37,7 +37,9 @@ import nl.milzor.nzbplus.core.api.CompletedJobMover
 import nl.milzor.nzbplus.core.api.DownloadManager
 import nl.milzor.nzbplus.core.api.GlobalStatus
 import nl.milzor.nzbplus.core.api.HistoryItem
+import nl.milzor.nzbplus.core.api.HasUserMessage
 import nl.milzor.nzbplus.core.api.JobStatus
+import nl.milzor.nzbplus.core.api.MessageKey
 import nl.milzor.nzbplus.core.api.NntpAuthException
 import nl.milzor.nzbplus.core.api.NntpConnection
 import nl.milzor.nzbplus.core.api.NntpConnectionFactory
@@ -50,6 +52,10 @@ import nl.milzor.nzbplus.core.api.QueueItem
 import nl.milzor.nzbplus.core.api.ServerConfig
 import nl.milzor.nzbplus.core.api.SettingsRepository
 import nl.milzor.nzbplus.core.api.StageLog
+import nl.milzor.nzbplus.core.api.Step
+import nl.milzor.nzbplus.core.api.UserMessage
+import nl.milzor.nzbplus.core.api.UserMessageException
+import nl.milzor.nzbplus.core.api.toUserMessage
 import nl.milzor.nzbplus.core.api.YencDecoder
 import nl.milzor.nzbplus.core.api.YencPart
 
@@ -92,7 +98,7 @@ class DownloadEngine(
   private val jobs = mutableListOf<EngineJob>()
   private val historyEntries = mutableListOf<HistoryEntry>()
   private var globalPaused = false
-  private var lastError: String? = null
+  private var lastError: UserMessage? = null
   private var appSettings = AppSettings()
   private var queueDirty = false
   private var historyDirty = false
@@ -210,7 +216,7 @@ class DownloadEngine(
     ready.await()
     val doc = withContext(dispatcher) { parser.parse(nzb.inputStream()) }
     if (doc.files.isEmpty() || doc.files.all { it.segments.isEmpty() }) {
-      throw NzbParseException("Het NZB-bestand bevat geen bestanden")
+      throw NzbParseException(UserMessage.of(MessageKey.NZB_NO_FILES))
     }
     val (jobName, namePassword) = Naming.splitJobName(name)
     val id = "nzo_" + UUID.randomUUID().toString().replace("-", "").take(16)
@@ -343,7 +349,7 @@ class DownloadEngine(
     val meta = entry.meta ?: return
     if (entry.item.status != JobStatus.FAILED) return
     val (nzb, progress) = withContext(dispatcher) {
-      (store.readNzb(meta.id) ?: error("De downloadgegevens van deze job zijn niet meer aanwezig")) to
+      (store.readNzb(meta.id) ?: throw UserMessageException(UserMessage.of(MessageKey.JOB_DATA_MISSING))) to
         store.readProgress(meta.id)
     }
     lock.withLock {
@@ -481,7 +487,7 @@ class DownloadEngine(
       }
       if (tasks.isEmpty()) return@coroutineScope true
       if (router.lanes.isEmpty()) {
-        setError("Geen nieuwsserver ingesteld of ingeschakeld")
+        setError(UserMessage.of(MessageKey.NO_SERVERS))
         awaitCancellation()
       }
       for (task in tasks) dispatch(task)
@@ -495,7 +501,7 @@ class DownloadEngine(
       when (router.route(task)) {
         RouteResult.ROUTED -> Unit
         RouteResult.EXHAUSTED -> settle(task, null)
-        RouteResult.STALLED -> setErrorIfNone("Geen bereikbare nieuwsserver; de download wacht")
+        RouteResult.STALLED -> setErrorIfNone(UserMessage.of(MessageKey.NO_SERVER_REACHABLE))
       }
     }
 
@@ -538,7 +544,11 @@ class DownloadEngine(
             notOnServer(task, lane)
           } catch (e: NntpAuthException) {
             disconnect()
-            setError("Aanmelden bij ${lane.config.name} mislukt: ${e.message ?: "onbekende fout"}")
+            // "Login to X failed: 481 denied" rather than "...failed: Login failed: 481 denied".
+            val reason = errorText(e).let { m ->
+              m.args.firstOrNull()?.text?.takeIf { m.key == MessageKey.LOGIN_FAILED }?.let(UserMessage::text) ?: m
+            }
+            setError(UserMessage.of(MessageKey.LOGIN_FAILED_AT, lane.config.name, reason))
             for (lost in router.kill(lane)) settle(lost, null)
             dispatch(task)
             return
@@ -556,7 +566,7 @@ class DownloadEngine(
           } catch (e: Exception) {
             failures++
             if (connecting && failures >= 3) {
-              setError("Verbinding met ${lane.config.name} mislukt: ${e.message ?: e.javaClass.simpleName}")
+              setError(UserMessage.of(MessageKey.CONNECTION_FAILED_AT, lane.config.name, e.toUserMessage()))
             }
             transientFailure(task, lane, connecting)
             disconnect()
@@ -646,21 +656,25 @@ class DownloadEngine(
   private suspend fun onDiskError(e: DiskWriteException) {
     lock.withLock {
       globalPaused = true
-      lastError = "Schrijven naar de opslag mislukt (${e.message ?: "onbekende fout"}); downloads zijn gepauzeerd"
+      lastError = UserMessage.of(MessageKey.DISK_WRITE_FAILED, errorText(e))
       queueDirty = true
       publishLocked()
     }
     changed()
   }
 
-  private suspend fun setError(message: String) {
+  /** The exception's own message, or "unknown error" when it has none. */
+  private fun errorText(e: Throwable): UserMessage =
+    (e as? HasUserMessage)?.userMessage ?: e.message?.let(UserMessage::text) ?: UserMessage.of(MessageKey.UNKNOWN_ERROR)
+
+  private suspend fun setError(message: UserMessage) {
     lock.withLock {
       lastError = message
       publishLocked()
     }
   }
 
-  private suspend fun setErrorIfNone(message: String) {
+  private suspend fun setErrorIfNone(message: UserMessage) {
     lock.withLock {
       if (lastError == null) lastError = message
       publishLocked()
@@ -674,13 +688,15 @@ class DownloadEngine(
     if (job.phase == JobPhase.DOWNLOAD) {
       job.phase = JobPhase.POSTPROCESS
       val missing = job.missingArticles
-      val round = if (job.releasedPar2Sets.isEmpty()) "Download voltooid" else "Extra par2-blokken gedownload"
-      job.stages += StageLog(
-        stage = "Downloaden",
-        ok = true,
-        message = if (missing == 0) round else "$round; $missing artikelen ontbreken",
-        seconds = job.downloadMillis / 1000,
-      )
+      val extra = job.releasedPar2Sets.isNotEmpty()
+      val message = when {
+        missing == 0 -> UserMessage.of(if (extra) MessageKey.EXTRA_PAR2_DOWNLOADED else MessageKey.DOWNLOAD_COMPLETE)
+        else -> UserMessage.of(
+          if (extra) MessageKey.EXTRA_PAR2_DOWNLOADED_MISSING else MessageKey.DOWNLOAD_COMPLETE_MISSING,
+          missing,
+        )
+      }
+      job.stages += StageLog(Step.DOWNLOAD, ok = true, detail = message, seconds = job.downloadMillis / 1000)
       queueDirty = true
       launchPostProcess(job)
     }
@@ -690,7 +706,7 @@ class DownloadEngine(
   private fun launchPostProcess(job: EngineJob) {
     job.ppStatus = JobStatus.VERIFYING
     job.stageProgress = 0f
-    job.stageDetail = "Wacht op nabewerking"
+    job.stageDetail = UserMessage.of(MessageKey.WAITING_FOR_POSTPROCESS)
     val pp = engineScope.launch(start = CoroutineStart.LAZY) {
       val self = coroutineContext[Job]
       try {
@@ -705,7 +721,7 @@ class DownloadEngine(
     pp.start()
   }
 
-  private class PostProcessFailure(message: String) : Exception(message)
+  private class PostProcessFailure(message: UserMessage) : UserMessageException(message)
 
   private suspend fun runPostProcess(job: EngineJob) {
     val settings = lock.withLock { appSettings }
@@ -717,7 +733,7 @@ class DownloadEngine(
           job.releasedPar2Sets = job.releasedPar2Sets + needVolumes
           job.refreshHeld()
           job.phase = JobPhase.DOWNLOAD
-          job.stageDetail = ""
+          job.stageDetail = null
           job.stageProgress = 0f
           job.progressDirty = true
           queueDirty = true
@@ -734,13 +750,13 @@ class DownloadEngine(
     } catch (e: CancellationException) {
       throw e
     } catch (e: PostProcessFailure) {
-      finish(job, JobStatus.FAILED, dir.absolutePath, e.message)
+      finish(job, JobStatus.FAILED, dir.absolutePath, e.userMessage)
     } catch (e: Exception) {
-      finish(job, JobStatus.FAILED, dir.absolutePath, "Nabewerking mislukt: ${e.message ?: e.javaClass.simpleName}")
+      finish(job, JobStatus.FAILED, dir.absolutePath, UserMessage.of(MessageKey.POSTPROCESS_FAILED, e.toUserMessage()))
     }
   }
 
-  private suspend fun stage(job: EngineJob, status: JobStatus, detail: String) {
+  private suspend fun stage(job: EngineJob, status: JobStatus, detail: UserMessage) {
     lock.withLock {
       job.ppStatus = status
       job.stageDetail = detail
@@ -749,9 +765,9 @@ class DownloadEngine(
     }
   }
 
-  private suspend fun log(job: EngineJob, stage: String, ok: Boolean, message: String, startedAt: Long) {
+  private suspend fun log(job: EngineJob, step: Step, ok: Boolean, message: UserMessage, startedAt: Long) {
     lock.withLock {
-      job.stages += StageLog(stage, ok, message, (clock() - startedAt) / 1000)
+      job.stages += StageLog(step, ok, message, (clock() - startedAt) / 1000)
       queueDirty = true
     }
     requestSave(immediate = true)
@@ -759,8 +775,9 @@ class DownloadEngine(
 
   private fun progressFor(job: EngineJob, onRepair: (() -> Unit)? = null) = ProgressListener { fraction, detail ->
     job.stageProgress = fraction.coerceIn(0f, 1f)
-    if (detail.isNotEmpty()) job.stageDetail = detail
-    if (onRepair != null && detail.contains("repair", ignoreCase = true)) onRepair()
+    if (detail != null) job.stageDetail = detail
+    val phase = detail?.takeIf { it.key == MessageKey.DETAIL }?.args?.firstOrNull()?.message ?: detail
+    if (onRepair != null && phase?.key == MessageKey.PAR2_REPAIRING) onRepair()
   }
 
   /**
@@ -778,11 +795,7 @@ class DownloadEngine(
     if (sets.isEmpty() || processor == null) {
       if (missing > 0) {
         throw PostProcessFailure(
-          if (sets.isEmpty()) {
-            "Download onvolledig: $missing artikelen ontbreken en er zijn geen par2-bestanden om te repareren"
-          } else {
-            "Download onvolledig: $missing artikelen ontbreken en par2-reparatie is niet beschikbaar"
-          },
+          UserMessage.of(if (sets.isEmpty()) MessageKey.INCOMPLETE_NO_PAR2 else MessageKey.INCOMPLETE_NO_PAR2_TOOL, missing),
         )
       }
       return emptySet()
@@ -793,27 +806,29 @@ class DownloadEngine(
       if (main == null) {
         when {
           set.hasHeld -> needVolumes += set.name
-          missing > 0 -> throw PostProcessFailure("Reparatie niet mogelijk: het par2-bestand van ${set.name} ontbreekt")
+          missing > 0 -> throw PostProcessFailure(UserMessage.of(MessageKey.REPAIR_NO_PAR2_FILE, set.name))
         }
         continue
       }
       val repairing = missing > 0
-      stage(job, if (repairing) JobStatus.REPAIRING else JobStatus.VERIFYING, "Controleren met ${main.name}")
+      stage(job, if (repairing) JobStatus.REPAIRING else JobStatus.VERIFYING, UserMessage.of(MessageKey.VERIFYING_WITH, main.name))
       val t0 = clock()
       val result = processor.verifyAndRepair(dir, main, progressFor(job) { job.ppStatus = JobStatus.REPAIRING })
       when {
         result.ok -> {
-          val name = if (result.repaired) "Repareren" else "Controleren"
-          val message = result.message.ifBlank { if (result.repaired) "Gerepareerd" else "Alle bestanden zijn in orde" }
-          log(job, name, true, message, t0)
+          val step = if (result.repaired) Step.REPAIR else Step.VERIFY
+          val message = result.message
+            ?: UserMessage.of(if (result.repaired) MessageKey.REPAIRED else MessageKey.ALL_FILES_OK)
+          log(job, step, true, message, t0)
         }
         set.hasHeld -> {
-          log(job, "Controleren", false, "Reparatie heeft meer par2-blokken nodig; die worden opgehaald", t0)
+          log(job, Step.VERIFY, false, UserMessage.of(MessageKey.REPAIR_NEEDS_MORE_BLOCKS), t0)
           needVolumes += set.name
         }
         else -> {
-          log(job, "Repareren", false, result.message, t0)
-          throw PostProcessFailure("Reparatie mislukt: ${result.message.ifBlank { "te weinig par2-blokken" }}")
+          val reason = result.message ?: UserMessage.of(MessageKey.TOO_FEW_PAR2_BLOCKS)
+          log(job, Step.REPAIR, false, reason, t0)
+          throw PostProcessFailure(UserMessage.of(MessageKey.REPAIR_FAILED, reason))
         }
       }
     }
@@ -833,19 +848,19 @@ class DownloadEngine(
         val extractor = extractors.firstOrNull { it.canExtract(file) } ?: continue
         val volumes = withContext(dispatcher) { extractor.volumesOf(file, file.parentFile) } + file
         used += volumes
-        stage(job, JobStatus.EXTRACTING, "Uitpakken: ${file.name}")
+        stage(job, JobStatus.EXTRACTING, UserMessage.of(MessageKey.EXTRACTING_FILE, file.name))
         val t0 = clock()
         val result = extractor.extract(file, file.parentFile, password, progressFor(job))
         if (!result.ok) {
-          val reason = if (result.wrongPassword) {
-            if (password == null) "wachtwoord nodig" else "verkeerd wachtwoord"
-          } else {
-            result.message
+          val reason = when {
+            result.wrongPassword ->
+              UserMessage.of(if (password == null) MessageKey.PASSWORD_REQUIRED else MessageKey.WRONG_PASSWORD)
+            else -> result.message ?: UserMessage.of(MessageKey.UNKNOWN_ERROR)
           }
-          log(job, "Uitpakken", false, "${file.name}: $reason", t0)
-          throw PostProcessFailure("Uitpakken van ${file.name} mislukt: $reason")
+          log(job, Step.EXTRACT, false, UserMessage.of(MessageKey.DETAIL, file.name, reason), t0)
+          throw PostProcessFailure(UserMessage.of(MessageKey.EXTRACT_FAILED_FILE, file.name, reason))
         }
-        log(job, "Uitpakken", true, "${file.name}: ${result.extractedFiles.size} bestanden uitgepakt", t0)
+        log(job, Step.EXTRACT, true, UserMessage.of(MessageKey.DETAIL, file.name, UserMessage.of(MessageKey.FILES_EXTRACTED, result.extractedFiles.size)), t0)
         found += result.extractedFiles
       }
       if (depth == 0) candidates = found.filter { it.isFile }
@@ -863,26 +878,26 @@ class DownloadEngine(
       }
       count
     }
-    if (deleted > 0) log(job, "Opruimen", true, "$deleted bestanden verwijderd", t0)
+    if (deleted > 0) log(job, Step.CLEANUP, true, UserMessage.of(MessageKey.FILES_DELETED, deleted), t0)
   }
 
   private suspend fun moveToFinal(job: EngineJob, dir: File, s: AppSettings): String {
     val (name, category) = lock.withLock { job.name to job.category }
-    stage(job, JobStatus.MOVING, "Verplaatsen naar eindmap")
+    stage(job, JobStatus.MOVING, UserMessage.of(MessageKey.MOVING_TO_FINAL))
     val t0 = clock()
     val path = try {
       mover.move(dir, name, s.categories.find { it.name == category }, progressFor(job))
     } catch (e: CancellationException) {
       throw e
     } catch (e: Exception) {
-      log(job, "Verplaatsen", false, e.message ?: e.javaClass.simpleName, t0)
-      throw PostProcessFailure("Verplaatsen mislukt: ${e.message ?: e.javaClass.simpleName}")
+      log(job, Step.MOVE, false, e.toUserMessage(), t0)
+      throw PostProcessFailure(UserMessage.of(MessageKey.MOVE_FAILED, e.toUserMessage()))
     }
-    log(job, "Verplaatsen", true, "Verplaatst naar $path", t0)
+    log(job, Step.MOVE, true, UserMessage.of(MessageKey.MOVED_TO, path), t0)
     return path
   }
 
-  private suspend fun finish(job: EngineJob, status: JobStatus, path: String, failMessage: String?) {
+  private suspend fun finish(job: EngineJob, status: JobStatus, path: String, failure: UserMessage?) {
     lock.withLock {
       if (job !in jobs) return
       jobs.remove(job)
@@ -895,8 +910,8 @@ class DownloadEngine(
         completedAt = clock(),
         downloadSeconds = job.downloadMillis / 1000,
         path = path,
-        failMessage = failMessage,
         stages = job.stages.toList(),
+        failure = failure,
       )
       historyEntries.add(0, HistoryEntry(item, if (status == JobStatus.FAILED) job.meta() else null))
       job.progressDirty = false
@@ -941,7 +956,7 @@ class DownloadEngine(
         addedAt = job.addedAt,
         password = job.password,
         stageProgress = if (job.phase == JobPhase.POSTPROCESS) job.stageProgress else 0f,
-        stageDetail = if (job.phase == JobPhase.POSTPROCESS) job.stageDetail else "",
+        stageDetail = if (job.phase == JobPhase.POSTPROCESS) job.stageDetail else null,
       )
     }
     _history.value = historyEntries.map { it.item }

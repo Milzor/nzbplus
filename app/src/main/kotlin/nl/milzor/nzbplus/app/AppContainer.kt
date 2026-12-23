@@ -13,6 +13,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import nl.milzor.nzbplus.BuildConfig
+import nl.milzor.nzbplus.billing.BillingFeature
+import nl.milzor.nzbplus.billing.DataStoreEntitlementStore
+import nl.milzor.nzbplus.billing.GiftCodeVerifier
+import nl.milzor.nzbplus.billing.PlayBillingSource
 import nl.milzor.nzbplus.core.api.CompletedJobMover
 import nl.milzor.nzbplus.core.api.DownloadManager
 import nl.milzor.nzbplus.core.api.ServerTester
@@ -32,6 +37,8 @@ import nl.milzor.nzbplus.watch.WatchFolderScanner
 import nl.milzor.nzbplus.watch.WatchFolderStore
 
 private val Context.nzbDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
+
+private val Context.entitlementDataStore: DataStore<Preferences> by preferencesDataStore(name = "entitlement")
 
 /**
  * Manual dependency container, one per process (see [NzbPlusApplication.container]).
@@ -64,8 +71,24 @@ class AppContainer(
     appState.demoMode.stateIn(appScope, SharingStarted.Eagerly, runBlocking { appState.demoModeNow() })
   }
 
-  /** The real engine; created on first use (load persisted state asynchronously). */
-  private val engine: Lazy<DownloadManager> = lazy { downloadManagerFactory(this) }
+  /**
+   * Subscription, gift code and the free daily limit, on or off by [nl.milzor.nzbplus.billing.BillingConfig.ENABLED].
+   * When off, the factories below are never called: no BillingClient, no entitlement store.
+   */
+  val billing: BillingFeature by lazy {
+    BillingFeature.create(
+      scope = appScope,
+      billingSource = { PlayBillingSource(appContext, appScope) },
+      store = { DataStoreEntitlementStore(appContext.entitlementDataStore) },
+      giftVerifier = { GiftCodeVerifier.parse(BuildConfig.UNLOCK_HASH) },
+    )
+  }
+
+  /**
+   * The real engine; created on first use (load persisted state asynchronously). Wrapped by
+   * [BillingFeature.gate] so every new nzb (picker, intent, watched folder) passes the one add gate.
+   */
+  private val engine: Lazy<DownloadManager> = lazy { billing.gate(downloadManagerFactory(this)) }
 
   /**
    * The real engine, for the background transfer and its notification actions. Those never follow
@@ -123,11 +146,12 @@ class AppContainer(
   }
 
   val watchFolder: WatchFolderController by lazy {
-    val scanner = WatchFolderScanner(appContext, settings, nzbImporter, WatchFolderStore(appContext))
+    val scanner = WatchFolderScanner(appContext, settings, nzbImporter, WatchFolderStore(appContext), canAdd = billing::canAddNow)
     WatchFolderController(appContext, settings, scanner, serviceController, appScope)
   }
 
   internal fun start(appVisible: StateFlow<Boolean>) {
+    billing.start(appVisible)
     serviceController.start(appVisible)
     wifiOnlyPolicy.start()
     watchFolder.start(appVisible)

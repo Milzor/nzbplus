@@ -12,13 +12,16 @@ import android.webkit.MimeTypeMap
 import androidx.core.net.toUri
 import androidx.documentfile.provider.DocumentFile
 import java.io.File
-import java.io.IOException
 import java.io.OutputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import nl.milzor.nzbplus.R
+import nl.milzor.nzbplus.app.UserIOException
 import nl.milzor.nzbplus.core.api.Category
+import nl.milzor.nzbplus.core.api.MessageKey
+import nl.milzor.nzbplus.core.api.UserMessage
 import nl.milzor.nzbplus.core.api.CompletedJobMover
 import nl.milzor.nzbplus.core.api.ProgressListener
 import nl.milzor.nzbplus.core.api.SettingsRepository
@@ -49,7 +52,7 @@ class AndroidCompletedJobMover(
         moveToTree(treeUri.toUri(), files, jobName, category, tracker)
       }
       if (source.isDirectory) MovePaths.deleteEmptyDirs(source)
-      progress.onProgress(1f, "Verplaatst naar $result")
+      progress.onProgress(1f, UserMessage.of(MessageKey.MOVED_TO, result))
       result
     }
 
@@ -73,7 +76,7 @@ class AndroidCompletedJobMover(
         put(MediaStore.MediaColumns.MIME_TYPE, mimeOf(file.name))
         put(MediaStore.MediaColumns.IS_PENDING, 1)
       }
-      val uri = resolver.insert(collection, values) ?: throw IOException("Kan ${file.name} niet aanmaken in Downloads")
+      val uri = resolver.insert(collection, values) ?: throw UserIOException(UserMessage.of(MessageKey.MOVE_CANNOT_CREATE_IN_DOWNLOADS, file.name))
       try {
         copyVerified(file, uri, tracker)
         resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
@@ -120,9 +123,9 @@ class AndroidCompletedJobMover(
     tracker: ProgressTracker,
   ): String {
     val tree = DocumentFile.fromTreeUri(context, treeUri)
-      ?: throw IOException("Ongeldige doelmap: $treeUri")
+      ?: throw UserIOException(UserMessage.of(MessageKey.MOVE_INVALID_FOLDER, treeUri))
     if (!tree.canWrite()) {
-      throw IOException("Geen schrijfrechten op de gekozen map; kies de map opnieuw in Instellingen")
+      throw UserIOException(UserMessage.of(MessageKey.MOVE_NO_WRITE_ACCESS))
     }
     var dir = tree
     val categoryFolder = MovePaths.categoryFolder(category)
@@ -130,7 +133,7 @@ class AndroidCompletedJobMover(
 
     val existing = dir.listFiles().mapNotNull { it.name }.toSet()
     val jobFolder = MovePaths.uniqueName(MovePaths.sanitize(jobName)) { it in existing }
-    val jobDir = dir.createDirectory(jobFolder) ?: throw IOException("Kan map $jobFolder niet aanmaken")
+    val jobDir = dir.createDirectory(jobFolder) ?: throw UserIOException(UserMessage.of(MessageKey.MOVE_CANNOT_CREATE_FOLDER, jobFolder))
 
     val dirs = HashMap<String, DocumentFile>().apply { put("", jobDir) }
     for ((file, rel) in files) {
@@ -139,12 +142,12 @@ class AndroidCompletedJobMover(
         sub.split('/').fold(jobDir) { d, seg -> childDir(d, MovePaths.sanitize(seg)) }
       }
       val doc = target.createFile("application/octet-stream", MovePaths.sanitize(file.name))
-        ?: throw IOException("Kan ${file.name} niet aanmaken in de doelmap")
+        ?: throw UserIOException(UserMessage.of(MessageKey.MOVE_CANNOT_CREATE_FILE, file.name))
       try {
         copyVerified(file, doc.uri, tracker)
         val written = doc.length()
         if (written != 0L && written != file.length()) {
-          throw IOException("Grootte klopt niet na kopiëren van ${file.name} ($written != ${file.length()})")
+          throw UserIOException(UserMessage.of(MessageKey.MOVE_SIZE_MISMATCH, file.name, written, file.length()))
         }
       } catch (e: Throwable) {
         runCatching { doc.delete() }
@@ -158,15 +161,15 @@ class AndroidCompletedJobMover(
   private fun childDir(parent: DocumentFile, name: String): DocumentFile =
     parent.findFile(name)?.takeIf { it.isDirectory }
       ?: parent.createDirectory(name)
-      ?: throw IOException("Kan map $name niet aanmaken")
+      ?: throw UserIOException(UserMessage.of(MessageKey.MOVE_CANNOT_CREATE_FOLDER, name))
 
-  /** "primary:Movies" -> "Interne opslag/Movies"; "1A2B-3C4D:Films" -> "1A2B-3C4D/Films". */
+  /** "primary:Movies" -> "Internal storage/Movies"; "1A2B-3C4D:Films" -> "1A2B-3C4D/Films". */
   private fun treeLabel(treeUri: Uri, tree: DocumentFile): String {
     val docId = runCatching { DocumentsContract.getTreeDocumentId(treeUri) }.getOrNull()
       ?: return tree.name ?: treeUri.toString()
     val volume = docId.substringBefore(':')
     val path = docId.substringAfter(':', "")
-    val volumeLabel = if (volume == "primary") "Interne opslag" else volume
+    val volumeLabel = if (volume == "primary") context.getString(R.string.storage_internal) else volume
     return if (path.isEmpty()) volumeLabel else "$volumeLabel/$path"
   }
 
@@ -175,7 +178,7 @@ class AndroidCompletedJobMover(
   private suspend fun copyVerified(file: File, target: Uri, tracker: ProgressTracker) {
     val expected = file.length()
     val out: OutputStream = resolver.openOutputStream(target, "w")
-      ?: throw IOException("Kan ${file.name} niet openen om te schrijven")
+      ?: throw UserIOException(UserMessage.of(MessageKey.MOVE_CANNOT_OPEN, file.name))
     var copied = 0L
     out.use { output ->
       file.inputStream().use { input ->
@@ -192,12 +195,12 @@ class AndroidCompletedJobMover(
       }
     }
     if (copied != expected) {
-      throw IOException("Kopiëren van ${file.name} onvolledig ($copied van $expected bytes)")
+      throw UserIOException(UserMessage.of(MessageKey.MOVE_COPY_INCOMPLETE, file.name, copied, expected))
     }
   }
 
   private fun deleteSource(file: File) {
-    if (!file.delete() && file.exists()) throw IOException("Kan bronbestand ${file.name} niet verwijderen")
+    if (!file.delete() && file.exists()) throw UserIOException(UserMessage.of(MessageKey.MOVE_CANNOT_DELETE_SOURCE, file.name))
   }
 
   private fun mimeOf(name: String): String {
@@ -216,7 +219,7 @@ class AndroidCompletedJobMover(
       if (now - lastReport >= 250) {
         lastReport = now
         val fraction = if (total <= 0) 1f else (done.toFloat() / total).coerceIn(0f, 1f)
-        listener.onProgress(fraction, "Verplaatsen: $name")
+        listener.onProgress(fraction, UserMessage.of(MessageKey.MOVING_FILE, name))
       }
     }
   }

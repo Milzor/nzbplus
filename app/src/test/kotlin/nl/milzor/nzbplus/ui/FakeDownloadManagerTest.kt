@@ -2,6 +2,7 @@ package nl.milzor.nzbplus.ui
 
 import kotlinx.coroutines.test.runTest
 import nl.milzor.nzbplus.core.api.JobStatus
+import nl.milzor.nzbplus.core.api.Step
 import nl.milzor.nzbplus.core.api.Priority
 import nl.milzor.nzbplus.ui.preview.FakeDownloadManager
 import org.junit.Assert.assertEquals
@@ -29,7 +30,7 @@ class FakeDownloadManagerTest {
     val done = dm.history.value.single()
     assertEquals(id, done.id)
     assertEquals(JobStatus.COMPLETED, done.status)
-    assertEquals(listOf("Download", "Controleren", "Uitpakken", "Verplaatsen"), done.stages.map { it.stage })
+    assertEquals(listOf(Step.DOWNLOAD, Step.VERIFY, Step.EXTRACT, Step.MOVE), done.stages.map { it.step })
     assertTrue(done.path.endsWith("films/Mijn.Download"))
   }
 
@@ -40,7 +41,7 @@ class FakeDownloadManagerTest {
     repeat(60) { dm.tick(1.0) }
     val failed = dm.history.value.single()
     assertEquals(JobStatus.FAILED, failed.status)
-    assertNotNull(failed.failMessage)
+    assertNotNull(failed.failure)
 
     dm.retry(id)
     assertTrue(dm.history.value.isEmpty())

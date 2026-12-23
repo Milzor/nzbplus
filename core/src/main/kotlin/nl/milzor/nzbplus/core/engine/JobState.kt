@@ -7,6 +7,7 @@ import nl.milzor.nzbplus.core.api.HistoryItem
 import nl.milzor.nzbplus.core.api.JobStatus
 import nl.milzor.nzbplus.core.api.Priority
 import nl.milzor.nzbplus.core.api.StageLog
+import nl.milzor.nzbplus.core.api.UserMessage
 import nl.milzor.nzbplus.core.model.NzbDocument
 import nl.milzor.nzbplus.core.model.NzbFile
 
@@ -130,7 +131,7 @@ internal class EngineJob(meta: JobMeta, val nzb: NzbDocument, clock: () -> Long)
   /** Status shown while post-processing (VERIFYING, REPAIRING, EXTRACTING, MOVING). */
   @Volatile var ppStatus = JobStatus.VERIFYING
   @Volatile var stageProgress = 0f
-  @Volatile var stageDetail = ""
+  @Volatile var stageDetail: UserMessage? = null
   val speed = SpeedMeter(clock)
   var progressDirty = false
 

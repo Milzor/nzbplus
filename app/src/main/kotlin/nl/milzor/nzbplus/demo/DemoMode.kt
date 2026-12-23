@@ -19,6 +19,7 @@ import nl.milzor.nzbplus.core.api.QueueItem
 import nl.milzor.nzbplus.core.api.ServerConfig
 import nl.milzor.nzbplus.core.api.ServerTestResult
 import nl.milzor.nzbplus.core.api.ServerTester
+import nl.milzor.nzbplus.core.api.UserMessage
 
 /**
  * The [DownloadManager] the rest of the app sees: the real engine, or the [DemoDownloadManager]
@@ -71,9 +72,9 @@ class SwitchingServerTester(
     if (!demoEnabled.value) return real.value.test(server)
     delay(800)
     return if (server.host.isBlank()) {
-      ServerTestResult(false, context.getString(R.string.demo_server_test_no_host))
+      ServerTestResult(false, UserMessage.text(context.getString(R.string.demo_server_test_no_host)))
     } else {
-      ServerTestResult(true, context.getString(R.string.demo_server_test_ok, server.host))
+      ServerTestResult(true, UserMessage.text(context.getString(R.string.demo_server_test_ok, server.host)))
     }
   }
 }

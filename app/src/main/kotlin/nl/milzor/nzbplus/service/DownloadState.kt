@@ -1,9 +1,12 @@
 package nl.milzor.nzbplus.service
 
-import java.util.Locale
 import nl.milzor.nzbplus.core.api.GlobalStatus
 import nl.milzor.nzbplus.core.api.JobStatus
 import nl.milzor.nzbplus.core.api.QueueItem
+import nl.milzor.nzbplus.R
+import nl.milzor.nzbplus.ui.format.Formats
+import nl.milzor.nzbplus.ui.text.Strings
+import nl.milzor.nzbplus.ui.text.message
 
 /** Pure helpers that turn engine state into what the service and notification need. */
 object DownloadState {
@@ -51,62 +54,41 @@ object DownloadState {
     val paused: Boolean,
   )
 
-  fun snapshot(queue: List<QueueItem>, status: GlobalStatus, waitingForWifi: Boolean): Snapshot {
+  fun snapshot(queue: List<QueueItem>, status: GlobalStatus, waitingForWifi: Boolean, strings: Strings): Snapshot {
+    val fmt = Formats(strings)
     val pending = queue.filter { it.status != JobStatus.COMPLETED && it.status != JobStatus.FAILED }
     val current = pending.firstOrNull { it.status in working } ?: pending.firstOrNull()
-    val subText = if (pending.size > 1) "${pending.size} in wachtrij" else null
-    if (current == null) return Snapshot("NZB+", "Wachtrij is leeg", 0, null, status.paused)
+    val subText = if (pending.size > 1) strings.plural(R.plurals.notif_queue_count, pending.size, pending.size) else null
+    if (current == null) return Snapshot(strings.get(R.string.app_name), strings.get(R.string.notif_queue_empty), 0, null, status.paused)
 
     if (current.status in postProcessing) {
-      val stage = when (current.status) {
-        JobStatus.VERIFYING -> "Controleren"
-        JobStatus.REPAIRING -> "Repareren"
-        JobStatus.EXTRACTING -> "Uitpakken"
-        else -> "Verplaatsen"
-      }
+      val stage = strings.get(
+        when (current.status) {
+          JobStatus.VERIFYING -> R.string.status_verifying
+          JobStatus.REPAIRING -> R.string.status_repairing
+          JobStatus.EXTRACTING -> R.string.status_extracting
+          else -> R.string.status_moving
+        },
+      )
       val pct = (current.stageProgress * 100).toInt().coerceIn(0, 100)
-      val detail = current.stageDetail.ifBlank { "$pct%" }
-      return Snapshot(current.name, "$stage · $detail", pct, subText, status.paused)
+      val detail = current.stageDetail?.let { strings.message(it) }?.takeIf { it.isNotBlank() } ?: fmt.percent(pct)
+      return Snapshot(current.name, strings.get(R.string.notif_stage, stage, detail), pct, subText, status.paused)
     }
 
     val pct = (current.progress * 100).toInt().coerceIn(0, 100)
+    val pctText = fmt.percent(pct)
     val text = when {
-      waitingForWifi -> "Wacht op wifi · $pct%"
-      status.paused -> "Gepauzeerd · $pct%"
-      current.status == JobStatus.PAUSED -> "Job gepauzeerd · $pct%"
-      current.status == JobStatus.FETCHING -> "Ophalen · $pct%"
+      waitingForWifi -> strings.get(R.string.notif_waiting_wifi, pctText)
+      status.paused -> strings.get(R.string.notif_paused, pctText)
+      current.status == JobStatus.PAUSED -> strings.get(R.string.notif_job_paused, pctText)
+      current.status == JobStatus.FETCHING -> strings.get(R.string.notif_fetching, pctText)
       else -> {
         val speed = if (status.speed > 0) status.speed else current.speed
         val eta = current.etaSeconds ?: status.etaSeconds
-        listOfNotNull("$pct%", formatSpeed(speed), eta?.let { "nog ${formatEta(it)}" }).joinToString(" · ")
+        listOfNotNull(pctText, fmt.speed(speed), eta?.takeIf { it > 0 }?.let { strings.get(R.string.eta_left, fmt.duration(it)) })
+          .joinToString(" · ")
       }
     }
     return Snapshot(current.name, text, pct, subText, status.paused)
-  }
-
-  private val nl: Locale = Locale.forLanguageTag("nl-NL")
-
-  fun formatSpeed(bytesPerSecond: Long): String = "${formatBytes(bytesPerSecond)}/s"
-
-  fun formatBytes(bytes: Long): String {
-    if (bytes < 1024) return "$bytes B"
-    val units = listOf("KB", "MB", "GB", "TB")
-    var value = bytes / 1024.0
-    var unit = 0
-    while (value >= 1024 && unit < units.lastIndex) {
-      value /= 1024
-      unit++
-    }
-    return String.format(nl, if (value >= 100) "%.0f %s" else "%.1f %s", value, units[unit])
-  }
-
-  fun formatEta(seconds: Long): String {
-    val s = seconds.coerceAtLeast(0)
-    return when {
-      s < 60 -> "$s s"
-      s < 3600 -> "${s / 60} min"
-      s < 86400 -> String.format(nl, "%d u %02d min", s / 3600, (s % 3600) / 60)
-      else -> "${s / 86400} d ${(s % 86400) / 3600} u"
-    }
   }
 }

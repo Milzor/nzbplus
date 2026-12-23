@@ -17,6 +17,7 @@ import nl.milzor.nzbplus.core.api.HistoryItem
 import nl.milzor.nzbplus.core.api.JobStatus
 import nl.milzor.nzbplus.core.api.Priority
 import nl.milzor.nzbplus.core.api.QueueItem
+import nl.milzor.nzbplus.core.api.UserMessage
 import nl.milzor.nzbplus.core.api.StageLog
 
 /** Texts the simulation writes into the queue and history, localised by the app. */
@@ -103,7 +104,7 @@ class DemoDownloadManager(
               val files = if (item.totalBytes == 0L) item.fileCount else (item.fileCount * done / item.totalBytes).toInt()
               if (done >= item.totalBytes) {
                 log(item.id, StageLog(texts.stageName(JobStatus.DOWNLOADING), true, texts.downloaded(item.totalBytes / speed), item.totalBytes / speed))
-                item.copy(status = JobStatus.VERIFYING, downloadedBytes = done, filesDone = item.fileCount, speed = 0, etaSeconds = null, stageProgress = 0f, stageDetail = texts.stageDetail(JobStatus.VERIFYING, 0))
+                item.copy(status = JobStatus.VERIFYING, downloadedBytes = done, filesDone = item.fileCount, speed = 0, etaSeconds = null, stageProgress = 0f, stageDetail = UserMessage.text(texts.stageDetail(JobStatus.VERIFYING, 0)))
               } else {
                 item.copy(status = JobStatus.DOWNLOADING, downloadedBytes = done, filesDone = files, speed = speed, etaSeconds = (item.totalBytes - done) / speed.coerceAtLeast(1))
               }
@@ -112,11 +113,11 @@ class DemoDownloadManager(
           JobStatus.VERIFYING, JobStatus.REPAIRING, JobStatus.EXTRACTING, JobStatus.MOVING -> {
             val progress = item.stageProgress + (seconds / STAGE_SECONDS).toFloat()
             if (progress < 1f) {
-              item.copy(stageProgress = progress, stageDetail = texts.stageDetail(item.status, (progress * 100).toInt()))
+              item.copy(stageProgress = progress, stageDetail = UserMessage.text(texts.stageDetail(item.status, (progress * 100).toInt())))
             } else {
               val next = nextStage(item)
               if (next == null || next == JobStatus.FAILED) finished += item.copy(status = next ?: JobStatus.COMPLETED)
-              next?.let { item.copy(status = it, stageProgress = 0f, stageDetail = texts.stageDetail(it, 0)) } ?: item
+              next?.let { item.copy(status = it, stageProgress = 0f, stageDetail = UserMessage.text(texts.stageDetail(it, 0))) } ?: item
             }
           }
           else -> item.copy(speed = 0)

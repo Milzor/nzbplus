@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Header chip -->
+    <string name="billing_chip_premium">Premium</string>
+    <string name="billing_chip_trial">Premium trial</string>
+    <plurals name="billing_chip_free">
+        <item quantity="one">Free: %d left today</item>
+        <item quantity="other">Free: %d left today</item>
+    </plurals>
+
+    <!-- Paywall -->
+    <string name="billing_paywall_title">Unlimited downloads with Premium</string>
+    <plurals name="billing_paywall_limit_body">
+        <item quantity="one">You have used today\'s free NZB. The free version adds %d NZB per day; the counter resets at midnight.</item>
+        <item quantity="other">You have used today\'s free NZBs. The free version adds %d NZBs per day; the counter resets at midnight.</item>
+    </plurals>
+    <plurals name="billing_paywall_intro">
+        <item quantity="one">The free version adds %d NZB per day. Premium removes the limit.</item>
+        <item quantity="other">The free version adds %d NZBs per day. Premium removes the limit.</item>
+    </plurals>
+    <string name="billing_benefit_unlimited">Unlimited NZBs every day</string>
+    <string name="billing_benefit_watch">The watched folder imports every file right away</string>
+    <string name="billing_benefit_queue">Jobs already in the queue always keep downloading</string>
+    <string name="billing_price_per_month">%1$s per month</string>
+    <plurals name="billing_trial_free">
+        <item quantity="one">%d day free</item>
+        <item quantity="other">%d days free</item>
+    </plurals>
+    <plurals name="billing_trial_terms">
+        <item quantity="one">Free for %1$d day, then %2$s per month. The subscription renews automatically until you cancel it. Cancel anytime in Google Play.</item>
+        <item quantity="other">Free for %1$d days, then %2$s per month. The subscription renews automatically until you cancel it. Cancel anytime in Google Play.</item>
+    </plurals>
+    <string name="billing_terms">%1$s per month. The subscription renews automatically until you cancel it. Cancel anytime in Google Play.</string>
+    <plurals name="billing_free_still_usable">
+        <item quantity="one">Without a subscription you can keep using NZB+ with %d free NZB per day.</item>
+        <item quantity="other">Without a subscription you can keep using NZB+ with %d free NZBs per day.</item>
+    </plurals>
+    <string name="billing_subscribe">Subscribe</string>
+    <string name="billing_start_trial">Start free trial</string>
+    <string name="billing_restore">Restore purchases</string>
+    <string name="billing_manage">Manage subscription</string>
+    <string name="billing_not_now">Not now</string>
+    <string name="billing_loading">Connecting to Google Play…</string>
+    <string name="billing_unavailable">Subscriptions via Google Play are not available</string>
+    <string name="billing_unavailable_hint">This device or installation has no Google Play billing. The free version and gift codes keep working.</string>
+    <string name="billing_product_missing">The subscription could not be loaded from Google Play. Try again later.</string>
+
+    <!-- Gift code -->
+    <string name="billing_gift_have_code">Have a gift code?</string>
+    <string name="billing_gift_field">Gift code</string>
+    <string name="billing_gift_redeem">Redeem</string>
+    <string name="billing_gift_checking">Checking…</string>
+    <string name="billing_gift_success">Gift code accepted. Enjoy Premium!</string>
+    <plurals name="billing_gift_wrong">
+        <item quantity="one">This code is not valid. %d attempt left.</item>
+        <item quantity="other">This code is not valid. %d attempts left.</item>
+    </plurals>
+    <plurals name="billing_gift_locked">
+        <item quantity="one">Too many attempts. Try again in %d second.</item>
+        <item quantity="other">Too many attempts. Try again in %d seconds.</item>
+    </plurals>
+    <string name="billing_gift_disabled">Gift codes are not available in this build.</string>
+
+    <!-- Settings → Subscription -->
+    <string name="billing_settings_title">Subscription</string>
+    <string name="billing_settings_hint">Premium removes the daily limit</string>
+    <plurals name="billing_status_free">
+        <item quantity="one">Free version: %1$d NZB per day, %2$d left today</item>
+        <item quantity="other">Free version: %1$d NZBs per day, %2$d left today</item>
+    </plurals>
+    <string name="billing_status_trial">Premium trial active</string>
+    <string name="billing_status_subscribed">Premium subscription active</string>
+    <string name="billing_status_gift">Premium unlocked with a gift code</string>
+    <string name="billing_status_pending">Your purchase is waiting for payment. Premium starts as soon as Google Play confirms it.</string>
+    <string name="billing_status_suspended">Your subscription is on hold because a payment failed. Update your payment method in Google Play to continue.</string>
+    <string name="billing_upgrade">Get Premium</string>
+
+    <!-- Results -->
+    <string name="billing_purchase_success">Welcome to Premium!</string>
+    <string name="billing_purchase_cancelled">Purchase cancelled</string>
+    <string name="billing_purchase_pending">Purchase pending. Premium starts once the payment is confirmed.</string>
+    <string name="billing_purchase_failed">Purchase failed (code %1$d)</string>
+    <string name="billing_restore_found">Subscription restored</string>
+    <string name="billing_restore_nothing">No active subscription found for this Google account</string>
+    <string name="billing_restore_failed">Could not reach Google Play</string>
+
+    <!-- Adding beyond the free limit -->
+    <string name="billing_limit_reached">Daily free limit reached</string>
+    <string name="billing_watch_limit_reached">daily free limit reached, files wait in the folder</string>
+</resources>
