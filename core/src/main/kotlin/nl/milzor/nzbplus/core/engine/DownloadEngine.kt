@@ -368,7 +368,7 @@ class DownloadEngine(
     if (entry.item.status != JobStatus.FAILED) return
     val (nzb, progress) = withContext(dispatcher) {
       (store.readNzb(meta.id) ?: throw UserMessageException(UserMessage.of(MessageKey.JOB_DATA_MISSING))) to
-        store.readProgress(meta.id)
+        (entry.progress ?: store.readProgress(meta.id))
     }
     val onDisk = withContext(dispatcher) {
       store.incompleteDir(meta.id).listFiles()?.filter { it.isFile }?.mapTo(HashSet()) { it.name }.orEmpty()
@@ -993,13 +993,15 @@ class DownloadEngine(
         wrongPassword = wrongPassword,
       )
       val meta = if (status == JobStatus.FAILED) job.meta() else null
-      historyEntries.add(0, HistoryEntry(item, meta, job.fingerprint, job.dupeName))
+      val progress = if (status == JobStatus.FAILED) job.progress() else null
+      historyEntries.add(0, HistoryEntry(item, meta, job.fingerprint, job.dupeName, progress))
       job.progressDirty = false
       queueDirty = true
       historyDirty = true
       publishLocked()
     }
-    if (status == JobStatus.FAILED) withContext(dispatcher) { store.writeProgress(job.id, job.progress()) }
+    // Under the save mutex so an in-flight periodic save can't overwrite it with an older snapshot.
+    if (status == JobStatus.FAILED) saveMutex.withLock { withContext(dispatcher) { store.writeProgress(job.id, job.progress()) } }
     requestSave(immediate = true)
   }
 

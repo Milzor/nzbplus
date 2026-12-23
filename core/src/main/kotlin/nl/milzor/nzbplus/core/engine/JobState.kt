@@ -3,6 +3,7 @@ package nl.milzor.nzbplus.core.engine
 import java.util.Base64
 import java.util.BitSet
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import nl.milzor.nzbplus.core.api.HistoryItem
 import nl.milzor.nzbplus.core.api.JobStatus
 import nl.milzor.nzbplus.core.api.Priority
@@ -58,6 +59,8 @@ internal data class HistoryEntry(
   val meta: JobMeta? = null,
   val fingerprint: String? = null,
   val dupeName: String? = null,
+  /** Final download state of a failed job, kept in memory so a quick retry never reads stale progress from disk. */
+  @Transient val progress: JobProgress? = null,
 )
 
 // ---------------------------------------------------------------- in-memory state (guarded by the engine lock)
