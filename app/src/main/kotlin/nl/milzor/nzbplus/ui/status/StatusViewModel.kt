@@ -1,5 +1,7 @@
 package nl.milzor.nzbplus.ui.status
 
+import nl.milzor.nzbplus.core.api.UserMessage
+import nl.milzor.nzbplus.core.api.toUserMessage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
@@ -27,10 +29,10 @@ class StatusViewModel(
       .distinctUntilChanged()
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), downloadManager.queue.value.size)
 
-  private val _actionError = MutableStateFlow<String?>(null)
+  private val _actionError = MutableStateFlow<UserMessage?>(null)
 
   /** Error from a button in the header (pause, speed limit), shown in the banner until dismissed. */
-  val actionError: StateFlow<String?> = _actionError.asStateFlow()
+  val actionError: StateFlow<UserMessage?> = _actionError.asStateFlow()
 
   fun pauseAll() = run { downloadManager.pauseAll() }
 
@@ -52,7 +54,7 @@ class StatusViewModel(
       } catch (e: CancellationException) {
         throw e
       } catch (e: Exception) {
-        _actionError.value = e.message ?: e.javaClass.simpleName
+        _actionError.value = e.toUserMessage()
       }
     }
   }

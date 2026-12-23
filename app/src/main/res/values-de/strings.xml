@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="welcome">Willkommen bei NZB+</string>
+
+    <!-- Navigation -->
+    <string name="nav_queue">Warteschlange</string>
+    <string name="nav_history">Verlauf</string>
+    <string name="nav_settings">Einstellungen</string>
+
+    <!-- Status bar -->
+    <string name="status_speed">Geschwindigkeit</string>
+    <string name="status_remaining">Verbleibend</string>
+    <string name="status_eta">Restzeit</string>
+    <string name="status_eta_clock">fertig um %1$s</string>
+    <string name="status_connections">Verbindungen</string>
+    <string name="status_free_space">Freier Speicher</string>
+    <string name="status_paused_all">Pausiert</string>
+    <string name="speed_unlimited">unbegrenzt</string>
+    <string name="speed_limit_label">Limit: %1$s</string>
+    <string name="speed_custom">Eigener Wert…</string>
+    <string name="speed_custom_title">Geschwindigkeitslimit</string>
+    <string name="speed_custom_body">Maximale Downloadgeschwindigkeit in %1$s. 0 bedeutet unbegrenzt.</string>
+    <string name="speed_custom_field">Limit</string>
+
+    <!-- General actions -->
+    <string name="action_pause_all">Alle pausieren</string>
+    <string name="action_resume_all">Fortsetzen</string>
+    <string name="action_pause">Pausieren</string>
+    <string name="action_resume">Fortsetzen</string>
+    <string name="action_delete">Löschen</string>
+    <string name="action_edit">Bearbeiten</string>
+    <string name="action_cancel">Abbrechen</string>
+    <string name="action_save">Speichern</string>
+    <string name="action_apply">Übernehmen</string>
+    <string name="action_add">Hinzufügen</string>
+    <string name="action_close">Schließen</string>
+    <string name="action_retry">Erneut versuchen</string>
+    <string name="action_more">Aktionen für %1$s</string>
+    <string name="action_increase">Erhöhen</string>
+    <string name="action_decrease">Verringern</string>
+    <string name="action_failed">Aktion fehlgeschlagen: %1$s</string>
+    <string name="action_add_nzb">NZB hinzufügen</string>
+
+    <!-- Job status -->
+    <string name="status_queued">In Warteschlange</string>
+    <string name="status_fetching">Abrufen</string>
+    <string name="status_downloading">Download läuft</string>
+    <string name="status_paused">Pausiert</string>
+    <string name="status_verifying">Überprüfen</string>
+    <string name="status_repairing">Reparieren</string>
+    <string name="status_extracting">Entpacken</string>
+    <string name="status_moving">Verschieben</string>
+    <string name="status_completed">Abgeschlossen</string>
+    <string name="status_failed">Fehlgeschlagen</string>
+
+    <!-- Priority -->
+    <string name="priority">Priorität</string>
+    <string name="priority_force">Erzwungen</string>
+    <string name="priority_high">Hoch</string>
+    <string name="priority_normal">Normal</string>
+    <string name="priority_low">Niedrig</string>
+
+    <!-- Queue -->
+    <plurals name="queue_summary">
+        <item quantity="one">%1$d Auftrag · %2$s verbleibend</item>
+        <item quantity="other">%1$d Aufträge · %2$s verbleibend</item>
+    </plurals>
+    <string name="queue_empty_hint">Die Warteschlange ist leer. Füge eine NZB-Datei hinzu und NZB+ lädt sie für dich aus dem Usenet.</string>
+    <string name="column_name">Name</string>
+    <string name="column_progress">Fortschritt</string>
+    <string name="column_speed_eta">Tempo · Zeit</string>
+    <string name="eta_left">noch %1$s</string>
+    <plurals name="files_done">
+        <item quantity="one">%1$d/%2$d Datei</item>
+        <item quantity="other">%1$d/%2$d Dateien</item>
+    </plurals>
+    <plurals name="missing_articles">
+        <item quantity="one">%1$d Artikel fehlt</item>
+        <item quantity="other">%1$d Artikel fehlen</item>
+    </plurals>
+    <string name="move_top">Ganz nach oben</string>
+    <string name="move_up">Nach oben</string>
+    <string name="move_down">Nach unten</string>
+    <string name="move_bottom">Ganz nach unten</string>
+    <string name="delete_job_title">Auftrag löschen?</string>
+    <string name="delete_history_title">Aus dem Verlauf entfernen?</string>
+    <string name="delete_files_too">Auch die heruntergeladenen Dateien löschen</string>
+
+    <!-- Add NZB -->
+    <plurals name="add_nzb_title">
+        <item quantity="one">NZB hinzufügen</item>
+        <item quantity="other">%1$d NZBs hinzufügen</item>
+    </plurals>
+    <string name="add_nzb_files">Dateien</string>
+    <string name="add_nzb_more">und %1$d weitere</string>
+    <string name="field_name">Name</string>
+    <string name="field_category">Kategorie</string>
+    <string name="category_none">Keine Kategorie</string>
+    <string name="field_archive_password">Archivpasswort (optional)</string>
+    <string name="field_archive_password_hint">Für verschlüsselte RAR- oder 7z-Archive</string>
+    <string name="password_show">Passwort anzeigen</string>
+    <string name="password_hide">Passwort ausblenden</string>
+    <plurals name="nzb_added">
+        <item quantity="one">NZB zur Warteschlange hinzugefügt</item>
+        <item quantity="other">%1$d NZBs zur Warteschlange hinzugefügt</item>
+    </plurals>
+    <string name="nzb_add_failed">%1$s konnte nicht hinzugefügt werden: %2$s</string>
+    <string name="nzb_read_failed">Die Datei konnte nicht gelesen werden</string>
+
+    <!-- History -->
+    <plurals name="jobs">
+        <item quantity="one">%1$d Auftrag</item>
+        <item quantity="other">%1$d Aufträge</item>
+    </plurals>
+    <string name="history_summary">%1$s · %2$s · %3$d abgeschlossen, %4$d fehlgeschlagen</string>
+    <string name="history_clear_all">Alle löschen</string>
+    <string name="history_clear_title">Verlauf löschen?</string>
+    <string name="history_clear_body">Alle Aufträge werden aus dem Verlauf entfernt. Die heruntergeladenen Dateien bleiben erhalten.</string>
+    <string name="history_downloaded_in">heruntergeladen in %1$s</string>
+    <string name="history_show_log">Verarbeitungsprotokoll anzeigen</string>
+    <string name="history_hide_log">Verarbeitungsprotokoll ausblenden</string>
+    <string name="history_no_log">Keine Verarbeitungsschritte aufgezeichnet.</string>
+    <string name="history_retried">%1$s ist wieder in der Warteschlange</string>
+    <string name="history_empty">Noch nichts heruntergeladen</string>
+    <string name="history_empty_hint">Abgeschlossene und fehlgeschlagene Downloads erscheinen hier, mit dem Protokoll von Überprüfung, Reparatur und Entpacken.</string>
+    <string name="step_download">Download</string>
+    <string name="step_verify">Überprüfen</string>
+    <string name="step_repair">Reparieren</string>
+    <string name="step_extract">Entpacken</string>
+    <string name="step_cleanup">Aufräumen</string>
+    <string name="step_move">Verschieben</string>
+
+    <!-- Settings -->
+    <string name="settings_summary">Server, Ordner und Verarbeitung</string>
+    <string name="settings_servers">Server</string>
+    <string name="settings_servers_hint">Usenet-Anbieter, niedrigste Prioritätszahl zuerst</string>
+    <string name="settings_servers_empty">Noch keine Server. Füge deinen Usenet-Anbieter hinzu, um herunterladen zu können.</string>
+    <string name="server_add">Server</string>
+    <string name="server_add_title">Server hinzufügen</string>
+    <string name="server_edit_title">Server bearbeiten</string>
+    <plurals name="server_summary">
+        <item quantity="one">%1$d Verbindung · Priorität %2$d</item>
+        <item quantity="other">%1$d Verbindungen · Priorität %2$d</item>
+    </plurals>
+    <plurals name="server_retention">
+        <item quantity="one">%1$d Tag Retention</item>
+        <item quantity="other">%1$d Tage Retention</item>
+    </plurals>
+    <string name="server_remove_title">Server entfernen?</string>
+    <string name="server_remove_body">%1$s wird aus NZB+ entfernt.</string>
+    <string name="server_test">Verbindung testen</string>
+    <string name="server_testing">Verbindung wird getestet…</string>
+    <string name="server_test_ok">Verbindung erfolgreich</string>
+    <string name="server_test_failed">Verbindung fehlgeschlagen</string>
+    <string name="field_server_name">Name</string>
+    <string name="field_server_name_hint">Mein Anbieter</string>
+    <string name="field_host">Host</string>
+    <string name="field_port">Port</string>
+    <string name="field_username">Benutzername</string>
+    <string name="field_password">Passwort</string>
+    <string name="field_connections">Verbindungen</string>
+    <string name="field_priority">Priorität</string>
+    <string name="field_priority_hint">Priorität 0 wird zuerst verwendet, höhere Zahlen sind Backup-Server. Retention in Tagen, 0 bedeutet unbekannt.</string>
+    <string name="field_retention">Retention</string>
+    <string name="field_enabled">Aktiviert</string>
+    <string name="field_trust_all">Allen Zertifikaten vertrauen</string>
+    <string name="field_trust_all_hint">Nur für Server mit selbst signiertem oder abgelaufenem Zertifikat. Weniger sicher.</string>
+    <string name="settings_categories">Kategorien</string>
+    <string name="settings_categories_hint">Jede Kategorie erhält einen eigenen Unterordner</string>
+    <string name="field_category_name">Kategorie</string>
+    <string name="field_category_folder">Ordner</string>
+    <string name="field_category_folder_hint">wie der Name</string>
+    <string name="category_add">Kategorie hinzufügen</string>
+    <string name="settings_folder">Zielordner</string>
+    <string name="settings_folder_hint">Hier landen fertige Downloads</string>
+    <string name="folder_default_hint">Standardordner in Downloads</string>
+    <string name="folder_custom_hint">Gewählter Ordner</string>
+    <string name="folder_pick">Ordner wählen</string>
+    <string name="folder_reset">Standard verwenden</string>
+    <string name="settings_processing">Verarbeitung und Netzwerk</string>
+    <string name="setting_delete_archives">Archive nach dem Entpacken löschen</string>
+    <string name="setting_delete_archives_hint">Entfernt RAR-, 7z- und ZIP-Dateien nach erfolgreichem Entpacken</string>
+    <string name="setting_delete_par2">par2-Dateien löschen</string>
+    <string name="setting_delete_par2_hint">Nach erfolgreicher Überprüfung oder Reparatur</string>
+    <string name="setting_wifi_only">Nur über WLAN herunterladen</string>
+    <string name="setting_wifi_only_hint">Pausiert automatisch bei mobilen Daten</string>
+    <string name="setting_max_retries">Maximale Anzahl Versuche</string>
+    <string name="setting_max_retries_hint">Pro Artikel, bevor ein anderer Server versucht wird</string>
+    <string name="settings_watch">Überwachter Ordner</string>
+    <string name="settings_watch_hint">NZB-Dateien in diesem Ordner werden automatisch hinzugefügt</string>
+    <string name="watch_none">Kein Ordner gewählt</string>
+    <string name="watch_none_hint">Zum Beispiel Download/NZB-watch</string>
+    <string name="watch_custom_hint">Hinzugefügte Dateien kommen in den Unterordner „%1$s“, ungültige nach „%2$s“. Ein Unterordner mit dem Namen einer Kategorie erhält diese Kategorie.</string>
+    <string name="watch_pick">Ordner wählen</string>
+    <string name="watch_clear">Entfernen</string>
+    <string name="watch_scan_now">Jetzt scannen</string>
+    <string name="watch_interval">Scanintervall</string>
+    <string name="watch_interval_hint">Solange die App läuft, sonst alle 15 Minuten</string>
+    <string name="watch_permission_failed">Kein dauerhafter Zugriff auf diesen Ordner erhalten</string>
+    <plurals name="watch_added_notification">
+        <item quantity="one">%d NZB aus dem überwachten Ordner hinzugefügt</item>
+        <item quantity="other">%d NZBs aus dem überwachten Ordner hinzugefügt</item>
+    </plurals>
+    <string name="watch_added_notification_text">Öffne NZB+, um den Download zu starten</string>
+    <string name="watch_status_scanning">Wird gescannt…</string>
+    <plurals name="watch_status_added">
+        <item quantity="one">%1$d hinzugefügt</item>
+        <item quantity="other">%1$d hinzugefügt</item>
+    </plurals>
+    <plurals name="watch_status_failed">
+        <item quantity="one">%1$d fehlgeschlagen</item>
+        <item quantity="other">%1$d fehlgeschlagen</item>
+    </plurals>
+    <string name="watch_status_none">keine neuen Dateien</string>
+    <string name="watch_status_line">Letzter Scan %1$s – %2$s</string>
+    <string name="settings_language">Sprache</string>
+    <string name="settings_language_hint">Die Sprache von NZB+. System folgt der Sprache deines Geräts.</string>
+    <string name="language_system">System</string>
+
+    <!-- Formatting: units, durations and dates -->
+    <string name="unit_b">B</string>
+    <string name="unit_kb">KB</string>
+    <string name="unit_mb">MB</string>
+    <string name="unit_gb">GB</string>
+    <string name="unit_tb">TB</string>
+    <string name="unit_pb">PB</string>
+    <string name="duration_days_hours">%1$dT %2$02dh</string>
+    <string name="duration_hours_minutes">%1$dh %2$02dm</string>
+    <string name="duration_minutes_seconds">%1$dm %2$02ds</string>
+    <string name="duration_seconds">%1$ds</string>
+    <string name="date_today">heute %1$s</string>
+    <string name="date_yesterday">gestern %1$s</string>
+</resources>

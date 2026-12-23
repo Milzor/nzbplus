@@ -2,6 +2,7 @@ package nl.milzor.nzbplus
 
 import android.Manifest
 import android.app.AlertDialog
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -17,6 +18,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import nl.milzor.nzbplus.app.AppContainer
+import nl.milzor.nzbplus.app.AppLanguage
+import nl.milzor.nzbplus.core.api.HasUserMessage
+import nl.milzor.nzbplus.ui.text.message
+import nl.milzor.nzbplus.ui.text.strings
 import nl.milzor.nzbplus.ui.NzbPlusApp
 import nl.milzor.nzbplus.ui.UiDependencies
 import nl.milzor.nzbplus.app.NzbImporter
@@ -43,6 +48,10 @@ class MainActivity : ComponentActivity() {
         }
       }
     }
+
+  override fun attachBaseContext(newBase: Context) {
+    super.attachBaseContext(AppLanguage.wrap(newBase))
+  }
 
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
@@ -106,7 +115,8 @@ class MainActivity : ComponentActivity() {
         try {
           added += importer.import(uri)
         } catch (e: Exception) {
-          errors += e.message ?: app.getString(R.string.import_failed_generic)
+          errors += (e as? HasUserMessage)?.userMessage?.let { app.strings().message(it) }
+            ?: app.getString(R.string.import_failed_generic)
         }
       }
       val message = buildList {

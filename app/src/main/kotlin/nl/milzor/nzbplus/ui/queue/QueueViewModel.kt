@@ -1,5 +1,7 @@
 package nl.milzor.nzbplus.ui.queue
 
+import nl.milzor.nzbplus.core.api.toUserMessage
+import nl.milzor.nzbplus.core.api.UserMessage
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.CancellationException
@@ -50,9 +52,9 @@ fun interface NzbReader {
 sealed interface QueueEvent {
   data class Added(val count: Int) : QueueEvent
 
-  data class AddFailed(val name: String, val message: String) : QueueEvent
+  data class AddFailed(val name: String, val error: UserMessage) : QueueEvent
 
-  data class ActionFailed(val message: String) : QueueEvent
+  data class ActionFailed(val error: UserMessage) : QueueEvent
 }
 
 class QueueViewModel(
@@ -83,7 +85,7 @@ class QueueViewModel(
       } catch (e: CancellationException) {
         throw e
       } catch (e: Exception) {
-        _events.send(QueueEvent.ActionFailed(e.message ?: e.javaClass.simpleName))
+        _events.send(QueueEvent.ActionFailed(e.toUserMessage()))
       }
     }
   }
@@ -117,7 +119,7 @@ class QueueViewModel(
         } catch (e: CancellationException) {
           throw e
         } catch (e: Exception) {
-          _events.send(QueueEvent.AddFailed(name, e.message ?: e.javaClass.simpleName))
+          _events.send(QueueEvent.AddFailed(name, e.toUserMessage()))
         }
       }
       if (added > 0) _events.send(QueueEvent.Added(added))
@@ -125,7 +127,7 @@ class QueueViewModel(
   }
 
   companion object {
-    /** "Mijn.Film.2024.nzb" -> "Mijn.Film.2024" */
+    /** "My.Movie.2024.nzb" -> "My.Movie.2024" */
     fun nameFromFile(displayName: String): String = displayName.trim().removeSuffix(".nzb").removeSuffix(".NZB").ifBlank { "NZB" }
   }
 }

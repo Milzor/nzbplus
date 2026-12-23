@@ -1,5 +1,7 @@
 package nl.milzor.nzbplus.core.nntp
 
+import nl.milzor.nzbplus.core.api.UserMessage
+import nl.milzor.nzbplus.core.api.MessageKey
 import java.net.ServerSocket
 import kotlin.random.Random
 import kotlin.test.assertContentEquals
@@ -175,24 +177,25 @@ class SocketNntpConnectionTest {
   }
 
   @Test
-  fun `server tester reports success and failures in Dutch`(): Unit = runBlocking {
+  fun `server tester reports success and failures`(): Unit = runBlocking {
     val tester = NntpServerTester(factory)
     FakeNntpServer(username = "user", password = "secret").use { server ->
       val ok = tester.test(config(server.port, "user", "secret"))
       assertTrue(ok.ok)
-      assertEquals("Verbonden en ingelogd", ok.message)
+      assertEquals(UserMessage.of(MessageKey.CONNECTED_LOGGED_IN), ok.message)
 
       val bad = tester.test(config(server.port, "user", "nope"))
       assertFalse(bad.ok)
-      assertEquals("Inloggen mislukt: 481 Authentication failed", bad.message)
+      assertEquals(UserMessage.of(MessageKey.LOGIN_FAILED, "481 Authentication failed"), bad.message)
     }
     val port = ServerSocket(0).use { it.localPort }
     val refused = tester.test(config(port))
     assertFalse(refused.ok)
-    assertTrue(refused.message.startsWith("Kan niet verbinden met 127.0.0.1:$port"), refused.message)
+    assertEquals(MessageKey.CANNOT_CONNECT, refused.message.key, refused.message.toString())
+    assertEquals("127.0.0.1:$port", refused.message.args[0].text)
 
     val unknown = tester.test(config(119, host = "does-not-exist.invalid"))
     assertFalse(unknown.ok)
-    assertEquals("Server niet gevonden: does-not-exist.invalid", unknown.message)
+    assertEquals(UserMessage.of(MessageKey.SERVER_NOT_FOUND, "does-not-exist.invalid"), unknown.message)
   }
 }

@@ -21,7 +21,9 @@ device with an `arm64-v8a` or `x86_64` CPU.
 - History with the log of every post-processing step, and retry for failed jobs
 - Downloads keep running in the background (foreground service with a progress notification)
 - Open or share `.nzb` files from any app, file manager or browser
-- Tablet-first Material 3 UI in Dutch, with navy and amber styling
+- Available in English, Dutch, German and French; follows the device language, or pick one in
+  Settings › Language (also under the per-app language in Android 13+ system settings)
+- Tablet-first Material 3 UI with navy and amber styling
 
 ## Install
 
@@ -33,7 +35,7 @@ computer:
 adb install -r nzbplus-v0.0.1.apk
 ```
 
-Then open **Instellingen**, add your news server and press **Test verbinding**.
+Then open **Settings**, add your news server and press **Test connection**.
 
 ## Build
 
@@ -100,9 +102,19 @@ CI then builds a release APK signed with the key from the repository secrets
 |---|---|
 | `core/` | Pure Kotlin/JVM: NZB parser, yEnc decoder, NNTP client, download engine, par2/unrar wrappers. Shared contracts are in `core/api/Contracts.kt`. |
 | `app/` | Android app: Compose UI (`ui/`), foreground service, settings (DataStore), storage, `.nzb` import |
+| `app/src/main/res/values*/` | Strings: English in `values/`, translations in `values-nl/`, `values-de/` and `values-fr/` |
 | `app/src/main/jniLibs/` | `par2` (par2cmdline-turbo) and `unrar` built for Android, packaged as `lib*.so` |
 | `tools/native/` | Script that rebuilds those binaries with the Android NDK |
 | `docs/` | Build plan and icon sources |
+
+### Translations
+
+All user-facing text lives in string resources (`strings.xml`, `strings_platform.xml` and
+`strings_messages.xml`). `:core` has no Android resources, so it reports messages as a
+`UserMessage` (a `MessageKey` plus arguments, see `core/api/UserMessage.kt`) and the app turns
+them into text in `ui/text/Messages.kt`. To add a message, add a key at the end of `MessageKey`,
+map it in `Messages.kt` and add the string to all four `values*` folders; `MessagesTest` fails when
+one is missing. Lint (`./gradlew :app:lintDebug`) reports missing or extra translations.
 
 Post-processing works the way SABnzbd does it: NZB+ starts the bundled `par2` and `unrar`
 executables from the app's native library folder.

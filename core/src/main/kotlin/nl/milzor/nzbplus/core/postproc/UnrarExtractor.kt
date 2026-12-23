@@ -1,5 +1,7 @@
 package nl.milzor.nzbplus.core.postproc
 
+import nl.milzor.nzbplus.core.api.UserMessage
+import nl.milzor.nzbplus.core.api.MessageKey
 import java.io.File
 import java.io.IOException
 import nl.milzor.nzbplus.core.api.ArchiveExtractor
@@ -49,7 +51,7 @@ class UnrarExtractor(
     val exitCode = try {
       runner.run(command, firstVolume.absoluteFile.parentFile ?: dest, parser::onLine)
     } catch (e: IOException) {
-      return ExtractResult(ok = false, message = "unrar kon niet starten: ${e.message}")
+      return ExtractResult(ok = false, message = UserMessage.of(MessageKey.UNRAR_START_FAILED, e.message.orEmpty()))
     }
 
     val extracted = (parser.extracted + (listFiles(destination) - before))
@@ -57,7 +59,7 @@ class UnrarExtractor(
       .distinct()
       .filter { it.isFile }
     val result = parser.result(exitCode, extracted)
-    if (result.ok) progress.onProgress(1f, "Klaar")
+    if (result.ok) progress.onProgress(1f, UserMessage.of(MessageKey.DONE))
     return result
   }
 
@@ -81,7 +83,7 @@ internal class UnrarOutputParser(private val destination: File, private val prog
       val f = m.groupValues[1].toInt().coerceIn(0, 100) / 100f
       if (f >= lastFraction) {
         lastFraction = f
-        progress.onProgress(f, "Uitpakken: $currentFile")
+        progress.onProgress(f, UserMessage.of(MessageKey.EXTRACTING_FILE, currentFile))
       }
       return
     }
@@ -113,25 +115,31 @@ internal class UnrarOutputParser(private val destination: File, private val prog
 
   fun result(exitCode: Int, files: List<File>): ExtractResult = when {
     wrongPassword || exitCode == 11 ->
-      ExtractResult(ok = false, message = "Wachtwoord ontbreekt of is onjuist", wrongPassword = true)
+      ExtractResult(ok = false, message = UserMessage.of(MessageKey.PASSWORD_MISSING_OR_WRONG), wrongPassword = true)
     missingVolumes.isNotEmpty() -> ExtractResult(
       ok = false,
-      message = "Volume ontbreekt: ${missingVolumes.joinToString { File(it).name }}",
+      message = UserMessage.of(MessageKey.VOLUME_MISSING, missingVolumes.joinToString { File(it).name }),
       extractedFiles = files,
     )
     checksumError || exitCode == 3 ->
-      ExtractResult(ok = false, message = "CRC-fout in archief: ${errors.firstOrNull() ?: "checksum error"}", extractedFiles = files)
-    exitCode == 0 -> ExtractResult(ok = true, message = "${files.size} bestand(en) uitgepakt", extractedFiles = files)
+      ExtractResult(ok = false, message = UserMessage.of(MessageKey.CRC_ERROR, errors.firstOrNull() ?: "checksum error"), extractedFiles = files)
+    exitCode == 0 -> ExtractResult(ok = true, message = UserMessage.of(MessageKey.FILES_EXTRACTED, files.size), extractedFiles = files)
     // 1 = non fatal warning (e.g. attributes that could not be set); the data is fine.
     exitCode == 1 -> ExtractResult(
       ok = true,
-      message = "${files.size} bestand(en) uitgepakt met waarschuwing: ${errors.lastOrNull() ?: ""}".trim(),
+      message = errors.lastOrNull()
+        ?.let { UserMessage.of(MessageKey.FILES_EXTRACTED_WARNING, files.size, it) }
+        ?: UserMessage.of(MessageKey.FILES_EXTRACTED, files.size),
       extractedFiles = files,
     )
     else -> ExtractResult(
       ok = false,
-      message = "unrar mislukt (code $exitCode${EXIT_CODES[exitCode]?.let { ", $it" } ?: ""})" +
-        (errors.lastOrNull()?.let { ": $it" } ?: ""),
+      message = UserMessage.of(
+        MessageKey.UNRAR_FAILED,
+        EXIT_CODES[exitCode]?.let { UserMessage.of(MessageKey.EXIT_CODE_DETAIL, exitCode, UserMessage.of(it)) }
+          ?: UserMessage.of(MessageKey.EXIT_CODE, exitCode),
+        errors.lastOrNull()?.let(UserMessage::text) ?: UserMessage.of(MessageKey.NO_OUTPUT),
+      ),
       extractedFiles = files,
     )
   }
@@ -142,15 +150,15 @@ internal class UnrarOutputParser(private val destination: File, private val prog
     private val CHECKSUM = Regex("""checksum error|CRC failed""", RegexOption.IGNORE_CASE)
     private val MISSING_VOLUME = Regex("""Cannot find volume (.+)$""", RegexOption.IGNORE_CASE)
     private val EXIT_CODES = mapOf(
-      2 to "fatale fout",
-      4 to "archief vergrendeld",
-      5 to "schrijffout",
-      6 to "bestand openen mislukt",
-      7 to "ongeldige opdracht",
-      8 to "onvoldoende geheugen",
-      9 to "bestand aanmaken mislukt",
-      10 to "geen bestanden om uit te pakken",
-      12 to "leesfout",
+      2 to MessageKey.UNRAR_EXIT_FATAL,
+      4 to MessageKey.UNRAR_EXIT_LOCKED,
+      5 to MessageKey.UNRAR_EXIT_WRITE_ERROR,
+      6 to MessageKey.UNRAR_EXIT_OPEN_FAILED,
+      7 to MessageKey.EXIT_INVALID_COMMAND,
+      8 to MessageKey.EXIT_OUT_OF_MEMORY,
+      9 to MessageKey.UNRAR_EXIT_CREATE_FAILED,
+      10 to MessageKey.UNRAR_EXIT_NO_FILES,
+      12 to MessageKey.UNRAR_EXIT_READ_ERROR,
     )
   }
 }

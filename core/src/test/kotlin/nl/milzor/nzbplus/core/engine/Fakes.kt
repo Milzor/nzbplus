@@ -1,5 +1,7 @@
 package nl.milzor.nzbplus.core.engine
 
+import nl.milzor.nzbplus.core.api.UserMessage
+import nl.milzor.nzbplus.core.api.MessageKey
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -139,7 +141,7 @@ class FakeMover(private val root: File) : CompletedJobMover {
     val target = File(root, jobName)
     source.copyRecursively(target, overwrite = true)
     moved += jobName to category
-    progress.onProgress(1f, "klaar")
+    progress.onProgress(1f, UserMessage.of(MessageKey.DONE))
     return target.absolutePath
   }
 }
@@ -163,10 +165,10 @@ class FakeExtractor(private val password: String?) : ArchiveExtractor {
 
   override suspend fun extract(firstVolume: File, destination: File, password: String?, progress: ProgressListener): ExtractResult {
     passwords += password
-    if (this.password != null && password != this.password) return ExtractResult(false, "wrong password", wrongPassword = true)
+    if (this.password != null && password != this.password) return ExtractResult(false, UserMessage.text("wrong password"), wrongPassword = true)
     val out = File(destination, firstVolume.name.removeSuffix(".fakearc") + ".out")
     firstVolume.copyTo(out, overwrite = true)
-    return ExtractResult(true, "ok", listOf(out))
+    return ExtractResult(true, null, listOf(out))
   }
 }
 

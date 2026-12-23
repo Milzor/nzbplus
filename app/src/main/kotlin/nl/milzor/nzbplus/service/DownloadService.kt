@@ -31,7 +31,9 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import nl.milzor.nzbplus.app.AppContainer
+import nl.milzor.nzbplus.app.AppLanguage
 import nl.milzor.nzbplus.app.NzbPlusApplication
+import nl.milzor.nzbplus.ui.text.strings
 
 /**
  * Keeps the process alive while the queue has work, shows the ongoing progress notification and
@@ -57,6 +59,10 @@ class DownloadService : Service() {
     running.value = true
   }
 
+  override fun attachBaseContext(newBase: Context) {
+    super.attachBaseContext(AppLanguage.wrap(newBase))
+  }
+
   override fun onBind(intent: Intent?): IBinder? = null
 
   override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -77,7 +83,7 @@ class DownloadService : Service() {
     if (inForeground) return true
     val initial = DownloadNotifications.progress(
       this,
-      DownloadState.snapshot(container.downloadManager.queue.value, container.downloadManager.status.value, false),
+      DownloadState.snapshot(container.downloadManager.queue.value, container.downloadManager.status.value, false, strings()),
     )
     return try {
       startInForeground(initial)
@@ -110,7 +116,7 @@ class DownloadService : Service() {
 
     // Notification: at most one update per second.
     launch {
-      combine(dm.queue, dm.status, waiting) { q, s, w -> DownloadState.snapshot(q, s, w) }
+      combine(dm.queue, dm.status, waiting) { q, s, w -> DownloadState.snapshot(q, s, w, strings()) }
         .distinctUntilChanged()
         .conflate()
         .collect { snapshot ->

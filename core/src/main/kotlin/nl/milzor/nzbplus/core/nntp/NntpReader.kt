@@ -63,7 +63,7 @@ internal class NntpReader(private val input: InputStream, bufferSize: Int = 64 *
       }
       scanFrom = limit
       val n = input.read(buf, limit, buf.size - limit)
-      if (n < 0) throw EOFException("Verbinding gesloten door server")
+      if (n < 0) throw EOFException("Connection closed by server")
       limit += n
     }
   }

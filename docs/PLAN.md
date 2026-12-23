@@ -64,4 +64,22 @@ Daardoor is die code op de Mac te testen met de Mac-versies van dezelfde program
 
 Donker navy `#0F1B2D` als achtergrond, amber `#FFB300` als accent (knipoog naar het geel van
 SABnzbd), wit `#FFFFFF` voor tekst en lijnen. Icoon en UI-thema gebruiken dezelfde kleuren.
-De UI is Nederlandstalig (Wachtrij, Geschiedenis, Instellingen).
+De UI is meertalig: Engels is de standaard (`values/`), met vertalingen in het Nederlands,
+Duits en Frans (`values-nl/`, `values-de/`, `values-fr/`), in de woorden die SABnzbd en NZBGet
+gebruiken (Wachtrij/Queue/Warteschlange/File d'attente).
+
+## Talen
+
+- Alle tekst voor de gebruiker staat in string-resources, ook meldingen, notificaties, de status
+  van de bewaakte map en opmaak (eenheden, duur, "vandaag"/"gisteren"). Getallen en datums volgen
+  de taal (`ui/format/Formatters.kt`, klasse `Formats`).
+- `:core` heeft geen Android-resources en geeft meldingen door als `UserMessage`
+  (`MessageKey` + argumenten, `core/api/UserMessage.kt`); de app zet ze om in
+  `ui/text/Messages.kt`. Een sleutel wordt opgeslagen in history.json: nooit hernoemen of
+  verwijderen, alleen achteraan toevoegen. Oude geschiedenis zonder sleutel toont de opgeslagen
+  (Nederlandse) tekst.
+- Taal per app: `res/xml/locales_config.xml` en `androidResources.localeFilters` (en, nl, de, fr),
+  en een keuze in Instellingen › Taal (`app/AppLanguage.kt`: LocaleManager vanaf Android 13,
+  daaronder een eigen voorkeur die in `attachBaseContext` wordt toegepast).
+- Nieuwe tekst: voeg hem toe aan alle vier de mappen. `MessagesTest` en lint (`MissingTranslation`)
+  vangen ontbrekende vertalingen af.

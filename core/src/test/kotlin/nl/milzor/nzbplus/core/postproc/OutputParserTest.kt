@@ -1,5 +1,7 @@
 package nl.milzor.nzbplus.core.postproc
 
+import nl.milzor.nzbplus.core.api.UserMessage
+import nl.milzor.nzbplus.core.api.MessageKey
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -9,7 +11,7 @@ import org.junit.Test
 
 /** Parses recorded par2cmdline-turbo / unrar output; runs without the binaries (CI). */
 class OutputParserTest {
-  private val progress = mutableListOf<Pair<Float, String>>()
+  private val progress = mutableListOf<Pair<Float, UserMessage?>>()
   private val listener = ProgressListener { f, d -> progress += f to d }
 
   private fun feed(onLine: (String) -> Unit, text: String) =
@@ -55,7 +57,7 @@ class OutputParserTest {
     assertEquals(listOf("test.part4.rar"), result.missingFiles)
     val fractions = progress.map { it.first }
     assertEquals(fractions.sorted(), fractions)
-    assertTrue(progress.any { it.second.startsWith("Repareren") })
+    assertTrue(progress.any { it.second.toString().contains("PAR2_REPAIRING") })
     assertEquals(0.95f, fractions.filter { it <= 0.95f }.max(), 0.001f)
   }
 
@@ -95,7 +97,7 @@ class OutputParserTest {
     feed(parser::onLine, "Main packet not found.")
     val result = parser.result(4)
     assertFalse(result.ok)
-    assertTrue(result.message.contains("Main packet not found"), result.message)
+    assertTrue(result.message.toString().contains("Main packet not found"), result.message.toString())
   }
 
   private val dest = File("/data/job/_unpack")
@@ -129,13 +131,13 @@ class OutputParserTest {
     crc.result(3, emptyList()).let {
       assertFalse(it.ok)
       assertFalse(it.wrongPassword)
-      assertTrue(it.message.startsWith("CRC"), it.message)
+      assertEquals(MessageKey.CRC_ERROR, it.message?.key, it.message.toString())
     }
     val missing = UnrarOutputParser(dest, listener)
     feed(missing::onLine, "Cannot find volume /j/test.part3.rar     \nmovie.mkv - checksum error\nTotal errors: 2\n")
     missing.result(6, emptyList()).let {
       assertFalse(it.ok)
-      assertEquals("Volume ontbreekt: test.part3.rar", it.message)
+      assertEquals(UserMessage.of(MessageKey.VOLUME_MISSING, "test.part3.rar"), it.message)
     }
   }
 }

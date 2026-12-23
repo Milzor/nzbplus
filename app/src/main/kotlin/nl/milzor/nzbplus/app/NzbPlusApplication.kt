@@ -2,6 +2,8 @@ package nl.milzor.nzbplus.app
 
 import android.app.Activity
 import android.app.Application
+import android.content.Context
+import android.content.res.Configuration
 import android.os.Bundle
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -19,6 +21,16 @@ class NzbPlusApplication : Application() {
 
   /** True while at least one activity is started; foreground services may only be started then. */
   val appVisible: StateFlow<Boolean> = visible.asStateFlow()
+
+  override fun attachBaseContext(base: Context) {
+    super.attachBaseContext(AppLanguage.wrap(base))
+  }
+
+  override fun onConfigurationChanged(newConfig: Configuration) {
+    super.onConfigurationChanged(newConfig)
+    // Channel names follow the app language.
+    DownloadNotifications.createChannels(this)
+  }
 
   override fun onCreate() {
     super.onCreate()
