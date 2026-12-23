@@ -33,3 +33,4 @@ plugins {
 rootProject.name = "NZB+"
 
 include(":app")
+include(":core")
