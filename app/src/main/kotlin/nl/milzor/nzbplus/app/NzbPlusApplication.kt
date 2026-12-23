@@ -22,9 +22,11 @@ class NzbPlusApplication : Application() {
 
   override fun onCreate() {
     super.onCreate()
-    // Wired by coordinator: pass the real engine and server tester factories here, e.g.
-    // AppContainer(this, downloadManagerFactory = { c -> DownloadEngine(...) }, serverTesterFactory = { ... })
-    container = AppContainer(this)
+    container = AppContainer(
+      this,
+      downloadManagerFactory = ::createEngine,
+      serverTesterFactory = { NntpServerTester(DefaultNntpConnectionFactory()) },
+    )
     registerActivityLifecycleCallbacks(VisibilityTracker())
     DownloadNotifications.createChannels(this)
     container.start(appVisible)
