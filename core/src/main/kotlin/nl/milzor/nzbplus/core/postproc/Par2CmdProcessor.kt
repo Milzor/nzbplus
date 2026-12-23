@@ -82,9 +82,7 @@ internal class Par2OutputParser(private val progress: ProgressListener) {
   private val damaged = linkedSetOf<String>()
   private val missing = linkedSetOf<String>()
   private val renamed = linkedSetOf<String>()
-  private var allCorrect = false
   private var repairComplete = false
-  private var repairRequired = false
   private var repairNotPossible = false
   private var neededBlocks: Int? = null
   private val lastLines = ArrayDeque<String>()
@@ -109,9 +107,7 @@ internal class Par2OutputParser(private val progress: ProgressListener) {
     when {
       line.startsWith("Verifying source files") -> enter(Phase.VERIFYING)
       line.startsWith("Verifying repaired files") -> enter(Phase.VERIFYING_REPAIRED)
-      line.startsWith("Repair is required") -> repairRequired = true
       line.startsWith("Computing Reed Solomon matrix") -> enter(Phase.REPAIRING)
-      line.startsWith("All files are correct") -> allCorrect = true
       line.startsWith("Repair complete") -> repairComplete = true
       line.startsWith("Repair is not possible") -> repairNotPossible = true
     }
@@ -144,9 +140,9 @@ internal class Par2OutputParser(private val progress: ProgressListener) {
     val missingFiles = (missing - renamed).toList()
     val damagedFiles = damaged.toList()
     return when {
-      exitCode == 0 && allCorrect && !repairRequired ->
+      exitCode == 0 && !repairComplete ->
         Par2Result(ok = true, repaired = false, message = "Alle bestanden zijn in orde")
-      exitCode == 0 && repairComplete -> Par2Result(
+      exitCode == 0 -> Par2Result(
         ok = true,
         repaired = true,
         message = buildString {
