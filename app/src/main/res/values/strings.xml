@@ -177,4 +177,20 @@
     <string name="setting_wifi_only_hint">Pauzeert automatisch op mobiele data</string>
     <string name="setting_max_retries">Maximaal aantal pogingen</string>
     <string name="setting_max_retries_hint">Per artikel, voordat een andere server geprobeerd wordt</string>
+    <string name="settings_watch">Bewaakte map</string>
+    <string name="settings_watch_hint">NZB-bestanden in deze map worden automatisch toegevoegd</string>
+    <string name="watch_none">Geen map gekozen</string>
+    <string name="watch_none_hint">Kies bijvoorbeeld Download/NZB-watch</string>
+    <string name="watch_custom_hint">Toegevoegd gaat naar submap verwerkt, ongeldig naar mislukt. Een submap met de naam van een categorie krijgt die categorie.</string>
+    <string name="watch_pick">Map kiezen</string>
+    <string name="watch_clear">Wissen</string>
+    <string name="watch_scan_now">Nu scannen</string>
+    <string name="watch_interval">Scaninterval</string>
+    <string name="watch_interval_hint">Zolang de app draait; anders elke 15 minuten</string>
+    <string name="watch_permission_failed">Geen blijvende toegang tot deze map gekregen</string>
+    <plurals name="watch_added_notification">
+        <item quantity="one">%d nzb toegevoegd uit bewaakte map</item>
+        <item quantity="other">%d nzb\'s toegevoegd uit bewaakte map</item>
+    </plurals>
+    <string name="watch_added_notification_text">Open NZB+ om het downloaden te starten</string>
 </resources>

@@ -126,6 +126,7 @@ dependencies {
   implementation(libs.okhttp)
   implementation(libs.androidx.datastore.preferences)
   implementation(libs.androidx.documentfile)
+  implementation(libs.androidx.work.runtime.ktx)
   implementation(libs.androidx.compose.material.icons.extended)
   implementation(libs.androidx.compose.material3.adaptive.navigation.suite)
 

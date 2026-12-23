@@ -49,7 +49,7 @@ class MainActivity : ComponentActivity() {
     enableEdgeToEdge()
     setContent {
       NzbTheme {
-        NzbPlusApp(UiDependencies(container.downloadManager, container.settings, container.serverTester))
+        NzbPlusApp(UiDependencies(container.downloadManager, container.settings, container.serverTester, container.watchFolder))
       }
     }
 

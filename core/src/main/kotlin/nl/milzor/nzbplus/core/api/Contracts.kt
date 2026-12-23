@@ -240,6 +240,10 @@ data class AppSettings(
   val deletePar2AfterRepair: Boolean = true,
   val downloadOnlyOnWifi: Boolean = false,
   val maxRetries: Int = 3,
+  /** Watched folder (SAF tree URI) whose .nzb files are added automatically; empty = off. */
+  val watchFolderUri: String = "",
+  /** How often the watched folder is scanned while the app process lives. */
+  val watchFolderIntervalSeconds: Int = 60,
 )
 
 interface SettingsRepository {

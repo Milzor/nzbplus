@@ -49,6 +49,10 @@ private object NoSettingsActions : SettingsActions {
   override fun setDeletePar2(value: Boolean) = Unit
   override fun setWifiOnly(value: Boolean) = Unit
   override fun setMaxRetries(value: Int) = Unit
+  override fun pickWatchFolder() = Unit
+  override fun clearWatchFolder() = Unit
+  override fun setWatchInterval(seconds: Int) = Unit
+  override fun scanWatchFolder() = Unit
 }
 
 @Composable

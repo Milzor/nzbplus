@@ -38,12 +38,14 @@ import nl.milzor.nzbplus.core.api.SettingsRepository
 import nl.milzor.nzbplus.selectTopLevel
 import nl.milzor.nzbplus.ui.status.StatusHeader
 import nl.milzor.nzbplus.ui.status.StatusViewModel
+import nl.milzor.nzbplus.watch.WatchFolderPort
 
 /** Everything the UI needs from the rest of the app. Built by MainActivity / AppContainer. */
 data class UiDependencies(
   val downloadManager: DownloadManager,
   val settings: SettingsRepository,
   val serverTester: ServerTester,
+  val watchFolder: WatchFolderPort = WatchFolderPort.None,
 )
 
 /** Root of the NZB+ UI: status header, adaptive navigation (rail on tablet, bar on phone) and screens. */
