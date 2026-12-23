@@ -9,7 +9,8 @@ changes the answers. Background and sources: [PLAY_STORE.md §4.1–4.2](../PLAY
 Verified in the code (and by the `play-policy-insights` audit of 23-12-2026, status "Compliant"):
 
 - Dependencies: AndroidX (Core, Activity, Lifecycle, Compose, Material 3, Navigation 3, DataStore,
-  DocumentFile, WorkManager), Kotlin stdlib, kotlinx.coroutines, kotlinx.serialization. No
+  DocumentFile, WorkManager, Fragment), Kotlin stdlib, kotlinx.coroutines, kotlinx.serialization and
+  Google Play Billing (inactive while `BillingConfig.ENABLED = false`). No
   analytics, advertising, crash-reporting or HTTP-client libraries (OkHttp was removed as unused).
 - The only network traffic is NNTP (plain or TLS) to the news servers the **user** configures:
   login (AUTHINFO user/password) and `BODY <message-id>` requests for the articles in the NZB.
