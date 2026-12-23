@@ -18,6 +18,9 @@ import nl.milzor.nzbplus.data.DataStoreSettingsRepository
 import nl.milzor.nzbplus.service.DownloadServiceController
 import nl.milzor.nzbplus.service.WifiOnlyPolicy
 import nl.milzor.nzbplus.storage.AndroidCompletedJobMover
+import nl.milzor.nzbplus.watch.WatchFolderController
+import nl.milzor.nzbplus.watch.WatchFolderScanner
+import nl.milzor.nzbplus.watch.WatchFolderStore
 
 private val Context.nzbDataStore: DataStore<Preferences> by preferencesDataStore(name = "settings")
 
@@ -74,8 +77,14 @@ class AppContainer(
     DownloadServiceController(appContext, { downloadManager }, appScope)
   }
 
+  val watchFolder: WatchFolderController by lazy {
+    val scanner = WatchFolderScanner(appContext, settings, nzbImporter, WatchFolderStore(appContext))
+    WatchFolderController(appContext, settings, scanner, serviceController, appScope)
+  }
+
   internal fun start(appVisible: StateFlow<Boolean>) {
     serviceController.start(appVisible)
     wifiOnlyPolicy.start()
+    watchFolder.start(appVisible)
   }
 }

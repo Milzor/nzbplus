@@ -61,6 +61,10 @@ class SettingsViewModel(
 
   fun setCompleteFolder(uri: String) = update { it.copy(completeFolderUri = uri) }
 
+  fun setWatchFolder(uri: String) = update { it.copy(watchFolderUri = uri) }
+
+  fun setWatchInterval(seconds: Int) = update { it.copy(watchFolderIntervalSeconds = seconds) }
+
   fun setDeleteArchives(value: Boolean) = update { it.copy(deleteArchivesAfterExtract = value) }
 
   fun setDeletePar2(value: Boolean) = update { it.copy(deletePar2AfterRepair = value) }

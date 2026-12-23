@@ -1,6 +1,6 @@
 package nl.milzor.nzbplus.ui.settings
 
-import android.content.Intent
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -35,6 +35,8 @@ import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.Label
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.Remove
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.AlertDialog
@@ -46,6 +48,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -69,12 +74,14 @@ import nl.milzor.nzbplus.R
 import nl.milzor.nzbplus.core.api.AppSettings
 import nl.milzor.nzbplus.core.api.Category
 import nl.milzor.nzbplus.core.api.ServerConfig
+import nl.milzor.nzbplus.storage.StorageAccess
 import nl.milzor.nzbplus.ui.UiDependencies
 import nl.milzor.nzbplus.ui.components.ScreenTitle
 import nl.milzor.nzbplus.ui.format.displayFolder
 import nl.milzor.nzbplus.ui.theme.MonoStyle
 import nl.milzor.nzbplus.ui.theme.NumberStyle
 import nl.milzor.nzbplus.ui.theme.NzbTheme
+import nl.milzor.nzbplus.watch.WatchFolderRules
 
 /** Callbacks of the settings screen, so the screen itself stays stateless for previews. */
 interface SettingsActions {
@@ -91,6 +98,10 @@ interface SettingsActions {
   fun setDeletePar2(value: Boolean)
   fun setWifiOnly(value: Boolean)
   fun setMaxRetries(value: Int)
+  fun pickWatchFolder()
+  fun clearWatchFolder()
+  fun setWatchInterval(seconds: Int)
+  fun scanWatchFolder()
 }
 
 @Composable
@@ -98,21 +109,26 @@ fun SettingsRoute(deps: UiDependencies, modifier: Modifier = Modifier) {
   val viewModel = viewModel { SettingsViewModel(deps.settings, deps.serverTester) }
   val settings by viewModel.settings.collectAsStateWithLifecycle()
   val serverTest by viewModel.serverTest.collectAsStateWithLifecycle()
+  val watchStatus by deps.watchFolder.status.collectAsStateWithLifecycle()
   val context = LocalContext.current
   val folderPicker =
     rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
       if (uri != null) {
-        runCatching {
-          context.contentResolver.takePersistableUriPermission(
-            uri,
-            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
-          )
-        }
+        StorageAccess.persistTreePermission(context, uri)
         viewModel.setCompleteFolder(uri.toString())
       }
     }
+  val watchPicker =
+    rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+      if (uri != null) {
+        if (!StorageAccess.persistTreePermission(context, uri)) {
+          Toast.makeText(context, R.string.watch_permission_failed, Toast.LENGTH_LONG).show()
+        }
+        viewModel.setWatchFolder(uri.toString())
+      }
+    }
   val actions =
-    remember(viewModel, folderPicker) {
+    remember(viewModel, folderPicker, watchPicker, deps.watchFolder) {
     object : SettingsActions {
       override fun saveServer(server: ServerConfig) = viewModel.saveServer(server)
       override fun removeServer(id: String) = viewModel.removeServer(id)
@@ -127,13 +143,31 @@ fun SettingsRoute(deps: UiDependencies, modifier: Modifier = Modifier) {
       override fun setDeletePar2(value: Boolean) = viewModel.setDeletePar2(value)
       override fun setWifiOnly(value: Boolean) = viewModel.setWifiOnly(value)
       override fun setMaxRetries(value: Int) = viewModel.setMaxRetries(value)
+      override fun pickWatchFolder() = watchPicker.launch(null)
+      override fun clearWatchFolder() {
+        val current = viewModel.settings.value ?: return
+        val uri = current.watchFolderUri
+        // The same tree may also be the destination folder; only give up access when it is not.
+        if (uri.isNotEmpty() && uri != current.completeFolderUri) {
+          StorageAccess.releaseTreePermission(context, android.net.Uri.parse(uri))
+        }
+        viewModel.setWatchFolder("")
+      }
+      override fun setWatchInterval(seconds: Int) = viewModel.setWatchInterval(seconds)
+      override fun scanWatchFolder() = deps.watchFolder.scanNow()
     }
     }
   val current = settings
   if (current == null) {
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
   } else {
-    SettingsScreen(settings = current, serverTest = serverTest, actions = actions, modifier = modifier)
+    SettingsScreen(
+      settings = current,
+      serverTest = serverTest,
+      actions = actions,
+      modifier = modifier,
+      watchStatus = WatchFolderRules.statusLine(watchStatus),
+    )
   }
 }
 
@@ -143,6 +177,7 @@ fun SettingsScreen(
   serverTest: ServerTestState,
   actions: SettingsActions,
   modifier: Modifier = Modifier,
+  watchStatus: String? = null,
 ) {
   // "" = new server, an id = edit, null = closed.
   var editingServer by rememberSaveable { mutableStateOf<String?>(null) }
@@ -186,6 +221,7 @@ fun SettingsScreen(
         val folder: @Composable () -> Unit = {
           FolderSection(settings.completeFolderUri, actions::pickFolder, actions::resetFolder)
         }
+        val watch: @Composable () -> Unit = { WatchFolderSection(settings, watchStatus, actions) }
         val processing: @Composable () -> Unit = { ProcessingSection(settings, actions) }
         if (twoColumns) {
           Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -195,6 +231,7 @@ fun SettingsScreen(
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
               folder()
+              watch()
               processing()
             }
           }
@@ -202,6 +239,7 @@ fun SettingsScreen(
           Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             servers()
             folder()
+            watch()
             categories()
             processing()
           }
@@ -424,6 +462,76 @@ private fun FolderSection(uri: String, onPick: () -> Unit, onReset: () -> Unit) 
     Row(Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp)) {
       TextButton(onClick = onPick) { Text(stringResource(R.string.folder_pick)) }
       if (uri.isNotEmpty()) TextButton(onClick = onReset) { Text(stringResource(R.string.folder_reset)) }
+    }
+  }
+}
+
+@Composable
+private fun WatchFolderSection(settings: AppSettings, status: String?, actions: SettingsActions) {
+  val uri = settings.watchFolderUri
+  Section(title = stringResource(R.string.settings_watch), subtitle = stringResource(R.string.settings_watch_hint), icon = Icons.Outlined.Visibility) {
+    Surface(
+      Modifier.fillMaxWidth().padding(horizontal = 20.dp),
+      shape = RoundedCornerShape(12.dp),
+      color = MaterialTheme.colorScheme.surfaceContainerLowest,
+    ) {
+      Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Outlined.Folder, null, tint = if (uri.isEmpty()) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+          Text(
+            if (uri.isEmpty()) stringResource(R.string.watch_none) else displayFolder(uri),
+            style = MaterialTheme.typography.titleSmall,
+            maxLines = 2,
+            overflow = TextOverflow.MiddleEllipsis,
+          )
+          Text(
+            stringResource(if (uri.isEmpty()) R.string.watch_none_hint else R.string.watch_custom_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+      }
+    }
+    Row(Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+      TextButton(onClick = actions::pickWatchFolder) { Text(stringResource(R.string.watch_pick)) }
+      if (uri.isNotEmpty()) {
+        TextButton(onClick = actions::clearWatchFolder) { Text(stringResource(R.string.watch_clear)) }
+        Spacer(Modifier.weight(1f))
+        FilledTonalButton(onClick = actions::scanWatchFolder) {
+          Icon(Icons.Outlined.Refresh, null, Modifier.size(18.dp))
+          Spacer(Modifier.width(6.dp))
+          Text(stringResource(R.string.watch_scan_now))
+        }
+      }
+    }
+    if (uri.isNotEmpty()) {
+      if (status != null) {
+        Text(
+          status,
+          style = MaterialTheme.typography.bodySmall.merge(NumberStyle),
+          color = MaterialTheme.colorScheme.onSurfaceVariant,
+          modifier = Modifier.padding(horizontal = 20.dp, vertical = 4.dp),
+        )
+      }
+      Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+          Text(stringResource(R.string.watch_interval), style = MaterialTheme.typography.bodyLarge)
+          Text(stringResource(R.string.watch_interval_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(12.dp))
+        val choices = WatchFolderRules.INTERVAL_CHOICES
+        SingleChoiceSegmentedButtonRow {
+          choices.forEachIndexed { index, seconds ->
+            SegmentedButton(
+              selected = settings.watchFolderIntervalSeconds == seconds,
+              onClick = { actions.setWatchInterval(seconds) },
+              shape = SegmentedButtonDefaults.itemShape(index, choices.size),
+              label = { Text(WatchFolderRules.intervalLabel(seconds), maxLines = 1) },
+            )
+          }
+        }
+      }
     }
   }
 }

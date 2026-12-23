@@ -7,10 +7,14 @@ import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.core.content.IntentCompat
 import java.io.File
+import java.io.EOFException
 import java.io.IOException
+import java.util.zip.GZIPInputStream
+import java.util.zip.ZipException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import nl.milzor.nzbplus.core.api.DownloadManager
+import nl.milzor.nzbplus.core.api.NzbParseException
 
 /** Reads .nzb files handed to us via ACTION_VIEW / ACTION_SEND(_MULTIPLE) and adds them to the queue. */
 class NzbImporter(private val context: Context, private val downloadManager: () -> DownloadManager) {
@@ -20,8 +24,30 @@ class NzbImporter(private val context: Context, private val downloadManager: () 
     if (!isAllowed(uri)) throw IOException("Dit bestand kan niet worden geopend")
     val name = NzbFiles.jobName(displayName(uri))
     val bytes = readLimited(uri)
-    if (!NzbFiles.looksLikeNzb(bytes)) throw IOException("$name is geen geldig NZB-bestand")
+    if (!NzbFiles.looksLikeNzb(bytes)) throw InvalidNzbException("$name is geen geldig NZB-bestand")
     downloadManager().addNzb(name, bytes)
+    name
+  }
+
+  /**
+   * Adds a file from the watched folder: [fileName] gives the job name and whether it is gzipped.
+   * Throws [InvalidNzbException] when the content is not a usable nzb, [IOException] when it can't be read.
+   */
+  suspend fun importDocument(uri: Uri, fileName: String, category: String): String = withContext(Dispatchers.IO) {
+    val name = NzbFiles.jobName(fileName)
+    val bytes = try {
+      readLimited(uri, gzip = fileName.endsWith(".gz", ignoreCase = true))
+    } catch (e: ZipException) {
+      throw InvalidNzbException("$name is geen geldig gzip-bestand", e)
+    } catch (e: EOFException) {
+      throw InvalidNzbException("$name is onvolledig", e)
+    }
+    if (!NzbFiles.looksLikeNzb(bytes)) throw InvalidNzbException("$name is geen geldig NZB-bestand")
+    try {
+      downloadManager().addNzb(name, bytes, category)
+    } catch (e: NzbParseException) {
+      throw InvalidNzbException("$name: ${e.message}", e)
+    }
     name
   }
 
@@ -49,13 +75,19 @@ class NzbImporter(private val context: Context, private val downloadManager: () 
     return uri.lastPathSegment?.substringAfterLast('/') ?: ""
   }
 
-  private fun readLimited(uri: Uri): ByteArray {
+  private fun readLimited(uri: Uri, gzip: Boolean = false): ByteArray {
     val input = try {
       context.contentResolver.openInputStream(uri)
     } catch (e: SecurityException) {
       throw IOException("Geen toegang tot het bestand", e)
     } ?: throw IOException("Bestand kan niet worden geopend")
-    return input.use { stream ->
+    val source = if (!gzip) input else try {
+      GZIPInputStream(input)
+    } catch (e: IOException) {
+      input.close()
+      throw e
+    }
+    return source.use { stream ->
       val out = java.io.ByteArrayOutputStream()
       val buffer = ByteArray(64 * 1024)
       while (true) {
@@ -93,13 +125,20 @@ class NzbImporter(private val context: Context, private val downloadManager: () 
   }
 }
 
+/** The file was read but is not a usable nzb (as opposed to a read error, which may be temporary). */
+class InvalidNzbException(message: String, cause: Throwable? = null) : IOException(message, cause)
+
 /** Pure helpers for nzb file names and contents. */
 internal object NzbFiles {
 
-  /** "My.Show.S01E01.nzb" -> "My.Show.S01E01"; also strips folders and handles upper case. */
+  /** "My.Show.S01E01.nzb" (or .nzb.gz) -> "My.Show.S01E01"; also strips folders and handles upper case. */
   fun jobName(displayName: String): String {
     val base = displayName.substringAfterLast('/').substringAfterLast('\\').trim()
-    val stripped = if (base.endsWith(".nzb", ignoreCase = true)) base.dropLast(4) else base
+    val stripped = when {
+      base.endsWith(".nzb.gz", ignoreCase = true) -> base.dropLast(7)
+      base.endsWith(".nzb", ignoreCase = true) -> base.dropLast(4)
+      else -> base
+    }
     return stripped.trim().ifEmpty { "download" }
   }
 

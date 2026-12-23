@@ -20,8 +20,9 @@ import nl.milzor.nzbplus.core.api.JobStatus
  * Starts [DownloadService] when the queue gets work, and posts a notification per finished job.
  *
  * Android 12+ forbids starting a foreground service from the background, so the service is only
- * started while the app is visible. Work added while the app is in the background (rare: adding
- * goes through the UI) is picked up as soon as the user opens the app again.
+ * started while the app is visible. Work added while the app is in the background (the watched
+ * folder) tries [startNow], which succeeds when NZB+ is exempt from battery optimisation; otherwise
+ * it is picked up as soon as the user opens the app again.
  */
 class DownloadServiceController(
   private val context: Context,
@@ -52,6 +53,21 @@ class DownloadServiceController(
       dm.history.collect { items ->
         for (item in finishedSince(items, seen, since)) DownloadNotifications.notifyResult(context, item)
       }
+    }
+  }
+
+  /**
+   * Starts the service now, also from the background. Returns false when Android refuses
+   * (ForegroundServiceStartNotAllowedException on Android 12+); true when it runs or was started.
+   */
+  fun startNow(): Boolean {
+    if (DownloadService.isRunning.value) return true
+    return try {
+      ContextCompat.startForegroundService(context, Intent(context, DownloadService::class.java))
+      true
+    } catch (e: IllegalStateException) {
+      Log.i("DownloadServiceCtl", "Background start of the download service not allowed: ${e.message}")
+      false
     }
   }
 
