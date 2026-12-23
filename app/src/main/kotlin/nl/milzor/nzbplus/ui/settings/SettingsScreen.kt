@@ -74,6 +74,7 @@ import nl.milzor.nzbplus.R
 import nl.milzor.nzbplus.core.api.AppSettings
 import nl.milzor.nzbplus.core.api.Category
 import nl.milzor.nzbplus.core.api.ServerConfig
+import nl.milzor.nzbplus.storage.MovePaths
 import nl.milzor.nzbplus.storage.StorageAccess
 import nl.milzor.nzbplus.ui.UiDependencies
 import nl.milzor.nzbplus.ui.components.ScreenTitle
@@ -103,6 +104,9 @@ interface SettingsActions {
   fun setWatchInterval(seconds: Int)
   fun scanWatchFolder()
 }
+
+/** Folder the watched-folder picker opens in; Android does not allow picking Download itself. */
+private const val WATCH_FOLDER_SUGGESTION = "NZB-watch"
 
 @Composable
 fun SettingsRoute(deps: UiDependencies, modifier: Modifier = Modifier) {
@@ -137,13 +141,13 @@ fun SettingsRoute(deps: UiDependencies, modifier: Modifier = Modifier) {
       override fun resetServerTest() = viewModel.resetServerTest()
       override fun addCategory(name: String, folder: String) = viewModel.addCategory(name, folder)
       override fun removeCategory(name: String) = viewModel.removeCategory(name)
-      override fun pickFolder() = folderPicker.launch(null)
+      override fun pickFolder() = folderPicker.launch(StorageAccess.downloadSubfolder(MovePaths.ROOT_FOLDER))
       override fun resetFolder() = viewModel.setCompleteFolder("")
       override fun setDeleteArchives(value: Boolean) = viewModel.setDeleteArchives(value)
       override fun setDeletePar2(value: Boolean) = viewModel.setDeletePar2(value)
       override fun setWifiOnly(value: Boolean) = viewModel.setWifiOnly(value)
       override fun setMaxRetries(value: Int) = viewModel.setMaxRetries(value)
-      override fun pickWatchFolder() = watchPicker.launch(null)
+      override fun pickWatchFolder() = watchPicker.launch(StorageAccess.downloadSubfolder(WATCH_FOLDER_SUGGESTION))
       override fun clearWatchFolder() {
         val current = viewModel.settings.value ?: return
         val uri = current.watchFolderUri
@@ -456,6 +460,12 @@ private fun FolderSection(uri: String, onPick: () -> Unit, onReset: () -> Unit) 
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
           )
+          Text(
+            stringResource(R.string.folder_root_blocked_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 4.dp),
+          )
         }
       }
     }
@@ -489,6 +499,12 @@ private fun WatchFolderSection(settings: AppSettings, status: String?, actions: 
             stringResource(if (uri.isEmpty()) R.string.watch_none_hint else R.string.watch_custom_hint),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          Text(
+            stringResource(R.string.folder_root_blocked_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 4.dp),
           )
         }
       }
