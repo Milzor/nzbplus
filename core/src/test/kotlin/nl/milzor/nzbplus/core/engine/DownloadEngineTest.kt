@@ -290,4 +290,19 @@ class DownloadEngineTest {
     assertEquals(JobStatus.FAILED, item.status)
     assertTrue(item.failMessage!!.contains("verkeerd wachtwoord"), item.failMessage)
   }
+
+  @Test fun forcedJobDownloadsWhilePaused() = runBlocking {
+    val normal = post("normal.bin", randomBytes(10_000, 18), 5_000)
+    val forced = post("forced.bin", randomBytes(10_000, 19), 5_000)
+    val h = harness()
+    h.nntp.serve("main", normal, forced)
+    val engine = h.engine()
+    engine.pauseAll()
+    val normalId = engine.addNzb("normal", nzbBytes(normal))
+    val forcedId = engine.addNzb("forced", nzbBytes(forced), priority = Priority.FORCE)
+    assertEquals(JobStatus.COMPLETED, engine.awaitHistory(forcedId).status)
+    delay(200)
+    assertEquals(listOf(normalId), engine.queue.value.map { it.id })
+    assertTrue(h.nntp.fetchedIds().none { it.startsWith("normal") })
+  }
 }
