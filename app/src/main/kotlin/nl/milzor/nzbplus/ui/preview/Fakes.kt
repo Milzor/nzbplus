@@ -420,8 +420,13 @@ class FakeDownloadManager(
     _status.update { it.copy(speedLimit = bytesPerSecond.coerceAtLeast(0)) }
   }
 
-  override suspend fun retry(historyId: String) {
-    calls += "retry:$historyId"
+  override suspend fun setPassword(id: String, password: String?) {
+    calls += "password:$id:$password"
+    _queue.update { items -> items.map { if (it.id == id) it.copy(password = password?.ifEmpty { null }) else it } }
+  }
+
+  override suspend fun retry(historyId: String, password: String?) {
+    calls += if (password == null) "retry:$historyId" else "retry:$historyId:$password"
     val item = _history.value.firstOrNull { it.id == historyId } ?: return
     _history.update { list -> list.filterNot { it.id == historyId } }
     _queue.update {
@@ -434,6 +439,7 @@ class FakeDownloadManager(
         downloadedBytes = 0,
         fileCount = 10,
         addedAt = System.currentTimeMillis(),
+        password = password?.ifEmpty { null },
       )
     }
     refreshStatus()

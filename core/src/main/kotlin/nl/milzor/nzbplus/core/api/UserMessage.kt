@@ -200,4 +200,8 @@ enum class MessageKey {
   WATCH_FOLDER_NOT_FOUND,
   WATCH_SCAN_FAILED,
   SERVER_TEST_UNAVAILABLE,
+
+  // archive password per job
+  /** `%1$s` is the first volume of the archive. */
+  PASSWORD_WRONG_OR_MISSING_FILE,
 }

@@ -42,7 +42,9 @@ import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CloudDownload
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.FactCheck
+import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Label
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Unarchive
 import androidx.compose.material.icons.outlined.VerticalAlignBottom
@@ -202,6 +204,7 @@ fun QueueScreen(
 ) {
   val fmt = rememberFormats()
   var pendingDelete by rememberSaveable { mutableStateOf<String?>(null) }
+  var editPassword by rememberSaveable { mutableStateOf<String?>(null) }
   Scaffold(
     modifier = modifier,
     containerColor = MaterialTheme.colorScheme.background,
@@ -255,6 +258,7 @@ fun QueueScreen(
               wide = wide,
               onAction = onAction,
               onDelete = { pendingDelete = item.id },
+              onPassword = { editPassword = item.id },
               modifier = Modifier.animateItem(),
             )
           }
@@ -271,6 +275,22 @@ fun QueueScreen(
       onConfirm = { deleteFiles ->
         pendingDelete = null
         onAction(QueueAction.Delete(deleting.id, deleteFiles))
+      },
+    )
+  }
+  val passwordJob = editPassword?.let { id -> queue.firstOrNull { it.id == id } }
+  if (passwordJob != null) {
+    PasswordDialog(
+      jobName = passwordJob.name,
+      initial = passwordJob.password.orEmpty(),
+      onDismiss = { editPassword = null },
+      onConfirm = { password ->
+        editPassword = null
+        onAction(QueueAction.SetPassword(passwordJob.id, password.ifEmpty { null }))
+      },
+      onClear = {
+        editPassword = null
+        onAction(QueueAction.SetPassword(passwordJob.id, null))
       },
     )
   }
@@ -303,19 +323,31 @@ private fun QueueRow(
   wide: Boolean,
   onAction: (QueueAction) -> Unit,
   onDelete: () -> Unit,
+  onPassword: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val shape = if (wide) tableRowShape(index, lastIndex, hasHeader = true) else RoundedCornerShape(16.dp)
   Column(modifier.then(if (wide) Modifier else Modifier.padding(bottom = 12.dp))) {
     if (wide) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = shape, modifier = Modifier.fillMaxWidth()) {
-      if (wide) WideQueueRow(item, index, lastIndex, onAction, onDelete) else CompactQueueRow(item, index, lastIndex, onAction, onDelete)
+      if (wide) {
+        WideQueueRow(item, index, lastIndex, onAction, onDelete, onPassword)
+      } else {
+        CompactQueueRow(item, index, lastIndex, onAction, onDelete, onPassword)
+      }
     }
   }
 }
 
 @Composable
-private fun WideQueueRow(item: QueueItem, index: Int, lastIndex: Int, onAction: (QueueAction) -> Unit, onDelete: () -> Unit) {
+private fun WideQueueRow(
+  item: QueueItem,
+  index: Int,
+  lastIndex: Int,
+  onAction: (QueueAction) -> Unit,
+  onDelete: () -> Unit,
+  onPassword: () -> Unit,
+) {
   Row(
     Modifier.fillMaxWidth().padding(start = 8.dp, end = 4.dp, top = 12.dp, bottom = 12.dp),
     verticalAlignment = Alignment.CenterVertically,
@@ -333,19 +365,26 @@ private fun WideQueueRow(item: QueueItem, index: Int, lastIndex: Int, onAction: 
     Column(Modifier.width(96.dp), horizontalAlignment = Alignment.End) {
       SpeedEta(item)
     }
-    JobMenu(item, index, lastIndex, onAction, onDelete)
+    JobMenu(item, index, lastIndex, onAction, onDelete, onPassword)
   }
 }
 
 @Composable
-private fun CompactQueueRow(item: QueueItem, index: Int, lastIndex: Int, onAction: (QueueAction) -> Unit, onDelete: () -> Unit) {
+private fun CompactQueueRow(
+  item: QueueItem,
+  index: Int,
+  lastIndex: Int,
+  onAction: (QueueAction) -> Unit,
+  onDelete: () -> Unit,
+  onPassword: () -> Unit,
+) {
   val fmt = rememberFormats()
   Column(Modifier.fillMaxWidth().padding(start = 8.dp, end = 4.dp, top = 8.dp, bottom = 14.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically) {
       JobLeadingButton(item, onAction)
       Spacer(Modifier.width(4.dp))
       Text(breakableName(item.name), modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-      JobMenu(item, index, lastIndex, onAction, onDelete)
+      JobMenu(item, index, lastIndex, onAction, onDelete, onPassword)
     }
     Column(Modifier.padding(start = 12.dp, end = 12.dp)) {
       JobTags(item)
@@ -406,6 +445,14 @@ private fun JobTags(item: QueueItem) {
     }
     if (item.category.isNotEmpty()) {
       Tag(item.category, MaterialTheme.colorScheme.secondary, icon = Icons.Outlined.Label)
+    }
+    if (!item.password.isNullOrEmpty()) {
+      Icon(
+        Icons.Outlined.Lock,
+        contentDescription = stringResource(R.string.job_password_set),
+        modifier = Modifier.size(16.dp).align(Alignment.CenterVertically),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
     }
     if (item.missingArticles > 0) {
       Tag(
@@ -481,7 +528,14 @@ private fun SpeedEta(item: QueueItem) {
 }
 
 @Composable
-private fun JobMenu(item: QueueItem, index: Int, lastIndex: Int, onAction: (QueueAction) -> Unit, onDelete: () -> Unit) {
+private fun JobMenu(
+  item: QueueItem,
+  index: Int,
+  lastIndex: Int,
+  onAction: (QueueAction) -> Unit,
+  onDelete: () -> Unit,
+  onPassword: () -> Unit,
+) {
   var open by remember { mutableStateOf(false) }
   Box {
     IconButton(onClick = { open = true }) {
@@ -505,6 +559,14 @@ private fun JobMenu(item: QueueItem, index: Int, lastIndex: Int, onAction: (Queu
           onClick = { act(QueueAction.Pause(item.id)) },
         )
       }
+      DropdownMenuItem(
+        text = { Text(stringResource(R.string.job_password_action)) },
+        leadingIcon = { Icon(Icons.Outlined.Key, null) },
+        onClick = {
+          open = false
+          onPassword()
+        },
+      )
       HorizontalDivider()
       Caption(stringResource(R.string.priority), Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
       Priority.entries.forEach { priority ->

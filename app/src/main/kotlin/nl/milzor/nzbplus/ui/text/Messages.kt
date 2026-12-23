@@ -142,6 +142,7 @@ fun MessageKey.resource(): MessageRes =
     MessageKey.WATCH_FOLDER_NOT_FOUND -> MessageRes.Text(R.string.msg_watch_folder_not_found)
     MessageKey.WATCH_SCAN_FAILED -> MessageRes.Text(R.string.msg_watch_scan_failed)
     MessageKey.SERVER_TEST_UNAVAILABLE -> MessageRes.Text(R.string.msg_server_test_unavailable)
+    MessageKey.PASSWORD_WRONG_OR_MISSING_FILE -> MessageRes.Text(R.string.msg_password_wrong_or_missing_file)
   }
 
 @StringRes
