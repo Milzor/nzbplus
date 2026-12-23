@@ -47,8 +47,8 @@ android {
     applicationId = "nl.milzor.nzbplus"
     minSdk = 29
     targetSdk = 37
-    versionCode = 4
-    versionName = "0.0.4"
+    versionCode = 5
+    versionName = "0.0.5"
     // par2 and unrar (jniLibs) exist only for these ABIs; without the filter a device could pick
     // armeabi-v7a/x86 from a dependency and end up without them.
     ndk {
